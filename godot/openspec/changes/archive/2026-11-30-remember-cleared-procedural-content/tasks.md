@@ -17,7 +17,7 @@
 ## 4. Phase 4: Check the whole flow
 
 - [x] 4.1 Run the complete GUT suite with `godot\test.bat`. Verify: all tests pass.
-- [ ] 4.2 Play manually: defeat an enemy and pick up an item on level 1, go down and back up. Verify: the layout is unchanged, the defeated enemy and the picked-up item are gone, the rest remains; start a new run and verify everything is back.
+- [x] 4.2 Play manually: defeat an enemy and pick up an item on level 1, go down and back up. Verify: the layout is unchanged, the defeated enemy and the picked-up item are gone, the rest remains; start a new run and verify everything is back.
 
 ## Workflow follow-up
 
