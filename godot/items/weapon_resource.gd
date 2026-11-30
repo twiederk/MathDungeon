@@ -5,4 +5,4 @@ extends ItemResource
 
 
 func get_level() -> int:
-	return damage * 2 - 2
+	return maxi(1, damage * 2 - 2)

@@ -15,6 +15,18 @@ func test_weapon_level_uses_damage_formula():
 	assert_eq(actual_level, 4)
 
 
+func test_weakest_weapon_level_is_not_the_all_levels_marker():
+	# arrange
+	var weapon := WeaponResource.new()
+	weapon.damage = 1
+
+	# act
+	var actual_level = weapon.get_level()
+
+	# assert
+	assert_eq(actual_level, 1)
+
+
 func test_armor_level_uses_armor_formula():
 	# arrange
 	var armor := ArmorResource.new()
