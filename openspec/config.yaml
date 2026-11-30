@@ -1,5 +1,27 @@
 schema: spec-driven
 
+context: |
+  MathDungeon is a Godot 4.7 (GDScript) educational game in godot/. Pupils in
+  German elementary school, grades 3-4, learn math while exploring a dungeon.
+  - The in-game UI and all exercise text are in German. Write OpenSpec artifacts in English.
+  - Features must be understandable and playable by 8-10 year olds.
+  - Export target is Windows Desktop only.
+  - Tests use GUT (godot/test/test_*.gd, run with godot/test.bat). Every test follows
+    Arrange-Act-Assert (# arrange / # act / # assert comments) with exactly one
+    statement in the act part.
+  - The developer works in sessions of about 90 minutes.
+
+rules:
+  proposal:
+    - Always state what is out of scope
+    - Scope the change so it can be finished in one 90-minute session; split larger ideas into separate changes
+  design:
+    - Prefer implementation in phases; each phase must leave the game runnable
+  tasks:
+    - Group tasks into phases; each phase must be small enough to finish and test on its own
+    - Include GUT tests (Arrange-Act-Assert, single-statement act) for new behavior
+    - Mention German UI text explicitly when a task adds or changes player-visible text
+
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.
 # Include constraints an agent cannot infer by reading the code.
