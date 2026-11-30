@@ -246,6 +246,46 @@ func test_capped_procedural_levels_keep_separate_cached_configurations():
 	assert_eq(GameSession.procedural_game_session.procedural_level_configs.size(), 2)
 
 
+func test_marked_enemies_and_items_are_reported_per_level():
+	# arrange
+	GameSession.mark_procedural_enemy_cleared(1, 2)
+	GameSession.mark_procedural_item_picked_up(1, 3)
+
+	# act
+	var cleared = GameSession.is_procedural_enemy_cleared(1, 2)
+
+	# assert
+	assert_true(cleared)
+	assert_true(GameSession.is_procedural_item_picked_up(1, 3))
+	assert_false(GameSession.is_procedural_enemy_cleared(1, 3))
+	assert_false(GameSession.is_procedural_enemy_cleared(2, 2))
+	assert_false(GameSession.is_procedural_item_picked_up(1, 2))
+
+
+func test_start_procedural_run_forgets_cleared_content():
+	# arrange
+	GameSession.mark_procedural_enemy_cleared(1, 2)
+	GameSession.mark_procedural_item_picked_up(1, 3)
+
+	# act
+	GameSession.start_procedural_run()
+
+	# assert
+	assert_false(GameSession.is_procedural_enemy_cleared(1, 2))
+	assert_false(GameSession.is_procedural_item_picked_up(1, 3))
+
+
+func test_reset_forgets_cleared_content():
+	# arrange
+	GameSession.mark_procedural_enemy_cleared(1, 2)
+
+	# act
+	GameSession.reset()
+
+	# assert
+	assert_false(GameSession.is_procedural_enemy_cleared(1, 2))
+
+
 func test_procedural_clear_bonus_uses_bounded_split_tiers(parameters = use_parameters([
 	[-1, 500],
 	[3, 500],
