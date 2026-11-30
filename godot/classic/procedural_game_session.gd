@@ -18,6 +18,8 @@ const NO_SEED := 0
 var procedural_level: int = FIRST_PROCEDURAL_LEVEL
 var procedural_level_configs: Dictionary[int, LevelConfig] = {}
 var procedural_spawn_at_end: bool = false
+var cleared_enemies: Dictionary[int, Array] = {}
+var picked_up_items: Dictionary[int, Array] = {}
 
 
 func start_procedural_run() -> LevelConfig:
@@ -29,6 +31,31 @@ func reset_procedural_progression() -> void:
 	procedural_level = FIRST_PROCEDURAL_LEVEL
 	procedural_level_configs.clear()
 	procedural_spawn_at_end = false
+	cleared_enemies.clear()
+	picked_up_items.clear()
+
+
+func mark_enemy_cleared(level_index: int, generated_index: int) -> void:
+	_mark(cleared_enemies, level_index, generated_index)
+
+
+func mark_item_picked_up(level_index: int, generated_index: int) -> void:
+	_mark(picked_up_items, level_index, generated_index)
+
+
+func is_enemy_cleared(level_index: int, generated_index: int) -> bool:
+	return cleared_enemies.get(level_index, []).has(generated_index)
+
+
+func is_item_picked_up(level_index: int, generated_index: int) -> bool:
+	return picked_up_items.get(level_index, []).has(generated_index)
+
+
+func _mark(store: Dictionary[int, Array], level_index: int, generated_index: int) -> void:
+	if not store.has(level_index):
+		store[level_index] = []
+	if not store[level_index].has(generated_index):
+		store[level_index].append(generated_index)
 
 
 func get_or_create_procedural_level_config(level_index: int) -> LevelConfig:

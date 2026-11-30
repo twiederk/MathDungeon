@@ -16,6 +16,7 @@ const SAND_TERRAIN_ID: int = 1
 const DIRT_TERRAIN_ID: int = 2
 const HARDER_DUNGEON_START_LEVEL: int = 4
 const TILE_SIZE: int = 16
+const GENERATED_INDEX_META := "generated_index"
 @warning_ignore("integer_division")
 const TILE_SIZE_HALF: Vector2 = Vector2(TILE_SIZE / 2, TILE_SIZE / 2)
 
@@ -90,16 +91,40 @@ func _place_player() -> void:
 
 
 func _place_enemies(generated_dungeon: Dungeon) -> void:
-	for enemy in generated_dungeon.enemies:
+	var level_index := GameSession.get_procedural_level()
+	for index in generated_dungeon.enemies.size():
+		var enemy := generated_dungeon.enemies[index]
+		if GameSession.is_procedural_enemy_cleared(level_index, index):
+			enemy.free()
+			continue
+		enemy.set_meta(GENERATED_INDEX_META, index)
 		enemy.location = generated_dungeon.id
 		enemy.position = _world_position(enemy.position)
+		enemy.defeated.connect(_on_generated_enemy_defeated)
 		enemies_root.add_child(enemy)
 
 
 func _place_items(generated_dungeon: Dungeon) -> void:
-	for item in generated_dungeon.items:
+	var level_index := GameSession.get_procedural_level()
+	for index in generated_dungeon.items.size():
+		var item := generated_dungeon.items[index]
+		if GameSession.is_procedural_item_picked_up(level_index, index):
+			item.free()
+			continue
+		item.set_meta(GENERATED_INDEX_META, index)
 		item.position = _world_position(item.position)
 		items_root.add_child(item)
+
+
+func _on_generated_enemy_defeated(enemy: Enemy) -> void:
+	if enemy.has_meta(GENERATED_INDEX_META):
+		GameSession.mark_procedural_enemy_cleared(GameSession.get_procedural_level(), enemy.get_meta(GENERATED_INDEX_META))
+
+
+func _on_item_picked_up(item: ItemScene) -> void:
+	super._on_item_picked_up(item)
+	if item.has_meta(GENERATED_INDEX_META) and item.is_queued_for_deletion():
+		GameSession.mark_procedural_item_picked_up(GameSession.get_procedural_level(), item.get_meta(GENERATED_INDEX_META))
 
 
 func _world_position(local_position: Vector2) -> Vector2:

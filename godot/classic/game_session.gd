@@ -128,6 +128,22 @@ func set_procedural_spawn_at_end(spawn_at_end: bool) -> void:
 	procedural_game_session.procedural_spawn_at_end = spawn_at_end
 
 
+func mark_procedural_enemy_cleared(level_index: int, generated_index: int) -> void:
+	procedural_game_session.mark_enemy_cleared(level_index, generated_index)
+
+
+func mark_procedural_item_picked_up(level_index: int, generated_index: int) -> void:
+	procedural_game_session.mark_item_picked_up(level_index, generated_index)
+
+
+func is_procedural_enemy_cleared(level_index: int, generated_index: int) -> bool:
+	return procedural_game_session.is_enemy_cleared(level_index, generated_index)
+
+
+func is_procedural_item_picked_up(level_index: int, generated_index: int) -> bool:
+	return procedural_game_session.is_item_picked_up(level_index, generated_index)
+
+
 func is_hard() -> bool:
 	return difficulty_level == DifficultyLevel.HARD
 

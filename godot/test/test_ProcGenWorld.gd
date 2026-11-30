@@ -225,6 +225,97 @@ func test_location_setup_uses_the_generated_visit_bonus():
 	assert_eq(AchievementManager._locations[world.dungeon.id].bonus, 1000)
 
 
+func test_remembered_enemy_and_item_are_not_placed():
+	# arrange
+	GameSession.procedural_game_session.procedural_level_configs[1] = LevelConfig.new(1234, Vector2i(60, 60), 3)
+	var reference = _create_world_for_generation()
+	reference.generate_world(reference._resolve_level_config())
+	var enemy_count = reference.enemies_root.get_child_count()
+	var item_count = reference.items_root.get_child_count()
+	GameSession.mark_procedural_enemy_cleared(1, 0)
+	GameSession.mark_procedural_item_picked_up(1, 0)
+	var world = _create_world_for_generation()
+
+	# act
+	world.generate_world(world._resolve_level_config())
+
+	# assert
+	assert_eq(world.enemies_root.get_child_count(), enemy_count - 1)
+	assert_eq(world.items_root.get_child_count(), item_count - 1)
+	for enemy in world.enemies_root.get_children():
+		assert_ne(enemy.get_meta("generated_index"), 0)
+	for item in world.items_root.get_children():
+		assert_ne(item.get_meta("generated_index"), 0)
+
+
+func test_defeated_generated_enemy_is_remembered():
+	# arrange
+	GameSession.procedural_game_session.procedural_level_configs[1] = LevelConfig.new(1234, Vector2i(60, 60), 3)
+	var world = _create_world_for_generation()
+	world.generate_world(world._resolve_level_config())
+	var enemy = world.enemies_root.get_child(0)
+	var index = enemy.get_meta("generated_index")
+
+	# act
+	enemy.defeated.emit(enemy)
+
+	# assert
+	assert_true(GameSession.is_procedural_enemy_cleared(1, index))
+
+
+func test_defeated_enemy_without_index_is_ignored():
+	# arrange
+	var world = autofree(ProcGenWorld.new())
+	var loot_enemy = autofree(Enemy.new())
+
+	# act
+	world._on_generated_enemy_defeated(loot_enemy)
+
+	# assert
+	assert_false(GameSession.procedural_game_session.cleared_enemies.has(1))
+
+
+func test_picked_up_item_that_is_freed_is_remembered():
+	# arrange
+	var world = autofree(ProcGenWorld.new())
+	var item = ItemScene.new()
+	item.set_meta("generated_index", 4)
+	add_child(item)
+	item.queue_free()
+
+	# act
+	world._on_item_picked_up(item)
+
+	# assert
+	assert_true(GameSession.is_procedural_item_picked_up(1, 4))
+
+
+func test_picked_up_item_that_stays_is_not_remembered():
+	# arrange
+	var world = autofree(ProcGenWorld.new())
+	var item = add_child_autofree(ItemScene.new())
+	item.set_meta("generated_index", 4)
+
+	# act
+	world._on_item_picked_up(item)
+
+	# assert
+	assert_false(GameSession.is_procedural_item_picked_up(1, 4))
+
+
+func test_picked_up_item_without_index_is_ignored():
+	# arrange
+	var world = autofree(ProcGenWorld.new())
+	var item = ItemScene.new()
+	add_child(item)
+
+	# act
+	world._on_item_picked_up(item)
+
+	# assert
+	assert_false(GameSession.procedural_game_session.picked_up_items.has(1))
+
+
 func _create_world_for_generation() -> ProcGenWorld:
 	var world = PROC_GEN_WORLD_SCENE.instantiate()
 	world.set_script(WorldWithoutAutoGeneration)
