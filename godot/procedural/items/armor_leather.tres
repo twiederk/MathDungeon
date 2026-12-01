@@ -1,11 +1,11 @@
-[gd_resource type="Resource" script_class="ArmorResource" format=3]
+[gd_resource type="Resource" script_class="ArmorResource" format=3 uid="uid://dj70yphdsjy8x"]
 
-[ext_resource type="Script" path="res://items/armor_resource.gd" id="1_armor"]
-[ext_resource type="Texture2D" path="res://procedural/items/armor_leather_atlas_texture.tres" id="2_icon"]
+[ext_resource type="Script" uid="uid://cvvocs4krryds" path="res://items/armor_resource.gd" id="1_armor"]
+[ext_resource type="Texture2D" uid="uid://ccbuh0oabetbb" path="res://procedural/items/armor_leather_atlas_texture.tres" id="2_icon"]
 
 [resource]
 script = ExtResource("1_armor")
-id = "rpg_armor_leather"
-name = "Lederruestung"
 armor = 1
+id = "rpg_armor_leather"
+name = "Lederrüstung"
 icon_atlas = ExtResource("2_icon")
