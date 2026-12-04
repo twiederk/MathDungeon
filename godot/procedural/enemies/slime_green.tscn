@@ -1,15 +1,15 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://c5e2pdc56b17f"]
 
-[ext_resource type="PackedScene" path="res://procedural/enemies/slime.tscn" id="1"]
-[ext_resource type="Resource" path="res://procedural/enemies/slime_green_stats.tres" id="2"]
-[ext_resource type="Shader" path="res://procedural/enemies/slime_color.gdshader" id="3"]
+[ext_resource type="PackedScene" uid="uid://cxsujo1wv250i" path="res://procedural/enemies/slime.tscn" id="1"]
+[ext_resource type="Resource" uid="uid://b3u5lavv6upp5" path="res://procedural/enemies/slime_green_stats.tres" id="2"]
+[ext_resource type="Shader" uid="uid://c1p36drg1hitv" path="res://procedural/enemies/slime_color.gdshader" id="3"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_green"]
 shader = ExtResource("3")
 shader_parameter/hue_shift = -0.33333333
 
-[node name="GreenSlime" instance=ExtResource("1")]
+[node name="GreenSlime" unique_id=1407481061 instance=ExtResource("1")]
 stats = ExtResource("2")
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=361050819]
 material = SubResource("ShaderMaterial_green")

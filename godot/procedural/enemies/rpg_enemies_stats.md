@@ -6,10 +6,10 @@ Base stats from the resources in `res://procedural/enemies`.
 |---|---:|---:|---:|---:|---:|---:|---|
 | Gelber Schleim | 1 | 2 | 1 | 0 | 20 | 30 | Addition |
 | Cyan Schleim | 2 | 4 | 1 | 0 | 40 | 30 | Addition, subtraction |
-| Magenta Schleim | 3 | 6 | 2 | 0 | 80 | 30 | Addition, subtraction |
-| Grüner Schleim | 4 | 8 | 2 | 0 | 100 | 30 | Addition, subtraction, multiplication |
-| Schleim | 5 | 10 | 3 | 0 | 100 | 30 | Addition, subtraction, multiplication |
-| Roter Schleim | 6 | 12 | 4 | 0 | 100 | 30 | Addition, subtraction, multiplication, division |
+| Magenta Schleim | 3 | 6 | 2 | 0 | 80 | 30 | Addition, subtraction, multiplication |
+| Grüner Schleim | 4 | 8 | 2 | 0 | 100 | 30 | Addition, subtraction, multiplication, division |
+| Schleim | 5 | 10 | 3 | 0 | 100 | 30 | Addition, subtraction, multiplication, division |
+| Roter Schleim | 6 | 12 | 4 | 0 | 100 | 30 | Addition, subtraction, multiplication, division, division remainder |
 | Skelett (`skeleton_swordless`) | 3 | 4 | 1 | 0 | 100 | 30 | Addition, subtraction, multiplication, division |
 | Skelett (`skeleton`) | 5 | 4 | 2 | 0 | 1000 | 20 | Addition, subtraction, multiplication, division |
 
