@@ -14,6 +14,7 @@ const SLIME_YELLOW_SCENE = preload("res://procedural/enemies/slime_yellow.tscn")
 const SLIME_MAGENTA_SCENE = preload("res://procedural/enemies/slime_magenta.tscn")
 const SLIME_CYAN_SCENE = preload("res://procedural/enemies/slime_cyan.tscn")
 const SLIME_RED_SCENE = preload("res://procedural/enemies/slime_red.tscn")
+const GOBLIN_SCENE = preload("res://procedural/enemies/goblin.tscn")
 const ENEMY_CATALOG: Array[PackedScene] = [
 	SLIME_YELLOW_SCENE,
 	SLIME_CYAN_SCENE,
@@ -23,6 +24,7 @@ const ENEMY_CATALOG: Array[PackedScene] = [
 	SLIME_SCENE,
 	SKELETON_SCENE,
 	SLIME_RED_SCENE,
+	GOBLIN_SCENE,
 ]
 
 
