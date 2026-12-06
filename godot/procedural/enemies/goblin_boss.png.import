@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://1ebl454whypk"
-path="res://.godot/imported/bandit.png-5c59ae52c95dc77e3da95e26ed931fe6.ctex"
+uid="uid://bbnujom1kdyps"
+path="res://.godot/imported/goblin_boss.png-50c2adc672ddf758eb415f827db9424a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://procedural/enemies/bandit.png"
-dest_files=["res://.godot/imported/bandit.png-5c59ae52c95dc77e3da95e26ed931fe6.ctex"]
+source_file="res://procedural/enemies/goblin_boss.png"
+dest_files=["res://.godot/imported/goblin_boss.png-50c2adc672ddf758eb415f827db9424a.ctex"]
 
 [params]
 
