@@ -191,8 +191,8 @@ func test_room_tier_boundaries(parameters = use_parameters([
 func test_enemy_pools_follow_level_and_room_tier(parameters = use_parameters([
 	[1, Generator.Tier.EASY, ["slime_yellow"]],
 	[1, Generator.Tier.MEDIUM, ["slime_yellow"]],
-	[1, Generator.Tier.HARD, ["slime_yellow", "slime_cyan"]],
-	[5, Generator.Tier.EASY, ["slime_green", "slime", "skeleton"]],
+	[1, Generator.Tier.HARD, ["slime_yellow", "slime_cyan", "goblin"]],
+	[5, Generator.Tier.EASY, ["slime_green", "slime", "skeleton", "goblin_boss"]],
 	[5, Generator.Tier.MEDIUM, ["slime", "skeleton"]],
 	[5, Generator.Tier.HARD, ["slime", "skeleton", "slime_red"]],
 	[6, Generator.Tier.EASY, ["slime", "skeleton", "slime_red"]],
