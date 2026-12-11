@@ -1,0 +1,12 @@
+Create
+Palette: Endesga 32
+Model: Pro
+Low-Top Down
+Style reference goblin
+
+Animation
+Model: PixMiniMax
+Always hit enhance
+
+
+Create objects
