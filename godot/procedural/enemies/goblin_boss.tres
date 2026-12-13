@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://cwjsref48wbgm"]
 
 [ext_resource type="Script" uid="uid://cyliqhblplc3q" path="res://items/loot_drop_definition.gd" id="1_qg4wk"]
-[ext_resource type="PackedScene" uid="uid://dopb35cvbingt" path="res://procedural/items/weapon_dagger.tscn" id="2_32xm1"]
+[ext_resource type="PackedScene" uid="uid://d0hxa3mfijqjk" path="res://procedural/items/weapon_sword.tscn" id="2_lt21l"]
 [ext_resource type="Script" uid="uid://b0c3oqfgm2626" path="res://enemies/enemy_stats.gd" id="3_yn3fa"]
 
 [sub_resource type="Resource" id="Resource_m3ecw"]
 script = ExtResource("1_qg4wk")
-item_scene = ExtResource("2_32xm1")
+item_scene = ExtResource("2_lt21l")
 probability = 0.5
 metadata/_custom_type_script = "uid://cyliqhblplc3q"
 
