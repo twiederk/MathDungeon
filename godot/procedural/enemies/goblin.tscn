@@ -24,14 +24,6 @@ region = Rect2(96, 0, 32, 32)
 atlas = ExtResource("3_ytitv")
 region = Rect2(128, 0, 32, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_oarhx"]
-atlas = ExtResource("3_ytitv")
-region = Rect2(160, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_2dhvp"]
-atlas = ExtResource("3_ytitv")
-region = Rect2(192, 0, 32, 32)
-
 [sub_resource type="SpriteFrames" id="SpriteFrames_s2eve"]
 animations = [{
 "frames": [{
@@ -49,12 +41,6 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_xr831")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_oarhx")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_2dhvp")
 }],
 "loop": 1,
 "name": &"idle",

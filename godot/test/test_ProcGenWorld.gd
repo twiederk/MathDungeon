@@ -278,9 +278,8 @@ func test_defeated_enemy_without_index_is_ignored():
 func test_picked_up_item_that_is_freed_is_remembered():
 	# arrange
 	var world = autofree(ProcGenWorld.new())
-	var item = ItemScene.new()
+	var item = add_child_autofree(ItemScene.new())
 	item.set_meta("generated_index", 4)
-	add_child(item)
 	item.queue_free()
 
 	# act
@@ -306,8 +305,7 @@ func test_picked_up_item_that_stays_is_not_remembered():
 func test_picked_up_item_without_index_is_ignored():
 	# arrange
 	var world = autofree(ProcGenWorld.new())
-	var item = ItemScene.new()
-	add_child(item)
+	var item = add_child_autofree(ItemScene.new())
 
 	# act
 	world._on_item_picked_up(item)

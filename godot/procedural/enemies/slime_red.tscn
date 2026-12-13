@@ -6,7 +6,7 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_red"]
 shader = ExtResource("3")
-shader_parameter/hue_shift = -0.66666667
+shader_parameter/target_hue = 0.0
 
 [node name="RedSlime" instance=ExtResource("1")]
 stats = ExtResource("2")
