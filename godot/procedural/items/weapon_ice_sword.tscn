@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://1p8wwa4uyr62"]
 
 [ext_resource type="Script" uid="uid://5nfmr5l4hlxx" path="res://items/sword.gd" id="1_sword"]
 [ext_resource type="Resource" path="res://procedural/items/weapon_ice_sword.tres" id="2_weapon"]
@@ -7,13 +7,13 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sword"]
 size = Vector2(8, 8)
 
-[node name="IceSword" type="Area2D"]
+[node name="IceSword" type="Area2D" unique_id=1763058955]
 collision_layer = 2
 script = ExtResource("1_sword")
 weapon_resource = ExtResource("2_weapon")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=60944088]
 texture = ExtResource("3_icon")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=106538163]
 shape = SubResource("RectangleShape2D_sword")

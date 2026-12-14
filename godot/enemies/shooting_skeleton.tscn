@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://bbea4w5dl7mq5"]
+[gd_scene format=3 uid="uid://bbea4w5dl7mq5"]
 
 [ext_resource type="Script" uid="uid://d1tipsaj1l4x1" path="res://enemies/shooting_enemy.gd" id="1_s4k5m"]
 [ext_resource type="PackedScene" uid="uid://d4bxmbnfj62lw" path="res://enemies/arrow.tscn" id="2_8yiun"]
@@ -15,37 +15,37 @@ size = Vector2(26, 30)
 resource_local_to_scene = true
 radius = 267.1198
 
-[node name="ShootingSkeleton" type="StaticBody2D"]
+[node name="ShootingSkeleton" type="StaticBody2D" unique_id=1580608926]
 collision_layer = 2
 script = ExtResource("1_s4k5m")
 projectile_scene = ExtResource("2_8yiun")
 stats = ExtResource("3_8yiun")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2038366731]
 texture = ExtResource("3_s4k5m")
 hframes = 9
 vframes = 9
 frame = 20
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=285910857]
 shape = SubResource("CapsuleShape2D_s4k5m")
 
-[node name="DetectionArea" type="Area2D" parent="."]
-collision_layer = 0
+[node name="DetectionArea" type="Area2D" parent="." unique_id=363261248]
 disable_mode = 2
+collision_layer = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=1007738811]
 position = Vector2(1, 0)
 shape = SubResource("RectangleShape2D_detect")
 
-[node name="ShootingArea" type="Area2D" parent="."]
-collision_layer = 0
+[node name="ShootingArea" type="Area2D" parent="." unique_id=29926060]
 disable_mode = 2
+collision_layer = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ShootingArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ShootingArea" unique_id=643445451]
 shape = SubResource("CircleShape2D_73kb4")
 
-[node name="FireTimer" type="Timer" parent="."]
+[node name="FireTimer" type="Timer" parent="." unique_id=2086562917]
 wait_time = 2.0
 one_shot = true
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://d0we0mbuvkkcc"]
+[gd_scene format=3 uid="uid://d0we0mbuvkkcc"]
 
 [ext_resource type="Script" uid="uid://b7x46e8sw1gka" path="res://enemies/enemy.gd" id="1_n8ems"]
 [ext_resource type="Resource" uid="uid://c5erghmh2xj58" path="res://enemies/enderdragon_stats.tres" id="2_rseop"]
@@ -12,21 +12,21 @@ height = 208.0
 radius = 87.0
 height = 290.0
 
-[node name="EnderDragon" type="StaticBody2D"]
+[node name="EnderDragon" type="StaticBody2D" unique_id=652973240]
 collision_layer = 2
 script = ExtResource("1_n8ems")
 stats = ExtResource("2_rseop")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1731138862]
 texture = ExtResource("3_rseop")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1958777901]
 rotation = 1.5707964
 shape = SubResource("CapsuleShape2D_rseop")
 
-[node name="DetectionArea" type="Area2D" parent="."]
+[node name="DetectionArea" type="Area2D" parent="." unique_id=1044732394]
 collision_layer = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=664865758]
 rotation = 1.5707964
 shape = SubResource("CapsuleShape2D_h0dpl")

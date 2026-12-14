@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://d2dlkmrjxfx0v"]
 
-[ext_resource type="Script" path="res://classic/classic_player.gd" id="1_onrkg"]
+[ext_resource type="Script" uid="uid://b52u8px044ntj" path="res://classic/classic_player.gd" id="1_onrkg"]
 [ext_resource type="Texture2D" uid="uid://bfq02ofvyhrqp" path="res://characters/portraits/000_idle.png" id="2_i3pqv"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_onrkg"]
@@ -32,7 +32,7 @@ tracks/0/path = NodePath("Sprite2D:frame")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.12, 0.24, 0.36, 1.0, 1.15, 1.3, 1.45),
+"times": PackedFloat32Array(0, 0.12, 0.24, 0.36, 1, 1.15, 1.3, 1.45),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
 "values": [0, 1, 2, 3, 4, 5, 6, 7]
@@ -86,8 +86,8 @@ states/move/position = Vector2(550, 100)
 transitions = ["Start", "idle", SubResource("Transition_start_idle"), "idle", "move", SubResource("Transition_idle_move"), "move", "idle", SubResource("Transition_move_idle")]
 
 [node name="Player" type="CharacterBody2D" unique_id=1649447883]
-collision_mask = 2
 disable_mode = 2
+collision_mask = 2
 script = ExtResource("1_onrkg")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1472839895]
@@ -108,7 +108,6 @@ limit_bottom = 1664
 libraries/ = SubResource("AnimationLibrary_classic")
 
 [node name="AnimationTree" type="AnimationTree" parent="." unique_id=1775429427]
-active = true
 tree_root = SubResource("AnimationNodeStateMachine_classic")
 anim_player = NodePath("../AnimationPlayer")
 parameters/conditions/is_idle = true

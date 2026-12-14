@@ -87,12 +87,12 @@ text = "Begleiter:"
 [node name="HSeparator2" type="HSeparator" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=1777652168]
 layout_mode = 2
 
-[node name="GoodsScroll" type="ScrollContainer" parent="PanelContainer/MarginContainer/VBoxContainer"]
+[node name="GoodsScroll" type="ScrollContainer" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=1493744577]
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="GoodsBag" type="HFlowContainer" parent="PanelContainer/MarginContainer/VBoxContainer/GoodsScroll"]
+[node name="GoodsBag" type="HFlowContainer" parent="PanelContainer/MarginContainer/VBoxContainer/GoodsScroll" unique_id=686731531]
 layout_mode = 2
 size_flags_horizontal = 3

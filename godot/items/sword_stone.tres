@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1_weapon")
+damage = 2
 id = "sword_stone"
 name = "Steinschwert"
-damage = 2
 icon_atlas = ExtResource("2_icon")

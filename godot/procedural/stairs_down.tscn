@@ -1,21 +1,20 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b5ktlnihysl7b"]
 
-[ext_resource type="Script" path="res://procedural/procedural_stairs.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://procedural/stairs_down.png" id="2_texture"]
+[ext_resource type="Script" uid="uid://c5vvd88d7xtxc" path="res://procedural/procedural_stairs.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bjodfh716glye" path="res://procedural/stairs_down.png" id="2_texture"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_interaction"]
 radius = 8.0
 
-[node name="StairsDown" type="Area2D"]
+[node name="StairsDown" type="Area2D" unique_id=152817528]
 collision_layer = 0
-collision_mask = 1
 script = ExtResource("1_script")
 goes_down = true
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1688696411]
 texture = ExtResource("2_texture")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=955379750]
 shape = SubResource("CircleShape2D_interaction")
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]

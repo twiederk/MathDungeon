@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("2_lu7xa")
+armor = 1
 id = "helmet_leather"
 name = "Lederhelm"
-armor = 1
 icon_atlas = ExtResource("1_3absq")

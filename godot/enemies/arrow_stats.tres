@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3 uid="uid://cm8oejds6632i"]
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://cm8oejds6632i"]
 
 [ext_resource type="Script" uid="uid://b0c3oqfgm2626" path="res://enemies/enemy_stats.gd" id="1_arrow"]
+[ext_resource type="Script" uid="uid://cyliqhblplc3q" path="res://items/loot_drop_definition.gd" id="1_tf1al"]
 
 [resource]
 script = ExtResource("1_arrow")

@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://6wusnt285r11"]
+[gd_scene format=3 uid="uid://6wusnt285r11"]
 
 [ext_resource type="Script" uid="uid://b7x46e8sw1gka" path="res://enemies/enemy.gd" id="1_cly65"]
 [ext_resource type="Resource" uid="uid://2s2kbxbq8fyl" path="res://enemies/piglin_zombie_stats.tres" id="2_e7dri"]
@@ -10,24 +10,24 @@ height = 26.0
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h2yge"]
 size = Vector2(28, 30)
 
-[node name="PiglinZombie" type="StaticBody2D"]
+[node name="PiglinZombie" type="StaticBody2D" unique_id=1477416596]
 collision_layer = 2
 script = ExtResource("1_cly65")
 stats = ExtResource("2_e7dri")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1808546731]
 texture = ExtResource("2_n7tjy")
 hframes = 9
 vframes = 9
 frame = 26
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1638185964]
 position = Vector2(-2, 0)
 shape = SubResource("CapsuleShape2D_m6w5y")
 
-[node name="DetectionArea" type="Area2D" parent="."]
+[node name="DetectionArea" type="Area2D" parent="." unique_id=57526949]
 collision_layer = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=871481032]
 position = Vector2(-2, 0)
 shape = SubResource("RectangleShape2D_h2yge")

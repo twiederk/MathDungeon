@@ -1,14 +1,12 @@
-[gd_resource type="Resource" script_class="EnemyStats" format=3]
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://duntx4agpfpp1"]
 
-[ext_resource type="Script" path="res://enemies/enemy_stats.gd" id="1"]
+[ext_resource type="Script" uid="uid://b0c3oqfgm2626" path="res://enemies/enemy_stats.gd" id="1"]
+[ext_resource type="Script" uid="uid://cyliqhblplc3q" path="res://items/loot_drop_definition.gd" id="1_5b4b2"]
 
 [resource]
 script = ExtResource("1")
 name = "Gelber Schleim"
-level = 1
 max_hit_points = 2
-damage = 1
-arithmetic = Array[int]([0])
 max_number = 20
 time_limit = 30
 hard_max_hit_points = 3

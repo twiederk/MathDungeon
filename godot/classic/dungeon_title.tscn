@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://p6hc482i4o3k" path="res://classic/dungeon_title.gd" id="1_5v2gq"]
 
-
 [sub_resource type="Animation" id="Animation_0ivuu"]
 length = 0.001
 tracks/0/type = "value"
@@ -44,12 +43,12 @@ _data = {
 resource_local_to_scene = true
 size = Vector2(100, 100)
 
-[node name="DungeonTitle" type="Node2D"]
+[node name="DungeonTitle" type="Node2D" unique_id=1929877323]
 script = ExtResource("1_5v2gq")
 
-[node name="TitleDisplay" type="CanvasLayer" parent="."]
+[node name="TitleDisplay" type="CanvasLayer" parent="." unique_id=1618882079]
 
-[node name="TitleLabel" type="Label" parent="TitleDisplay"]
+[node name="TitleLabel" type="Label" parent="TitleDisplay" unique_id=1092532333]
 visible = false
 anchors_preset = 8
 anchor_left = 0.5
@@ -67,14 +66,12 @@ text = "Enter title"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="TitleDisplay"]
-libraries = {
-&"": SubResource("AnimationLibrary_qdyde")
-}
+[node name="AnimationPlayer" type="AnimationPlayer" parent="TitleDisplay" unique_id=1591473687]
+libraries/ = SubResource("AnimationLibrary_qdyde")
 
-[node name="TriggerArea2D" type="Area2D" parent="."]
+[node name="TriggerArea2D" type="Area2D" parent="." unique_id=1563411416]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="TriggerArea2D"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TriggerArea2D" unique_id=2053676722]
 shape = SubResource("RectangleShape2D_g8wve")
 
 [connection signal="animation_finished" from="TitleDisplay/AnimationPlayer" to="." method="_on_animation_finished"]

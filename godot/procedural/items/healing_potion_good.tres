@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="GoodResource" format=3 uid="uid://c42h82wid2d55"]
 
 [ext_resource type="Script" uid="uid://wpepsbr4eyp5" path="res://items/good_resource.gd" id="1_good"]
-[ext_resource type="Texture2D" path="res://procedural/items/healing_potion_atlas_texture.tres" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://ofrohuavfcmm" path="res://procedural/items/healing_potion_atlas_texture.tres" id="2_icon"]
 
 [resource]
 script = ExtResource("1_good")
-id = "rpg_healing_potion"
-name = "Heiltrank"
 level = 0
 good_type = 1
+id = "rpg_healing_potion"
+name = "Heiltrank"
 icon_atlas = ExtResource("2_icon")

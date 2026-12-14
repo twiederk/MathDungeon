@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://dkns5qy10dkc6"]
+[gd_scene format=3 uid="uid://dkns5qy10dkc6"]
 
 [ext_resource type="Script" uid="uid://b2p8cmgtfoccs" path="res://gui/score_widget.gd" id="1_3ubvk"]
 
-[node name="ScoreWidget" type="Control"]
+[node name="ScoreWidget" type="Control" unique_id=1202781166]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,8 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_3ubvk")
 
-[node name="ScoreLabel" type="Label" parent="."]
-layout_direction = 1
+[node name="ScoreLabel" type="Label" parent="." unique_id=1937242693]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -21,4 +20,5 @@ offset_left = -89.0
 offset_right = -10.0
 offset_bottom = 23.0
 grow_horizontal = 0
+layout_direction = 1
 text = "Score: 100"

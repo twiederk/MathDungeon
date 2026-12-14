@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://t4t4xwnjo6vs"]
+[gd_scene format=3 uid="uid://t4t4xwnjo6vs"]
 
 [ext_resource type="Script" uid="uid://b7x46e8sw1gka" path="res://enemies/enemy.gd" id="1_f0hlt"]
 [ext_resource type="Resource" uid="uid://k6oolevy3pns" path="res://enemies/spider_stats.tres" id="2_f0hlt"]
@@ -11,24 +11,24 @@ height = 18.0
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h2yge"]
 size = Vector2(29, 24)
 
-[node name="Spider" type="StaticBody2D"]
+[node name="Spider" type="StaticBody2D" unique_id=524704981]
 collision_layer = 2
 script = ExtResource("1_f0hlt")
 stats = ExtResource("2_f0hlt")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1759366469]
 texture = ExtResource("3_axe26")
 hframes = 9
 vframes = 9
 frame = 16
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=821312851]
 position = Vector2(-4, 5)
 shape = SubResource("CapsuleShape2D_f0hlt")
 
-[node name="DetectionArea" type="Area2D" parent="."]
+[node name="DetectionArea" type="Area2D" parent="." unique_id=505482660]
 collision_layer = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=1625962977]
 position = Vector2(-3, 4)
 shape = SubResource("RectangleShape2D_h2yge")
