@@ -19,7 +19,7 @@ On dungeon floor 3, the system SHALL reserve the largest HARD-tier room by floor
 - **THEN** generation reports an error and does not place the Goblin Chief
 
 ### Requirement: Goblin Chief identity and placement
-The Goblin Chief SHALL be a distinct enemy, initially using the Goblin Boss appearance, combat statistics, hard overrides and loot. It SHALL NOT be included in random enemy selection. Its displayed name SHALL be German. Its spawn SHALL be the room center, even if it is an entrance.
+The Goblin Chief SHALL be a distinct enemy using the `res://procedural/enemies/goblin_chief.png` sprite sheet and initially using the Goblin Boss combat statistics, hard overrides and loot. It SHALL NOT be included in random enemy selection. Its displayed name SHALL be German. Its spawn SHALL be the room center, even if it is an entrance.
 
 #### Scenario: Chief and ordinary boss
 - **WHEN** a dungeon is generated

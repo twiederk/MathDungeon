@@ -7,10 +7,10 @@ Procedural floors currently contain only randomly selected encounters. A guarant
 ## What Changes
 
 - Reserve the largest eligible HARD-tier room on floor 3 for a prepared encounter, excluding both stairs rooms.
-- Add a distinct Goblin Chief enemy, initially using the existing Goblin Boss appearance and combat statistics, exclusively in that room.
+- Add a distinct Goblin Chief enemy using the existing `goblin_chief.png` sprite sheet and initially using the Goblin Boss combat statistics, exclusively in that room.
 - Keep the existing Goblin Boss and its random spawning unchanged. Preserve seeded regeneration and defeated-enemy persistence for the chief.
 - Exclude ordinary randomly generated enemies and items from the reserved room.
-- Out of scope: authored floor plans, decorations, boss gates, additional prepared-room types, and new artwork or combat mechanics.
+- Out of scope: authored floor plans, decorations, boss gates, additional prepared-room types, creation of new artwork, and new combat mechanics.
 
 ## Capabilities
 

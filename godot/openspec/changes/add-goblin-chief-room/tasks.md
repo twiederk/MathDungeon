@@ -2,7 +2,7 @@
 
 ## 1. Chief resource
 
-- [ ] 1.1 Add a distinct Goblin Chief scene and stats resource with German display text `Goblin-Häuptling`, initially matching the Goblin Boss appearance, combat stats, hard overrides and loot; verify it loads and remains outside the random catalog with a focused GUT test.
+- [ ] 1.1 Add a distinct Goblin Chief scene using `res://procedural/enemies/goblin_chief.png` and a stats resource with German display text `Goblin-Häuptling`, initially matching the Goblin Boss combat stats, hard overrides and loot; verify it loads, uses the sprite sheet, and remains outside the random catalog with a focused GUT test.
 - [ ] 1.2 Update the procedural enemy stats and loot documentation for the chief; verify its entries match the new resource.
 
 ## 2. Prepared room integration
