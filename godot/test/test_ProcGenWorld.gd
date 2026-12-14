@@ -197,7 +197,9 @@ func test_world_uses_progression_size_and_splits(parameters = use_parameters([
 	assert_gt(world.dungeon.enemies.size(), 0)
 	for enemy in world.dungeon.enemies:
 		assert_eq(enemy.location, world.dungeon.id)
-		assert_true(enemy.scene_file_path in _enemy_pool_paths(level_config))
+		assert_true(enemy.scene_file_path in _enemy_pool_paths(level_config) or (
+			level_config.level == 3 and enemy.scene_file_path == DungeonGenerator.GOBLIN_CHIEF_SCENE.resource_path
+		))
 
 
 func _enemy_pool_paths(level_config: LevelConfig) -> Array[String]:
@@ -246,6 +248,80 @@ func test_remembered_enemy_and_item_are_not_placed():
 		assert_ne(enemy.get_meta("generated_index"), 0)
 	for item in world.items_root.get_children():
 		assert_ne(item.get_meta("generated_index"), 0)
+
+
+func test_undefeated_chief_returns_after_floor_transition():
+	# arrange
+	GameSession.set_procedural_level(3)
+	GameSession.procedural_game_session.procedural_level_configs[3] = LevelConfig.new(4711, Vector2i(44, 27), 3, 3)
+	var first := _create_world_for_generation()
+	first.generate_world(first._resolve_level_config())
+	var chief := _find_chief(first)
+	var chief_index = chief.get_meta(ProcGenWorld.GENERATED_INDEX_META)
+	var chief_position := chief.position
+	first._handle_stair_transition(true)
+	first._handle_stair_transition(false)
+	var revisited := _create_world_for_generation()
+
+	# act
+	revisited.generate_world(revisited._resolve_level_config())
+
+	# assert
+	var returned_chief := _find_chief(revisited)
+	assert_not_null(returned_chief)
+	if returned_chief != null:
+		assert_eq(returned_chief.position, chief_position)
+		assert_eq(returned_chief.get_meta(ProcGenWorld.GENERATED_INDEX_META), chief_index)
+
+
+func test_defeated_chief_stays_gone_and_other_content_keeps_its_state():
+	# arrange
+	GameSession.set_procedural_level(3)
+	GameSession.procedural_game_session.procedural_level_configs[3] = LevelConfig.new(4711, Vector2i(44, 27), 3, 3)
+	var first := _create_world_for_generation()
+	first.generate_world(first._resolve_level_config())
+	var chief := _find_chief(first)
+	var chief_index: int = chief.get_meta(ProcGenWorld.GENERATED_INDEX_META)
+	var enemy_signatures := _generated_signatures(first.enemies_root)
+	var item_signatures := _generated_signatures(first.items_root)
+	var other_enemy_index: int = -1
+	for index in enemy_signatures:
+		if index != chief_index:
+			other_enemy_index = index
+			break
+	var item_index: int = item_signatures.keys()[0]
+	chief.defeated.emit(chief)
+	GameSession.mark_procedural_enemy_cleared(3, other_enemy_index)
+	GameSession.mark_procedural_item_picked_up(3, item_index)
+	enemy_signatures.erase(chief_index)
+	enemy_signatures.erase(other_enemy_index)
+	item_signatures.erase(item_index)
+	first._handle_stair_transition(true)
+	first._handle_stair_transition(false)
+	var revisited := _create_world_for_generation()
+
+	# act
+	revisited.generate_world(revisited._resolve_level_config())
+
+	# assert
+	assert_ne(other_enemy_index, -1)
+	assert_null(_find_chief(revisited))
+	assert_eq(_generated_signatures(revisited.enemies_root), enemy_signatures)
+	assert_eq(_generated_signatures(revisited.items_root), item_signatures)
+
+
+func _find_chief(world: ProcGenWorld) -> Enemy:
+	for enemy in world.enemies_root.get_children():
+		if enemy.scene_file_path == DungeonGenerator.GOBLIN_CHIEF_SCENE.resource_path:
+			return enemy
+	return null
+
+
+func _generated_signatures(root: Node) -> Dictionary:
+	var signatures := {}
+	for content in root.get_children():
+		signatures[content.get_meta(ProcGenWorld.GENERATED_INDEX_META)] = [content.scene_file_path, content.position]
+	return signatures
 
 
 func test_defeated_generated_enemy_is_remembered():

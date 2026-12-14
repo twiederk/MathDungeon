@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bm7yc0nhswspe" path="res://items/lighter.gd" id="1_ukcjh"]
 [ext_resource type="Texture2D" path="res://items/lighter_atlas_texture.tres" id="2_bexnb"]
-[ext_resource type="Resource" path="res://items/lighter_good.tres" id="3_good"]
+[ext_resource type="Resource" uid="uid://dhxgkv126dvgr" path="res://items/lighter_good.tres" id="3_good"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_wb1o8"]
 height = 22.0

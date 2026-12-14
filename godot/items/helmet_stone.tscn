@@ -4,18 +4,17 @@
 [ext_resource type="Texture2D" path="res://items/helmet_stone_atlas_texture.tres" id="2_3hs1i"]
 [ext_resource type="Resource" uid="uid://ces4ry1m8tqwv" path="res://items/helmet_stone.tres" id="3_armor"]
 
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_e4ynd"]
 size = Vector2(20, 18)
 
-[node name="StoneHelmet" type="Area2D"]
+[node name="StoneHelmet" type="Area2D" unique_id=1682487010]
 collision_layer = 2
 script = ExtResource("1_3jv1w")
 armor_resource = ExtResource("3_armor")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=40487141]
 texture = ExtResource("2_3hs1i")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1924557001]
 position = Vector2(0, -1)
 shape = SubResource("RectangleShape2D_e4ynd")

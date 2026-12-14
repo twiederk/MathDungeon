@@ -745,7 +745,7 @@ position = Vector2(-81, 685)
 position = Vector2(1, 459)
 title_text = "Die verlassene Burg"
 
-[node name="CollisionShape2D" parent="Titles/DungeonTitle/TriggerArea2D" index="0"]
+[node name="CollisionShape2D" parent="Titles/DungeonTitle/TriggerArea2D" parent_id_path=PackedInt32Array(1324021993, 1563411416) index="0" unique_id=2053676722]
 position = Vector2(21.5, -76)
 shape = SubResource("RectangleShape2D_gqxsy")
 
@@ -753,7 +753,7 @@ shape = SubResource("RectangleShape2D_gqxsy")
 position = Vector2(114, 1121)
 title_text = "Das Tierlabyrinth"
 
-[node name="CollisionShape2D" parent="Titles/DungeonTitle2/TriggerArea2D" index="0"]
+[node name="CollisionShape2D" parent="Titles/DungeonTitle2/TriggerArea2D" parent_id_path=PackedInt32Array(1265780115, 1563411416) index="0" unique_id=2053676722]
 position = Vector2(-1.5, -1.5)
 shape = SubResource("RectangleShape2D_rbxem")
 
@@ -761,7 +761,7 @@ shape = SubResource("RectangleShape2D_rbxem")
 position = Vector2(913, 670)
 title_text = "Der unterirdische Teich"
 
-[node name="CollisionShape2D" parent="Titles/DungeonTitle3/TriggerArea2D" index="0"]
+[node name="CollisionShape2D" parent="Titles/DungeonTitle3/TriggerArea2D" parent_id_path=PackedInt32Array(1065713930, 1563411416) index="0" unique_id=2053676722]
 position = Vector2(-16.5, 1.5)
 shape = SubResource("RectangleShape2D_68880")
 
@@ -769,7 +769,7 @@ shape = SubResource("RectangleShape2D_68880")
 position = Vector2(1041, 1122)
 title_text = "Die Villa"
 
-[node name="CollisionShape2D" parent="Titles/DungeonTitle4/TriggerArea2D" index="0"]
+[node name="CollisionShape2D" parent="Titles/DungeonTitle4/TriggerArea2D" parent_id_path=PackedInt32Array(1103847014, 1563411416) index="0" unique_id=2053676722]
 position = Vector2(-1.5, -2.5)
 shape = SubResource("RectangleShape2D_uh2o5")
 
@@ -777,7 +777,7 @@ shape = SubResource("RectangleShape2D_uh2o5")
 position = Vector2(865, 1505)
 title_text = "Das Waldanwesen "
 
-[node name="CollisionShape2D" parent="Titles/DungeonTitle5/TriggerArea2D" index="0"]
+[node name="CollisionShape2D" parent="Titles/DungeonTitle5/TriggerArea2D" parent_id_path=PackedInt32Array(395435328, 1563411416) index="0" unique_id=2053676722]
 position = Vector2(14, -16)
 shape = SubResource("RectangleShape2D_xpjed")
 
@@ -785,7 +785,7 @@ shape = SubResource("RectangleShape2D_xpjed")
 position = Vector2(31, 1560)
 title_text = "Das Dorf"
 
-[node name="CollisionShape2D" parent="Titles/DungeonTitle6/TriggerArea2D" index="0"]
+[node name="CollisionShape2D" parent="Titles/DungeonTitle6/TriggerArea2D" parent_id_path=PackedInt32Array(1333793762, 1563411416) index="0" unique_id=2053676722]
 position = Vector2(14, -16)
 shape = SubResource("RectangleShape2D_q7bwf")
 
@@ -793,7 +793,7 @@ shape = SubResource("RectangleShape2D_q7bwf")
 position = Vector2(1537, 1468)
 title_text = "Das verlassene Dorf"
 
-[node name="CollisionShape2D" parent="Titles/DungeonTitle7/TriggerArea2D" index="0"]
+[node name="CollisionShape2D" parent="Titles/DungeonTitle7/TriggerArea2D" parent_id_path=PackedInt32Array(511827281, 1563411416) index="0" unique_id=2053676722]
 position = Vector2(-3, 16)
 shape = SubResource("RectangleShape2D_yikc1")
 

@@ -421,7 +421,7 @@ visible = false
 position = Vector2(624, 245)
 title_text = "Die Nether Festung"
 
-[node name="CollisionShape2D" parent="DungeonTitle/TriggerArea2D" index="0"]
+[node name="CollisionShape2D" parent="DungeonTitle/TriggerArea2D" parent_id_path=PackedInt32Array(1666495363, 1563411416) index="0" unique_id=2053676722]
 position = Vector2(13, 13)
 shape = SubResource("RectangleShape2D_rx6tn")
 

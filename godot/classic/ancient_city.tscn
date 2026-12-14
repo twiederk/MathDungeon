@@ -1,7 +1,6 @@
 [gd_scene format=4 uid="uid://si7yr4b2ucn4"]
 
-[ext_resource type="Script" path="res://classic/classic_world.gd" id="1_kx1po"]
-[ext_resource type="PackedScene" path="res://gui/world_level_title.tscn" id="world_title"]
+[ext_resource type="Script" uid="uid://0qhcihin2htk" path="res://classic/classic_world.gd" id="1_kx1po"]
 [ext_resource type="TileSet" uid="uid://v5a3weqc176k" path="res://classic/world_tiles.tres" id="2_8ro0j"]
 [ext_resource type="PackedScene" uid="uid://cfw8qlomgdshi" path="res://locations/cave_entrance.tscn" id="3_8ro0j"]
 [ext_resource type="PackedScene" uid="uid://dr0nd61x2rnrb" path="res://enemies/warden.tscn" id="3_kx1po"]
@@ -18,6 +17,7 @@
 [ext_resource type="PackedScene" uid="uid://bwxq8ydpbgak" path="res://quests/achievement_badges.tscn" id="13_vv73f"]
 [ext_resource type="PackedScene" uid="uid://cq8nvt3xr7kql" path="res://quests/quest_log_gui.tscn" id="14_6cat3"]
 [ext_resource type="PackedScene" uid="uid://b5i3hqfqrjnem" path="res://gui/character_sheet_gui.tscn" id="15_fnoj0"]
+[ext_resource type="PackedScene" uid="uid://c31qii77p2dbe" path="res://gui/world_level_title.tscn" id="world_title"]
 
 [node name="AncientCity" type="Node2D" unique_id=1281862831]
 script = ExtResource("1_kx1po")
@@ -49,7 +49,7 @@ position = Vector2(320, 277)
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=1512359696]
 
-[node name="WorldLevelTitle" parent="UI" instance=ExtResource("world_title")]
+[node name="WorldLevelTitle" parent="UI" unique_id=1283342032 instance=ExtResource("world_title")]
 
 [node name="QuizDialog" parent="UI" unique_id=916981838 instance=ExtResource("6_dmd04")]
 

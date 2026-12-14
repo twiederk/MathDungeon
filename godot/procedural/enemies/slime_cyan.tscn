@@ -1,15 +1,16 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://cvnd68m4gbnek"]
 
-[ext_resource type="PackedScene" path="res://procedural/enemies/slime.tscn" id="1"]
-[ext_resource type="Resource" path="res://procedural/enemies/slime_cyan_stats.tres" id="2"]
-[ext_resource type="Shader" path="res://procedural/enemies/slime_color.gdshader" id="3"]
+[ext_resource type="PackedScene" uid="uid://cxsujo1wv250i" path="res://procedural/enemies/slime.tscn" id="1"]
+[ext_resource type="Resource" uid="uid://q3763f5nno0m" path="res://procedural/enemies/slime_cyan_stats.tres" id="2"]
+[ext_resource type="Shader" uid="uid://c1p36drg1hitv" path="res://procedural/enemies/slime_color.gdshader" id="3"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_cyan"]
 shader = ExtResource("3")
 shader_parameter/target_hue = 0.5
+shader_parameter/target_saturation = 0.75
 
-[node name="CyanSlime" instance=ExtResource("1")]
+[node name="CyanSlime" unique_id=1794396519 instance=ExtResource("1")]
 stats = ExtResource("2")
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=361050819]
 material = SubResource("ShaderMaterial_cyan")

@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://cfq8ydpbf12o" path="res://quests/achievement_popup.gd" id="1_achievement"]
 
-
 [sub_resource type="Animation" id="Animation_slide_in"]
 resource_name = "slide_in"
 length = 0.5
@@ -65,7 +64,7 @@ _data = {
 &"slide_out": SubResource("Animation_slide_out")
 }
 
-[node name="AchievementPopup" type="Control"]
+[node name="AchievementPopup" type="Control" unique_id=158882281]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -76,37 +75,35 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_achievement")
 
-[node name="PanelContainer" type="PanelContainer" parent="."]
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=513063856]
 layout_mode = 0
 offset_left = 170.0
 offset_top = 10.0
 offset_right = 470.0
 offset_bottom = 70.0
 
-[node name="MarginContainer" type="MarginContainer" parent="PanelContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="PanelContainer" unique_id=1563549452]
 layout_mode = 2
 theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 5
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 5
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/MarginContainer" unique_id=977973316]
 layout_mode = 2
 
-[node name="TitleLabel" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer"]
+[node name="TitleLabel" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=605492088]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.843137, 0, 1)
 theme_override_font_sizes/font_size = 14
 text = "Achievement Unlocked!"
 horizontal_alignment = 1
 
-[node name="DescriptionLabel" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer"]
+[node name="DescriptionLabel" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=261310794]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 text = "Description"
 horizontal_alignment = 1
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_achievements")
-}
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1519409058]
+libraries/ = SubResource("AnimationLibrary_achievements")

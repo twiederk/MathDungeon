@@ -8,6 +8,151 @@ func before_each():
 	dungeon_generator = DungeonGenerator.new()
 
 
+func test_select_prepared_room_uses_largest_hard_room_and_original_order():
+	# arrange
+	var rooms: Array[Room] = []
+	for index in range(12):
+		rooms.append(Room.new(Vector2i(index * 20, 0), Vector2i(3, 3)))
+	rooms[1].size = Vector2i(20, 20)
+	rooms[8].size = Vector2i(20, 20)
+	rooms[9].size = Vector2i(5, 5)
+	rooms[10].size = Vector2i(6, 6)
+	rooms[11].size = Vector2i(20, 20)
+
+	# act
+	var selected := dungeon_generator._select_prepared_room(rooms, 3)
+
+	# assert
+	assert_eq(selected, rooms[10])
+
+
+func test_select_prepared_room_breaks_area_ties_by_original_order():
+	# arrange
+	var rooms: Array[Room] = []
+	for index in range(12):
+		rooms.append(Room.new(Vector2i(index * 10, 0), Vector2i(4, 4)))
+
+	# act
+	var selected := dungeon_generator._select_prepared_room(rooms, 3)
+
+	# assert
+	assert_eq(selected, rooms[9])
+
+
+func test_select_prepared_room_ignores_other_floors():
+	# arrange
+	var rooms: Array[Room] = [Room.new(Vector2i.ZERO, Vector2i(3, 3))]
+
+	# act
+	var selected := dungeon_generator._select_prepared_room(rooms, 2)
+
+	# assert
+	assert_null(selected)
+
+
+func test_select_prepared_room_reports_missing_usable_room():
+	# arrange
+	var rooms: Array[Room] = []
+	for index in range(8):
+		rooms.append(Room.new(Vector2i(index * 2, 0), Vector2i.ONE))
+
+	# act
+	var selected := dungeon_generator._select_prepared_room(rooms, 3)
+
+	# assert
+	assert_null(selected)
+	assert_push_error("No usable HARD-tier room for the Goblin Chief on dungeon floor 3.")
+
+
+func test_chief_is_placed_at_center_even_when_center_is_an_entrance():
+	# arrange
+	var room := Room.new(Vector2i(10, 10), Vector2i(4, 4))
+	room.entrances.append(room.get_center())
+
+	# act
+	var chief := dungeon_generator._create_chief(room)
+
+	# assert
+	assert_eq(chief.position, Vector2(room.get_center()))
+	chief.free()
+
+
+func test_floor_three_reserves_room_for_one_chief():
+	# arrange
+	var config := LevelConfig.new(4711, Vector2i(44, 27), 3, 3)
+
+	# act
+	var generated := dungeon_generator.generate_dungeon(config)
+
+	# assert
+	var rooms := generated.root_node.get_leaves()
+	var reserved := dungeon_generator._select_prepared_room(rooms, 3)
+	var chief_count := 0
+	for enemy in generated.enemies:
+		if enemy.scene_file_path == DungeonGenerator.GOBLIN_CHIEF_SCENE.resource_path:
+			chief_count += 1
+			assert_eq(enemy.position, Vector2(reserved.get_center()))
+		else:
+			assert_false(reserved.get_room_rect().has_point(Vector2i(enemy.position)))
+	for item in generated.items:
+		assert_false(reserved.get_room_rect().has_point(Vector2i(item.position)))
+	assert_eq(chief_count, 1)
+	assert_has(EnemyGenerator.ENEMY_CATALOG, EnemyGenerator.GOBLIN_BOSS_SCENE)
+	_free_generated_content(generated)
+
+
+func test_reserved_room_is_excluded_from_both_random_generators():
+	# arrange
+	var root := Branch.new(Vector2i.ZERO, Vector2i(44, 27))
+	var paths: Array[Dictionary] = []
+	seed(4711)
+	root.split(3, paths)
+	var reserved := dungeon_generator._select_prepared_room(root.get_leaves(), 3)
+	var enemies_in_reserved := false
+	var items_in_reserved := false
+	var reserved_content: Array = []
+	for test_seed in range(1, 21):
+		seed(test_seed)
+		var enemies := dungeon_generator._place_enemies(root, 3)
+		for enemy in enemies:
+			enemies_in_reserved = enemies_in_reserved or reserved.get_room_rect().has_point(Vector2i(enemy.position))
+			enemy.free()
+		seed(test_seed)
+		var items := dungeon_generator._place_items(root, 3)
+		for item in items:
+			items_in_reserved = items_in_reserved or reserved.get_room_rect().has_point(Vector2i(item.position))
+			item.free()
+		seed(test_seed)
+		reserved_content.append_array(dungeon_generator._place_enemies(root, 3, reserved))
+		seed(test_seed)
+		reserved_content.append_array(dungeon_generator._place_items(root, 3, reserved))
+
+	# act
+	var placed_in_reserved := reserved_content.filter(
+		func(content): return reserved.get_room_rect().has_point(Vector2i(content.position))
+	)
+
+	# assert
+	assert_true(enemies_in_reserved)
+	assert_true(items_in_reserved)
+	assert_eq(placed_in_reserved.size(), 0)
+	for content in reserved_content:
+		content.free()
+
+
+func test_chief_is_not_generated_on_other_floors(parameters = use_parameters([2, 4])):
+	# arrange
+	var config := LevelConfig.new(4711, Vector2i(44, 27), 3, parameters)
+
+	# act
+	var generated := dungeon_generator.generate_dungeon(config)
+
+	# assert
+	for enemy in generated.enemies:
+		assert_ne(enemy.scene_file_path, DungeonGenerator.GOBLIN_CHIEF_SCENE.resource_path)
+	_free_generated_content(generated)
+
+
 func test_generate():
 	
 	# act
@@ -87,6 +232,22 @@ func test_progression_regeneration_is_deterministic():
 	# tear down
 	_free_generated_content(first_dungeon)
 	_free_generated_content(revisited_dungeon)
+
+
+func test_floor_three_regeneration_preserves_generated_content_order():
+	# arrange
+	var config := LevelConfig.new(4711, Vector2i(44, 27), 3, 3)
+	var first := dungeon_generator.generate_dungeon(config)
+
+	# act
+	var revisited := dungeon_generator.generate_dungeon(config)
+
+	# assert
+	assert_eq(revisited.floor_arr, first.floor_arr)
+	assert_eq(_content_signature(revisited.enemies), _content_signature(first.enemies))
+	assert_eq(_content_signature(revisited.items), _content_signature(first.items))
+	_free_generated_content(first)
+	_free_generated_content(revisited)
 
 
 func _content_signature(nodes: Array) -> Array:

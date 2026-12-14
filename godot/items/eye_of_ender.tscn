@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://pglqka1gaor8" path="res://items/eye_of_ender.gd" id="1_wb1o8"]
 [ext_resource type="Texture2D" path="res://items/eye_of_ender_atlas_texture.tres" id="2_qfwhk"]
-[ext_resource type="Resource" path="res://items/eye_of_ender_good.tres" id="3_good"]
+[ext_resource type="Resource" uid="uid://bgoukq6jj36p2" path="res://items/eye_of_ender_good.tres" id="3_good"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_wb1o8"]
 radius = 8.514693

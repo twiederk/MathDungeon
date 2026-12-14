@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cuhfov1gv1fps" path="res://gui/highscore_rank_widget.gd" id="1_hsrw"]
 
-[node name="HighscoreRankWidget" type="Control"]
+[node name="HighscoreRankWidget" type="Control" unique_id=597522666]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,7 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_hsrw")
 
-[node name="RankLabel" type="Label" parent="."]
+[node name="RankLabel" type="Label" parent="." unique_id=1298333130]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
