@@ -19,20 +19,16 @@ On dungeon floor 3, the system SHALL reserve the largest HARD-tier room by floor
 - **THEN** generation reports an error and does not place the Goblin Chief
 
 ### Requirement: Goblin Chief identity and placement
-The Goblin Chief SHALL be a distinct enemy, initially using the Goblin Boss appearance, combat statistics, hard overrides and loot. It SHALL NOT be included in random enemy selection. Its displayed name SHALL be German. Its spawn SHALL be a floor tile near the room center, preferring a tile that is not an entrance.
+The Goblin Chief SHALL be a distinct enemy, initially using the Goblin Boss appearance, combat statistics, hard overrides and loot. It SHALL NOT be included in random enemy selection. Its displayed name SHALL be German. Its spawn SHALL be the room center, even if it is an entrance.
 
 #### Scenario: Chief and ordinary boss
 - **WHEN** a dungeon is generated
 - **THEN** the Goblin Chief appears only in its prepared room on floor 3
 - **AND** ordinary Goblin Boss random selection remains available as before
 
-#### Scenario: Entrance-free position
-- **WHEN** the prepared room has a non-entrance floor tile
-- **THEN** the chief is placed on a non-entrance floor tile nearest the room center
-
-#### Scenario: Every floor tile is an entrance
-- **WHEN** every floor tile in the prepared room is an entrance
-- **THEN** the chief is placed on a floor tile nearest the room center
+#### Scenario: Room center is an entrance
+- **WHEN** the prepared room center is an entrance
+- **THEN** the chief is placed at the room center
 
 ### Requirement: Prepared encounter regeneration
 The system SHALL regenerate the selected room and chief position deterministically from the same non-zero level seed, and SHALL remember the chief's defeat using the existing per-run generated-enemy persistence.
