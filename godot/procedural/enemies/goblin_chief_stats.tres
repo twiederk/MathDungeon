@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3]
+
+[ext_resource type="Script" path="res://items/loot_drop_definition.gd" id="1"]
+[ext_resource type="PackedScene" path="res://procedural/items/weapon_dagger.tscn" id="2"]
+[ext_resource type="Script" path="res://enemies/enemy_stats.gd" id="3"]
+
+[sub_resource type="Resource" id="LootDrop"]
+script = ExtResource("1")
+item_scene = ExtResource("2")
+probability = 0.5
+
+[resource]
+script = ExtResource("3")
+name = "Goblin-Häuptling"
+level = 4
+max_hit_points = 6
+damage = 2
+armor = 1
+arithmetic = Array[int]([0, 1, 2, 3])
+time_limit = 15
+loot_drops = Array[ExtResource("1")]([SubResource("LootDrop")])
+hard_max_hit_points = 3
+hard_max_number = 40
+hard_time_limit = 30

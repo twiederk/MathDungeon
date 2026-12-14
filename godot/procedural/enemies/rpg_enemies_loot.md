@@ -15,3 +15,4 @@ Probabilities are shown as percentages; the configured value is included in pare
 | Skelett (`skeleton`) | 5 | `weapon_sword.tscn` (`res://procedural/items/weapon_sword.tscn`) | 50% (`0.5`) |
 | Goblin | 2 | `weapon_dagger.tscn` (`res://procedural/items/weapon_dagger.tscn`) | 50% (`0.5`) |
 | Goblin Boss | 4 | `weapon_dagger.tscn` (`res://procedural/items/weapon_dagger.tscn`) | 50% (`0.5`) |
+| Goblin-Häuptling | 4 | `weapon_dagger.tscn` (`res://procedural/items/weapon_dagger.tscn`) | 50% (`0.5`) |
