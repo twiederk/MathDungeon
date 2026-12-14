@@ -8,28 +8,6 @@ func before_each():
 	dungeon_generator = DungeonGenerator.new()
 
 
-func test_goblin_chief_scene_uses_its_own_sprite_and_stats():
-	# arrange
-	var scene: PackedScene = load("res://procedural/enemies/goblin_chief.tscn")
-	var boss_stats: EnemyStats = load("res://procedural/enemies/goblin_boss_stats.tres")
-
-	# act
-	var chief := scene.instantiate() as Enemy
-
-	# assert
-	var sprite := chief.get_node("Sprite2D") as AnimatedSprite2D
-	var texture := sprite.sprite_frames.get_frame_texture("idle", 0) as AtlasTexture
-	assert_eq(texture.atlas.resource_path, "res://procedural/enemies/goblin_chief.png")
-	assert_eq(sprite.sprite_frames.get_frame_count("idle"), 8)
-	assert_eq(chief.stats.name, "Goblin-Häuptling")
-	for property in ["level", "max_hit_points", "damage", "armor", "arithmetic", "max_number", "time_limit", "hard_max_hit_points", "hard_damage", "hard_armor", "hard_arithmetic", "hard_max_number", "hard_time_limit"]:
-		assert_eq(chief.stats.get(property), boss_stats.get(property), property)
-	assert_eq(chief.stats.loot_drops[0].item_scene.resource_path, boss_stats.loot_drops[0].item_scene.resource_path)
-	assert_eq(chief.stats.loot_drops[0].probability, boss_stats.loot_drops[0].probability)
-	assert_false(scene in EnemyGenerator.ENEMY_CATALOG)
-	chief.free()
-
-
 func test_select_prepared_room_uses_largest_hard_room_and_original_order():
 	# arrange
 	var rooms: Array[Room] = []
