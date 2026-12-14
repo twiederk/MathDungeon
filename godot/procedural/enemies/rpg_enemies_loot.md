@@ -10,6 +10,8 @@ Probabilities are shown as percentages; the configured value is included in pare
 | Magenta Schleim | 3 | None | - |
 | Grüner Schleim | 4 | None | - |
 | Schleim | 5 | None | - |
-| Roter Schleim | 6 | None | - |
+| Roter Schleim | 6 | `healing_potion.tscn` (`res://procedural/items/healing_potion.tscn`) | 20% (`0.2`) |
 | Skelett (`skeleton_swordless`) | 3 | None | - |
 | Skelett (`skeleton`) | 5 | `weapon_sword.tscn` (`res://procedural/items/weapon_sword.tscn`) | 50% (`0.5`) |
+| Goblin | 2 | `weapon_dagger.tscn` (`res://procedural/items/weapon_dagger.tscn`) | 50% (`0.5`) |
+| Goblin Boss | 4 | `weapon_dagger.tscn` (`res://procedural/items/weapon_dagger.tscn`) | 50% (`0.5`) |
