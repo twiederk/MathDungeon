@@ -23,7 +23,16 @@ See the proposal for motivation and the spec delta for required behavior.
 
 2. **Use the shared enemy scene pattern.** Each new variant gets its own `EnemyStats` resource and scene using the existing enemy script, collision nodes, and `AnimatedSprite2D`. Integrate user-provided horizontal sprite strips with 32x32 frames and German display names; no new behavior scripts are needed.
 
-3. **Use a role-based equipment ladder with existing items.** Scout (level 1) carries a Messer; Guard (level 3) a Dolch and Polsterrüstung; Raider (level 5) a Schwert and Kettenrüstung; Warlord (level 6) an Eisschwert and Kettenrüstung. The Warlord's distinct supplied art differentiates its silhouette. Enemy damage and armor stats remain independently tuned; visible equipment does not automatically set combat stats.
+3. **Use a role-based equipment ladder with existing items.** The new variants use the following visible equipment:
+
+   | Level | Variant | Display name | Weapon | Armor |
+   |---:|---|---|---|---|
+   | 1 | Scout | Goblin-Späher | Messer | None |
+   | 3 | Guard | Goblin-Wache | Dolch | Polsterrüstung |
+   | 5 | Raider | Goblin-Räuber | Schwert | Kettenrüstung |
+   | 6 | Warlord | Goblin-Kriegsherr | Eisschwert | Kettenrüstung |
+
+   The Warlord's distinct supplied art differentiates its silhouette. Enemy damage and armor stats remain independently tuned; visible equipment does not automatically set combat stats.
 
 4. **Keep drop rolls independent and tier-conscious.** Use explicit probabilities because loot definitions otherwise default to a guaranteed drop. Initial rates are: Scout Messer 50%; Guard Dolch 40% and Polsterrüstung 20%; Raider Schwert 30% and Kettenrüstung 20%; Warlord Eisschwert 20% and Kettenrüstung 10%. Two successful rolls may produce both items. These are starting balance values and can be tuned without changing the loot system.
 
