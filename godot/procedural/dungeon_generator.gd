@@ -14,16 +14,20 @@ func generate_dungeon(level_config: LevelConfig) -> Dungeon:
 	var paths: Array[Dictionary] = []
 	root_node.split(level_config.splits, paths)
 	var rooms := root_node.get_leaves()
+	rooms[0].type = Room.Type.STAIRS
+	rooms[rooms.size() - 1].type = Room.Type.STAIRS
 	var start_position := rooms[0].get_center()
 	var end_position := rooms[rooms.size() - 1].get_center()
 	var floor_arr = _place_rooms(root_node)
 	_place_paths(paths, floor_arr)
 	_configure_room_entrances(rooms, floor_arr)
-	var prepared_room := _select_prepared_room(rooms, level_config.level)
-	var enemies = _place_enemies(root_node, level_config.level, prepared_room)
-	var items = _place_items(root_node, level_config.level, prepared_room)
-	if prepared_room != null:
-		enemies.append(_create_chief(prepared_room))
+	var boss_room := _select_prepared_room(rooms, level_config.level)
+	if boss_room != null:
+		boss_room.type = Room.Type.BOSS
+	var enemies = _place_enemies(root_node, level_config.level)
+	var items = _place_items(root_node, level_config.level)
+	if boss_room != null:
+		enemies.append(_create_chief(boss_room))
 	var wall_arr = _place_walls(level_config.size, floor_arr)
 	var dungeon := Dungeon.new(root_node, start_position, end_position, floor_arr, wall_arr, enemies, items)
 	_configure_stairs(dungeon)
@@ -113,9 +117,9 @@ func is_inside_padding(x, y, leaf, padding) -> bool:
 	return x <= padding.x or y <= padding.y or x >= leaf.size.x - padding.z or y >= leaf.size.y - padding.w
 
 
-func _place_enemies(root_node: Branch, dungeon_level: int, reserved_room: Room = null) -> Array[Enemy]:
-	return enemy_generator.generate_enemies(root_node, dungeon_level, reserved_room)
+func _place_enemies(root_node: Branch, dungeon_level: int) -> Array[Enemy]:
+	return enemy_generator.generate_enemies(root_node, dungeon_level)
 
 
-func _place_items(root_node: Branch, dungeon_level: int, reserved_room: Room = null) -> Array[ItemScene]:
-	return item_generator.generate_items(root_node, dungeon_level, reserved_room)
+func _place_items(root_node: Branch, dungeon_level: int) -> Array[ItemScene]:
+	return item_generator.generate_items(root_node, dungeon_level)

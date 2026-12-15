@@ -8,6 +8,17 @@ func before_each():
 	dungeon_generator = DungeonGenerator.new()
 
 
+func test_room_type_defaults_to_normal():
+	# arrange
+	var room := Room.new(Vector2i.ZERO, Vector2i.ONE)
+
+	# act
+	var room_type = room.type
+
+	# assert
+	assert_eq(room_type, Room.Type.NORMAL)
+
+
 func test_select_prepared_room_uses_largest_hard_room_and_original_order():
 	# arrange
 	var rooms: Array[Room] = []
@@ -87,6 +98,9 @@ func test_floor_three_reserves_room_for_one_chief():
 	# assert
 	var rooms := generated.root_node.get_leaves()
 	var reserved := dungeon_generator._select_prepared_room(rooms, 3)
+	assert_eq(rooms[0].type, Room.Type.STAIRS)
+	assert_eq(rooms[rooms.size() - 1].type, Room.Type.STAIRS)
+	assert_eq(reserved.type, Room.Type.BOSS)
 	var chief_count := 0
 	for enemy in generated.enemies:
 		if enemy.scene_file_path == DungeonGenerator.GOBLIN_CHIEF_SCENE.resource_path:
@@ -101,42 +115,47 @@ func test_floor_three_reserves_room_for_one_chief():
 	_free_generated_content(generated)
 
 
-func test_reserved_room_is_excluded_from_both_random_generators():
+func test_special_room_types_are_excluded_from_both_random_generators():
 	# arrange
 	var root := Branch.new(Vector2i.ZERO, Vector2i(44, 27))
 	var paths: Array[Dictionary] = []
 	seed(4711)
 	root.split(3, paths)
-	var reserved := dungeon_generator._select_prepared_room(root.get_leaves(), 3)
-	var enemies_in_reserved := false
-	var items_in_reserved := false
-	var reserved_content: Array = []
+	var rooms := root.get_leaves()
+	rooms[0].type = Room.Type.STAIRS
+	rooms[rooms.size() - 1].type = Room.Type.STAIRS
+	var reserved := dungeon_generator._select_prepared_room(rooms, 3)
+	reserved.type = Room.Type.BOSS
+	var special_rooms: Array[Room] = [rooms[0], reserved, rooms[rooms.size() - 1]]
+	var enemies_in_special_room := false
+	var items_in_special_room := false
+	var generated_enemies: Array[Enemy] = []
+	var generated_items: Array[ItemScene] = []
 	for test_seed in range(1, 21):
 		seed(test_seed)
 		var enemies := dungeon_generator._place_enemies(root, 3)
 		for enemy in enemies:
-			enemies_in_reserved = enemies_in_reserved or reserved.get_room_rect().has_point(Vector2i(enemy.position))
-			enemy.free()
+			generated_enemies.append(enemy)
+			for room in special_rooms:
+				enemies_in_special_room = enemies_in_special_room or room.get_room_rect().has_point(Vector2i(enemy.position))
 		seed(test_seed)
 		var items := dungeon_generator._place_items(root, 3)
 		for item in items:
-			items_in_reserved = items_in_reserved or reserved.get_room_rect().has_point(Vector2i(item.position))
-			item.free()
-		seed(test_seed)
-		reserved_content.append_array(dungeon_generator._place_enemies(root, 3, reserved))
-		seed(test_seed)
-		reserved_content.append_array(dungeon_generator._place_items(root, 3, reserved))
+			generated_items.append(item)
+			for room in special_rooms:
+				items_in_special_room = items_in_special_room or room.get_room_rect().has_point(Vector2i(item.position))
 
 	# act
-	var placed_in_reserved := reserved_content.filter(
-		func(content): return reserved.get_room_rect().has_point(Vector2i(content.position))
-	)
+	var special_placement_flags := [enemies_in_special_room, items_in_special_room]
 
 	# assert
-	assert_true(enemies_in_reserved)
-	assert_true(items_in_reserved)
-	assert_eq(placed_in_reserved.size(), 0)
-	for content in reserved_content:
+	assert_false(special_placement_flags[0])
+	assert_false(special_placement_flags[1])
+	assert_true(generated_enemies.size() > 0, "Normal rooms should remain eligible for enemies")
+	assert_true(generated_items.size() > 0, "Normal rooms should remain eligible for items")
+	for content in generated_enemies:
+		content.free()
+	for content in generated_items:
 		content.free()
 
 
@@ -204,6 +223,8 @@ func test_progression_sizes_generate_usable_stairs(parameters = use_parameters([
 	var leaves = generated_dungeon.root_node.get_leaves()
 	assert_eq(generated_dungeon.root_node.size, level_size)
 	assert_eq(leaves.size(), expected_leaf_count)
+	assert_eq(leaves[0].type, Room.Type.STAIRS)
+	assert_eq(leaves[leaves.size() - 1].type, Room.Type.STAIRS)
 	for room in leaves:
 		assert_true(room is Room)
 	assert_ne(generated_dungeon.stairs_up_position, generated_dungeon.stairs_down_position)
@@ -419,6 +440,8 @@ func test_place_enemies():
 	var floors = dungeon_generator._place_rooms(root_node)
 	dungeon_generator._place_paths(paths, floors)
 	var rooms := root_node.get_leaves()
+	rooms[0].type = Room.Type.STAIRS
+	rooms[rooms.size() - 1].type = Room.Type.STAIRS
 	dungeon_generator._configure_room_entrances(rooms, floors)
 	
 	# act
@@ -462,6 +485,8 @@ func test_place_items():
 	var paths: Array[Dictionary] = []
 	root_node.split(3, paths)
 	var rooms := root_node.get_leaves()
+	rooms[0].type = Room.Type.STAIRS
+	rooms[rooms.size() - 1].type = Room.Type.STAIRS
 	
 	# act
 	var items = dungeon_generator._place_items(root_node, 1)

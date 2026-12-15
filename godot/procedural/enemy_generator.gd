@@ -30,7 +30,7 @@ const ENEMY_CATALOG: Array[PackedScene] = [
 ]
 
 
-func generate_enemies(root_node: Branch, dungeon_level: int, reserved_room: Room = null) -> Array[Enemy]:
+func generate_enemies(root_node: Branch, dungeon_level: int) -> Array[Enemy]:
 	var enemies: Array[Enemy] = []
 	var easy_enemies := _get_enemy_pool(dungeon_level, Generator.Tier.EASY)
 	var medium_enemies := _get_enemy_pool(dungeon_level, Generator.Tier.MEDIUM)
@@ -39,9 +39,9 @@ func generate_enemies(root_node: Branch, dungeon_level: int, reserved_room: Room
 	var rooms = root_node.get_leaves()
 	var number_of_rooms = rooms.size()
 
-	for room_index in range(1, number_of_rooms - 1):
-		var room = rooms[room_index]
-		if room == reserved_room:
+	for room_index in range(number_of_rooms):
+		var room: Room = rooms[room_index]
+		if room.type != Room.Type.NORMAL:
 			continue
 		var room_progress: float = float(room_index) / number_of_rooms
 		var tier := _get_room_tier(room_progress)

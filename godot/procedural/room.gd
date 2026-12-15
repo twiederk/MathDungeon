@@ -1,6 +1,9 @@
 class_name Room
 extends Branch
 
+enum Type { NORMAL, STAIRS, BOSS }
+
+var type: Type = Type.NORMAL
 var entrances: Array[Vector2i] = []
 
 
