@@ -2,13 +2,13 @@
 
 ## Why
 
-During a quiz encounter, players can see the enemy's health, damage, and armor but not its name. Showing the enemy name alongside these stats makes it clear which enemy they are facing.
+The in-game stats sheet and quiz dialog show health, damage and armor without consistently identifying the character or enemy. Showing the relevant name in both contexts helps players understand whose stats they are seeing.
 
 ## What Changes
 
-- Show the encountered enemy's `EnemyStats.name` above the health meter in the quiz dialog's StatsSheet.
-- Keep the player stats sheet unchanged; the enemy name is only displayed for the quiz encounter.
-- Out of scope: changing enemy names, quiz behavior, or other enemy information.
+- Show the active player's name above the health meter in classic and procedural gameplay, and show the encountered enemy's name in the quiz dialog.
+- Name the procedural standard character "Spieler" while keeping the classic default character name unchanged.
+- Out of scope: allowing players to rename the procedural standard character, changing enemy names, or changing quiz behavior.
 
 ## Capabilities
 
@@ -18,10 +18,12 @@ None.
 
 ### Modified Capabilities
 
-- `quiz-exercises`: Add the enemy name to the stats presented when a quiz dialog opens.
+- `game-ui-menus`: Show the active character's name in the in-game stats sheet and define the procedural standard character's name.
+- `quiz-exercises`: Show the encountered enemy's name in the quiz stats sheet.
 
 ## Impact
 
-- `gui/stats_sheet.tscn` and `gui/stats_sheet.gd`: provide an enemy-name label above the health meter.
-- `quiz/quiz_dialog.gd`: provide the current enemy's name from `EnemyStats` when initializing the quiz stats.
-- No dependency or public resource schema changes; `EnemyStats` already exposes `name`.
+- `gui/stats_sheet.tscn` and `gui/stats_sheet.gd`: show the supplied character or enemy name above the health meter.
+- `classic/world_level.gd` and `quiz/quiz_dialog.gd`: provide the current character or enemy name when updating stats.
+- `characters/character_manager.gd`: assign "Spieler" to the procedural standard character without changing the classic default.
+- No dependencies or save-data schema changes.
