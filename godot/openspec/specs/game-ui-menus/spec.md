@@ -30,6 +30,13 @@ The system SHALL reset the session and achievements and start the countdown (tim
 - **WHEN** "Klassisches Spiel starten" is pressed
 - **THEN** score and achievements are reset and the overworld scene loads
 
+### Requirement: Procedural standard character name
+The system SHALL assign the procedural game's standard character the display name "Spieler".
+
+#### Scenario: Procedural run starts
+- **WHEN** a procedural run creates its standard character
+- **THEN** the character's name is "Spieler"
+
 ### Requirement: Character creation dialog
 The system SHALL let the player enter a name (trimmed, truncated to 16 characters) and choose a portrait from the catalogue (the default "000" is highlighted initially). Creating with an empty name SHALL show "Bitte einen Namen eingeben." (cleared on further typing) and not create a character. A successful creation SHALL equip a wooden sword, save the character, make it active and return to the start menu; cancel returns without creating.
 
@@ -78,7 +85,11 @@ The system SHALL toggle the character sheet with its action from no overlay or t
 - **THEN** the armor row is hidden
 
 ### Requirement: Health meter and stats sheet
-The system SHALL draw the health meter as a full bar of width hit points × 10 + 2 pixels over an empty bar of width max hit points × 10 + 2 pixels. The in-game stats sheet SHALL show the health meter plus "Schaden: N" and "Rüstung: N" and update when the character's stats change.
+The system SHALL draw the health meter as a full bar of width hit points × 10 + 2 pixels over an empty bar of width max hit points × 10 + 2 pixels. The in-game stats sheet SHALL show the active character's name above the health meter, "Schaden: N" and "Rüstung: N", and update when the character's stats change.
+
+#### Scenario: Character name in gameplay stats
+- **WHEN** a classic or procedural game world is active
+- **THEN** the active character's name is shown above the health meter in the in-game stats sheet
 
 #### Scenario: Damage taken
 - **WHEN** hit points are 3 of 5
