@@ -19,22 +19,24 @@ See the proposal for motivation and the spec delta for required behavior.
 
 ## Decisions
 
-1. **Replace only the random enemy catalog.** Retain the level-2 Goblin and level-4 Goblin Boss, remove slime and skeleton scenes from random selection, and add goblins at levels 1, 3, 5, and 6. The generator clamps effective enemy level to the highest catalog level, so the contiguous level-1-through-6 roster keeps eligible pools populated on later floors as well. The Chief remains outside the random catalog and is still appended only in its prepared floor-3 room. Filtering the old catalog without adding variants was rejected because it would leave some level/tier combinations without goblin candidates.
+1. **Replace only the random enemy catalog.** Update the level-2 Goblin as the Soldier and the level-4 Goblin Boss as the King, remove slime and skeleton scenes from random selection, and add goblins at levels 1, 3, 5, and 6. The generator clamps effective enemy level to the highest catalog level, so the contiguous level-1-through-6 roster keeps eligible pools populated on later floors as well. The Chief remains outside the random catalog and is still appended only in its prepared floor-3 room. Filtering the old catalog without adding variants was rejected because it would leave some level/tier combinations without goblin candidates.
 
-2. **Use the shared enemy scene pattern.** Each new variant gets its own `EnemyStats` resource and scene using the existing enemy script, collision nodes, and `AnimatedSprite2D`. Integrate user-provided horizontal sprite strips with 32x32 frames and German display names; no new behavior scripts are needed.
+2. **Use the shared enemy scene pattern.** Each new variant gets its own `EnemyStats` resource and scene using the existing enemy script, collision nodes, and `AnimatedSprite2D`. Put these and the relocated Soldier and King scenes and stats resources in `res://procedural/enemies/goblins/`, alongside the six supplied sprite strips. Update the existing two scenes to use their new art and German names while preserving their combat stats and loot. Update references to the moved files, including the Chief's inherited King scene, without changing the Chief's own sprite, combat stats, or encounter. No new behavior scripts are needed.
 
-3. **Use a role-based equipment ladder with existing items.** The new variants use the following visible equipment:
+3. **Use a role-based equipment ladder.** The random roster uses the following visible equipment and 32x32 sprite sheets from `res://procedural/enemies/goblins/`:
 
-   | Level | Variant | Display name | Weapon | Armor |
-   |---:|---|---|---|---|
-   | 1 | Scout | Goblin-Späher | Messer | None |
-   | 3 | Guard | Goblin-Wache | Dolch | Polsterrüstung |
-   | 5 | Raider | Goblin-Räuber | Schwert | Kettenrüstung |
-   | 6 | Warlord | Goblin-Kriegsherr | Eisschwert | Kettenrüstung |
+   | Level | Variant | Display name | Weapon | Armor | File |
+   |---:|---|---|---|---|---|
+   | 1 | Scout | Goblin-Späher | Messer | None | goblin_knife.png |
+   | 2 | Soldier | Goblin-Soldat | Dolch | None | goblin_dagger.png |
+   | 3 | Guard | Goblin-Wache | Speer | Polsterrüstung | goblin_spear.png |
+   | 4 | King | Goblin-König | Schwert | Umhang | goblin_king_red.png |
+   | 5 | Raider | Goblin-Räuber | Schwert | Kettenrüstung | goblin_sword_chain_mail.png |
+   | 6 | Warlord | Goblin-Kriegsherr | Eisschwert | Kettenrüstung | goblin_ice_sword_chain_mail.png |
 
-   The Warlord's distinct supplied art differentiates its silhouette. Enemy damage and armor stats remain independently tuned; visible equipment does not automatically set combat stats.
+   The Guard's spear and the King's cloak are visual equipment, not new item types. Enemy damage and armor stats remain independently tuned; visible equipment does not automatically set combat stats.
 
-4. **Keep drop rolls independent and tier-conscious.** Use explicit probabilities because loot definitions otherwise default to a guaranteed drop. Initial rates are: Scout Messer 50%; Guard Dolch 40% and Polsterrüstung 20%; Raider Schwert 30% and Kettenrüstung 20%; Warlord Eisschwert 20% and Kettenrüstung 10%. Two successful rolls may produce both items. These are starting balance values and can be tuned without changing the loot system.
+4. **Keep drop rolls independent and tier-conscious.** Use explicit probabilities because loot definitions otherwise default to a guaranteed drop. Initial rates are: Scout Messer 50%; Guard Polsterrüstung 20% with no weapon drop; Raider Schwert 30% and Kettenrüstung 20%; Warlord Eisschwert 20% and Kettenrüstung 10%. The existing Soldier Dolch 50% and King Schwert 50% drops stay unchanged. Two successful rolls may produce both items. These are starting balance values and can be tuned without changing the loot system.
 
 5. **Replace only the Chief's guaranteed item.** Keep its room selection, scene, combat stats, and persistence unchanged; set its guaranteed reward to the Schwert. The runtime formula gives the Schwert item level 4 and the Eisschwert item level 6, while floor 3's hard-tier item pool includes level 4 but not level 6. The item-set numbers in the existing item specification describe weapon damage and armor values, not these calculated item levels.
 
@@ -42,11 +44,11 @@ See the proposal for motivation and the spec delta for required behavior.
 
 ## Risks / Trade-offs
 
-- **Sprite sheets are not available at implementation time** → Treat the four supplied sheets as a prerequisite; do not substitute unrelated art or silently omit variants.
+- **Relocating the King's scene breaks the Chief's inheritance** → Update references together and test the Chief's scene and separate sprite after the move.
 - **Independent rolls can create double drops** → Keep the specified lower probabilities for higher-value items and check the resulting reward frequency in playtesting.
 - **Existing in-progress run state refers to generated-list positions** → Require a fresh run after the roster update; do not change the persistence mechanism.
 - **Exact combat stats need playtesting** → Use the current enemy progression and hard-stat override conventions, then tune the new resources without changing their levels or equipment tiers.
 
 ## Migration Plan
 
-Integrate and validate the four supplied sprite sheets and their standalone enemy scenes first, leaving the current catalog active so the game remains runnable. Then switch the random catalog, configure the new loot and Chief reward, and run the focused GUT tests. No save migration is planned; a new procedural run resets per-run generated-content state. Rollback by reverting the scene/catalog/resource changes and starting a fresh run.
+Integrate and validate the four new standalone enemy scenes first, leaving the current catalog active. Then move and update the two existing scenes and stats together with all references, including the Chief's inheritance, so the game remains runnable. Switch the random catalog, configure the new loot and Chief reward, and run the focused GUT tests. No save migration is planned; a new procedural run resets per-run generated-content state. Rollback by reverting the scene/catalog/resource changes and starting a fresh run.

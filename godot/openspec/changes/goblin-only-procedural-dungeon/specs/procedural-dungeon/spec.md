@@ -14,15 +14,23 @@ The procedural dungeon SHALL use only goblins for ordinary random enemy encounte
 - **THEN** the eligible enemy pool contains at least one goblin
 
 ### Requirement: Goblin variant roles and equipment
-The roster SHALL include distinct melee goblin variants at levels 1, 3, 5, and 6, with German display names and role-specific visible equipment.
+The roster SHALL include distinct melee goblin variants at levels 1 through 6, with German display names and role-specific visible equipment.
 
 #### Scenario: Scout variant
 - **WHEN** the level-1 Scout is generated
 - **THEN** it is displayed as Goblin-Späher and carries a Messer without armor
 
+#### Scenario: Soldier variant
+- **WHEN** the level-2 Soldier is generated
+- **THEN** it is displayed as Goblin-Soldat and carries a Dolch without armor
+
 #### Scenario: Guard variant
 - **WHEN** the level-3 Guard is generated
-- **THEN** it is displayed as Goblin-Wache and carries a Dolch with Polsterrüstung
+- **THEN** it is displayed as Goblin-Wache and carries a Speer with Polsterrüstung
+
+#### Scenario: King variant
+- **WHEN** the level-4 King is generated
+- **THEN** it is displayed as Goblin-König and carries a Schwert with an Umhang
 
 #### Scenario: Raider variant
 - **WHEN** the level-5 Raider is generated
@@ -33,15 +41,16 @@ The roster SHALL include distinct melee goblin variants at levels 1, 3, 5, and 6
 - **THEN** it is displayed as Goblin-Kriegsherr and carries an Eisschwert with Kettenrüstung
 
 ### Requirement: Goblin equipment drops
-New goblin variants SHALL roll weapon and armor drops independently, with probabilities that taper for higher-value equipment.
+New goblin variants SHALL roll available weapon and armor drops independently, with probabilities that taper for higher-value equipment. The Guard's spear is visual only and SHALL NOT be dropped.
 
 #### Scenario: Scout drop
 - **WHEN** a Scout is defeated
 - **THEN** its Messer has a 50% drop chance
 
-#### Scenario: Guard drops
+#### Scenario: Guard drop
 - **WHEN** a Guard is defeated
-- **THEN** its Dolch has a 40% drop chance and its Polsterrüstung has a 20% drop chance
+- **THEN** its Polsterrüstung has a 20% drop chance
+- **AND** it drops no weapon
 
 #### Scenario: Raider drops
 - **WHEN** a Raider is defeated
@@ -63,7 +72,7 @@ The Goblin Chief SHALL remain a distinct enemy using the `res://procedural/enemi
 #### Scenario: Chief and ordinary boss
 - **WHEN** a dungeon is generated
 - **THEN** the Goblin Chief appears only in its prepared room on floor 3
-- **AND** ordinary Goblin Boss random selection remains available
+- **AND** ordinary Goblin King random selection remains available
 
 #### Scenario: Room center is an entrance
 - **WHEN** the prepared room center is an entrance
