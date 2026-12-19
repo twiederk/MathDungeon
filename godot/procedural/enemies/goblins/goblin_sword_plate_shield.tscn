@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://cdpknamcjlikl"]
 
 [ext_resource type="Script" uid="uid://b7x46e8sw1gka" path="res://enemies/enemy.gd" id="1_k0jo4"]
-[ext_resource type="Resource" uid="uid://bb4ev6m7xn6lv" path="res://procedural/enemies/goblin_boss_stats.tres" id="2_k0jo4"]
-[ext_resource type="Texture2D" uid="uid://bbnujom1kdyps" path="res://procedural/enemies/goblin_boss.png" id="3_xscr4"]
+[ext_resource type="Resource" uid="uid://bb4ev6m7xn6lv" path="res://procedural/enemies/goblins/goblin_sword_plate_shield_stats.tres" id="2_k0jo4"]
+[ext_resource type="Texture2D" uid="uid://bbnujom1kdyps" path="res://procedural/enemies/goblins/goblin_sword_plate_shield.png" id="3_xscr4"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k0jo4"]
 atlas = ExtResource("3_xscr4")
@@ -68,7 +68,7 @@ height = 16.0
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h2yge"]
 size = Vector2(20.625, 23.5)
 
-[node name="GoblinBoss" type="StaticBody2D" unique_id=374506967]
+[node name="GoblinGladiator" type="StaticBody2D" unique_id=374506967]
 collision_layer = 2
 script = ExtResource("1_k0jo4")
 stats = ExtResource("2_k0jo4")

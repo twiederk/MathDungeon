@@ -198,7 +198,7 @@ func test_world_uses_progression_size_and_splits(parameters = use_parameters([
 	for enemy in world.dungeon.enemies:
 		assert_eq(enemy.location, world.dungeon.id)
 		assert_true(enemy.scene_file_path in _enemy_pool_paths(level_config) or (
-			level_config.level == 3 and enemy.scene_file_path == DungeonGenerator.GOBLIN_CHIEF_SCENE.resource_path
+			level_config.level == 3 and enemy.scene_file_path == DungeonGenerator.GOBLIN_KING_SCENE.resource_path
 		))
 
 
@@ -312,7 +312,7 @@ func test_defeated_chief_stays_gone_and_other_content_keeps_its_state():
 
 func _find_chief(world: ProcGenWorld) -> Enemy:
 	for enemy in world.enemies_root.get_children():
-		if enemy.scene_file_path == DungeonGenerator.GOBLIN_CHIEF_SCENE.resource_path:
+		if enemy.scene_file_path == DungeonGenerator.GOBLIN_KING_SCENE.resource_path:
 			return enemy
 	return null
 

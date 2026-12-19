@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://bb4ev6m7xn6lv"]
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://bws56r7xmlc15"]
 
 [ext_resource type="Script" uid="uid://cyliqhblplc3q" path="res://items/loot_drop_definition.gd" id="1_l13bg"]
 [ext_resource type="PackedScene" uid="uid://d0hxa3mfijqjk" path="res://procedural/items/weapon_sword.tscn" id="2_l13bg"]

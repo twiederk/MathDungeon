@@ -1,8 +1,8 @@
-[gd_scene format=3 uid="uid://7iu6ohwhwpn3"]
+[gd_scene format=3]
 
-[ext_resource type="PackedScene" uid="uid://cdpknamcjlikl" path="res://procedural/enemies/goblin_boss.tscn" id="1"]
-[ext_resource type="Resource" path="res://procedural/enemies/goblin_chief_stats.tres" id="2"]
-[ext_resource type="Texture2D" uid="uid://cvj801xx3v3hl" path="res://procedural/enemies/goblin_chief.png" id="3"]
+[ext_resource type="Script" path="res://enemies/enemy.gd" id="1"]
+[ext_resource type="Resource" path="res://procedural/enemies/goblins/goblin_king_red_stats.tres" id="2"]
+[ext_resource type="Texture2D" path="res://procedural/enemies/goblins/goblin_king_red.png" id="3"]
 
 [sub_resource type="AtlasTexture" id="Frame0"]
 atlas = ExtResource("3")
@@ -36,40 +36,72 @@ region = Rect2(192, 0, 32, 32)
 atlas = ExtResource("3")
 region = Rect2(224, 0, 32, 32)
 
-[sub_resource type="SpriteFrames" id="ChiefFrames"]
+[sub_resource type="SpriteFrames" id="Frames"]
 animations = [{
-"frames": [{
+"frames": [
+{
 "duration": 1.0,
 "texture": SubResource("Frame0")
-}, {
+},
+{
 "duration": 1.0,
 "texture": SubResource("Frame1")
-}, {
+},
+{
 "duration": 1.0,
 "texture": SubResource("Frame2")
-}, {
+},
+{
 "duration": 1.0,
 "texture": SubResource("Frame3")
-}, {
+},
+{
 "duration": 1.0,
 "texture": SubResource("Frame4")
-}, {
+},
+{
 "duration": 1.0,
 "texture": SubResource("Frame5")
-}, {
+},
+{
 "duration": 1.0,
 "texture": SubResource("Frame6")
-}, {
+},
+{
 "duration": 1.0,
 "texture": SubResource("Frame7")
-}],
-"loop": 1,
+}
+],
+"loop": true,
 "name": &"idle",
 "speed": 5.0
 }]
 
-[node name="GoblinChief" unique_id=1296905677 instance=ExtResource("1")]
+[sub_resource type="CapsuleShape2D" id="BodyShape"]
+radius = 7.0
+height = 16.0
+
+[sub_resource type="RectangleShape2D" id="DetectionShape"]
+size = Vector2(20.625, 23.5)
+
+[node name="GoblinKing" type="StaticBody2D"]
+collision_layer = 2
+script = ExtResource("1")
 stats = ExtResource("2")
 
-[node name="Sprite2D" parent="." index="0" unique_id=361050819]
-sprite_frames = SubResource("ChiefFrames")
+[node name="Sprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -8)
+sprite_frames = SubResource("Frames")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -2)
+shape = SubResource("BodyShape")
+
+[node name="DetectionArea" type="Area2D" parent="."]
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
+position = Vector2(-0.6875, -1.25)
+shape = SubResource("DetectionShape")

@@ -28,9 +28,9 @@ The roster SHALL include distinct melee goblin variants at levels 1 through 6, w
 - **WHEN** the level-3 Guard is generated
 - **THEN** it is displayed as Goblin-Wache and carries a Speer with Polsterrüstung
 
-#### Scenario: King variant
-- **WHEN** the level-4 King is generated
-- **THEN** it is displayed as Goblin-König and carries a Schwert with an Umhang
+#### Scenario: Gladiator variant
+- **WHEN** the level-4 Gladiator is generated
+- **THEN** it is displayed as Goblin Gladiator and carries a Schwert with Plattenrüstung and a Schild
 
 #### Scenario: Raider variant
 - **WHEN** the level-5 Raider is generated
@@ -67,17 +67,17 @@ New goblin variants SHALL roll available weapon and armor drops independently, w
 ## MODIFIED Requirements
 
 ### Requirement: Goblin Chief identity and placement
-The Goblin Chief SHALL remain a distinct enemy using the `res://procedural/enemies/goblin_chief.png` sprite sheet and its existing combat statistics and hard overrides. It SHALL drop one guaranteed Schwert instead of an Eisschwert. It SHALL NOT be included in random enemy selection. Its displayed name SHALL be German. Its spawn SHALL be the room center.
+The Goblin King SHALL replace the Goblin Chief, use the `res://procedural/enemies/goblins/goblin_king_red.png` sprite sheet, and retain the Chief's combat statistics and hard overrides. It SHALL drop one guaranteed Schwert instead of an Eisschwert. It SHALL NOT be included in random enemy selection. Its displayed name SHALL be Goblin-König. Its spawn SHALL be the room center.
 
 #### Scenario: Chief and ordinary boss
 - **WHEN** a dungeon is generated
-- **THEN** the Goblin Chief appears only in its prepared room on floor 3
-- **AND** ordinary Goblin King random selection remains available
+- **THEN** the Goblin King appears only in its prepared room on floor 3
+- **AND** ordinary Goblin Gladiator random selection remains available
 
 #### Scenario: Room center is an entrance
 - **WHEN** the prepared room center is an entrance
-- **THEN** the chief is placed at the room center
+- **THEN** the King is placed at the room center
 
 #### Scenario: Chief reward
-- **WHEN** the Goblin Chief is defeated
+- **WHEN** the Goblin King is defeated
 - **THEN** exactly one Schwert is dropped

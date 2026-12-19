@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddekjoordej0j"
-path="res://.godot/imported/goblin.png-a10d66458d0da8a39bd294aff5939ee4.ctex"
+uid="uid://bbnujom1kdyps"
+path="res://.godot/imported/goblin_sword_plate_shield.png-7d8369c5998fcb6e7c22212b4381a2d8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://procedural/enemies/goblin.png"
-dest_files=["res://.godot/imported/goblin.png-a10d66458d0da8a39bd294aff5939ee4.ctex"]
+source_file="res://procedural/enemies/goblins/goblin_sword_plate_shield.png"
+dest_files=["res://.godot/imported/goblin_sword_plate_shield.png-7d8369c5998fcb6e7c22212b4381a2d8.ctex"]
 
 [params]
 
