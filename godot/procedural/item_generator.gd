@@ -34,7 +34,7 @@ const ITEM_CATALOG: Array[PackedScene] = [
 ]
 
 
-func generate_items(root_node: Branch, dungeon_level: int, reserved_room: Room = null) -> Array[ItemScene]:
+func generate_items(root_node: Branch, dungeon_level: int) -> Array[ItemScene]:
 	var items: Array[ItemScene] = []
 	var effective_level := clampi(dungeon_level, 1, _get_max_item_level())
 	var item_pools: Array = [
@@ -46,9 +46,9 @@ func generate_items(root_node: Branch, dungeon_level: int, reserved_room: Room =
 
 	var rooms = root_node.get_leaves()
 	var number_of_rooms = rooms.size()
-	for room_index in range(1, number_of_rooms - 1):
-		var room = rooms[room_index]
-		if room == reserved_room:
+	for room_index in range(number_of_rooms):
+		var room: Room = rooms[room_index]
+		if room.type != Room.Type.NORMAL:
 			continue
 		var room_progress = float(room_index) / number_of_rooms
 		var item_tier = _get_room_tier(room_progress)

@@ -8,6 +8,17 @@ func before_each():
 	dungeon_generator = DungeonGenerator.new()
 
 
+func test_room_type_defaults_to_normal():
+	# arrange
+	var room := Room.new(Vector2i.ZERO, Vector2i.ONE)
+
+	# act
+	var room_type = room.type
+
+	# assert
+	assert_eq(room_type, Room.Type.NORMAL)
+
+
 func test_select_prepared_room_uses_largest_hard_room_and_original_order():
 	# arrange
 	var rooms: Array[Room] = []
@@ -61,23 +72,23 @@ func test_select_prepared_room_reports_missing_usable_room():
 
 	# assert
 	assert_null(selected)
-	assert_push_error("No usable HARD-tier room for the Goblin Chief on dungeon floor 3.")
+	assert_push_error("No usable HARD-tier room for the Goblin King on dungeon floor 3.")
 
 
-func test_chief_is_placed_at_center_even_when_center_is_an_entrance():
+func test_king_is_placed_at_center_even_when_center_is_an_entrance():
 	# arrange
 	var room := Room.new(Vector2i(10, 10), Vector2i(4, 4))
 	room.entrances.append(room.get_center())
 
 	# act
-	var chief := dungeon_generator._create_chief(room)
+	var king := dungeon_generator._create_king(room)
 
 	# assert
-	assert_eq(chief.position, Vector2(room.get_center()))
-	chief.free()
+	assert_eq(king.position, Vector2(room.get_center()))
+	king.free()
 
 
-func test_floor_three_reserves_room_for_one_chief():
+func test_floor_three_reserves_room_for_one_king():
 	# arrange
 	var config := LevelConfig.new(4711, Vector2i(44, 27), 3, 3)
 
@@ -87,60 +98,69 @@ func test_floor_three_reserves_room_for_one_chief():
 	# assert
 	var rooms := generated.root_node.get_leaves()
 	var reserved := dungeon_generator._select_prepared_room(rooms, 3)
-	var chief_count := 0
+	assert_eq(rooms[0].type, Room.Type.STAIRS)
+	assert_eq(rooms[rooms.size() - 1].type, Room.Type.STAIRS)
+	assert_eq(reserved.type, Room.Type.BOSS)
+	var king_count := 0
 	for enemy in generated.enemies:
-		if enemy.scene_file_path == DungeonGenerator.GOBLIN_CHIEF_SCENE.resource_path:
-			chief_count += 1
+		if enemy.scene_file_path == DungeonGenerator.GOBLIN_KING_SCENE.resource_path:
+			king_count += 1
 			assert_eq(enemy.position, Vector2(reserved.get_center()))
 		else:
 			assert_false(reserved.get_room_rect().has_point(Vector2i(enemy.position)))
 	for item in generated.items:
 		assert_false(reserved.get_room_rect().has_point(Vector2i(item.position)))
-	assert_eq(chief_count, 1)
-	assert_has(EnemyGenerator.ENEMY_CATALOG, EnemyGenerator.GOBLIN_BOSS_SCENE)
+	assert_eq(king_count, 1)
+	assert_has(EnemyGenerator.ENEMY_CATALOG, EnemyGenerator.GOBLIN_GLADIATOR_SCENE)
+	assert_does_not_have(EnemyGenerator.ENEMY_CATALOG, DungeonGenerator.GOBLIN_KING_SCENE)
 	_free_generated_content(generated)
 
 
-func test_reserved_room_is_excluded_from_both_random_generators():
+func test_special_room_types_are_excluded_from_both_random_generators():
 	# arrange
 	var root := Branch.new(Vector2i.ZERO, Vector2i(44, 27))
 	var paths: Array[Dictionary] = []
 	seed(4711)
 	root.split(3, paths)
-	var reserved := dungeon_generator._select_prepared_room(root.get_leaves(), 3)
-	var enemies_in_reserved := false
-	var items_in_reserved := false
-	var reserved_content: Array = []
+	var rooms := root.get_leaves()
+	rooms[0].type = Room.Type.STAIRS
+	rooms[rooms.size() - 1].type = Room.Type.STAIRS
+	var reserved := dungeon_generator._select_prepared_room(rooms, 3)
+	reserved.type = Room.Type.BOSS
+	var special_rooms: Array[Room] = [rooms[0], reserved, rooms[rooms.size() - 1]]
+	var enemies_in_special_room := false
+	var items_in_special_room := false
+	var generated_enemies: Array[Enemy] = []
+	var generated_items: Array[ItemScene] = []
 	for test_seed in range(1, 21):
 		seed(test_seed)
 		var enemies := dungeon_generator._place_enemies(root, 3)
 		for enemy in enemies:
-			enemies_in_reserved = enemies_in_reserved or reserved.get_room_rect().has_point(Vector2i(enemy.position))
-			enemy.free()
+			generated_enemies.append(enemy)
+			for room in special_rooms:
+				enemies_in_special_room = enemies_in_special_room or room.get_room_rect().has_point(Vector2i(enemy.position))
 		seed(test_seed)
 		var items := dungeon_generator._place_items(root, 3)
 		for item in items:
-			items_in_reserved = items_in_reserved or reserved.get_room_rect().has_point(Vector2i(item.position))
-			item.free()
-		seed(test_seed)
-		reserved_content.append_array(dungeon_generator._place_enemies(root, 3, reserved))
-		seed(test_seed)
-		reserved_content.append_array(dungeon_generator._place_items(root, 3, reserved))
+			generated_items.append(item)
+			for room in special_rooms:
+				items_in_special_room = items_in_special_room or room.get_room_rect().has_point(Vector2i(item.position))
 
 	# act
-	var placed_in_reserved := reserved_content.filter(
-		func(content): return reserved.get_room_rect().has_point(Vector2i(content.position))
-	)
+	var special_placement_flags := [enemies_in_special_room, items_in_special_room]
 
 	# assert
-	assert_true(enemies_in_reserved)
-	assert_true(items_in_reserved)
-	assert_eq(placed_in_reserved.size(), 0)
-	for content in reserved_content:
+	assert_false(special_placement_flags[0])
+	assert_false(special_placement_flags[1])
+	assert_true(generated_enemies.size() > 0, "Normal rooms should remain eligible for enemies")
+	assert_true(generated_items.size() > 0, "Normal rooms should remain eligible for items")
+	for content in generated_enemies:
+		content.free()
+	for content in generated_items:
 		content.free()
 
 
-func test_chief_is_not_generated_on_other_floors(parameters = use_parameters([2, 4])):
+func test_king_is_not_generated_on_other_floors(parameters = use_parameters([2, 4])):
 	# arrange
 	var config := LevelConfig.new(4711, Vector2i(44, 27), 3, parameters)
 
@@ -149,7 +169,7 @@ func test_chief_is_not_generated_on_other_floors(parameters = use_parameters([2,
 
 	# assert
 	for enemy in generated.enemies:
-		assert_ne(enemy.scene_file_path, DungeonGenerator.GOBLIN_CHIEF_SCENE.resource_path)
+		assert_ne(enemy.scene_file_path, DungeonGenerator.GOBLIN_KING_SCENE.resource_path)
 	_free_generated_content(generated)
 
 
@@ -204,6 +224,8 @@ func test_progression_sizes_generate_usable_stairs(parameters = use_parameters([
 	var leaves = generated_dungeon.root_node.get_leaves()
 	assert_eq(generated_dungeon.root_node.size, level_size)
 	assert_eq(leaves.size(), expected_leaf_count)
+	assert_eq(leaves[0].type, Room.Type.STAIRS)
+	assert_eq(leaves[leaves.size() - 1].type, Room.Type.STAIRS)
 	for room in leaves:
 		assert_true(room is Room)
 	assert_ne(generated_dungeon.stairs_up_position, generated_dungeon.stairs_down_position)
@@ -248,6 +270,41 @@ func test_floor_three_regeneration_preserves_generated_content_order():
 	assert_eq(_content_signature(revisited.items), _content_signature(first.items))
 	_free_generated_content(first)
 	_free_generated_content(revisited)
+
+
+func test_seeded_floors_use_matching_goblin_sprites_and_tiers(parameters = use_parameters([1, 3, 5, 6])):
+	# arrange
+	var config := LevelConfig.new(4711, Vector2i(60, 40), 4, parameters)
+
+	# act
+	var generated := dungeon_generator.generate_dungeon(config)
+
+	# assert
+	var rooms := generated.root_node.get_leaves()
+	var king_count := 0
+	assert_gt(generated.enemies.size(), 0)
+	for enemy: Enemy in generated.enemies:
+		var scene_name := enemy.scene_file_path.get_file().get_basename()
+		var sprite := enemy.get_node("Sprite2D") as AnimatedSprite2D
+		var frame := sprite.sprite_frames.get_frame_texture("idle", 0) as AtlasTexture
+		assert_eq(frame.atlas.resource_path, "res://procedural/enemies/goblins/" + scene_name + ".png")
+		if enemy.scene_file_path == DungeonGenerator.GOBLIN_KING_SCENE.resource_path:
+			king_count += 1
+			assert_eq(enemy.stats.loot_drops[0].item_scene.resource_path, "res://procedural/items/weapon_sword.tscn")
+			assert_eq(enemy.stats.loot_drops[0].probability, 1.0)
+			continue
+		var room_index := -1
+		for index in range(rooms.size()):
+			if rooms[index].get_room_rect().has_point(Vector2i(enemy.position)):
+				room_index = index
+				break
+		assert_ne(room_index, -1)
+		if room_index >= 0:
+			var tier := dungeon_generator.enemy_generator._get_room_tier(float(room_index) / rooms.size())
+			var pool := dungeon_generator.enemy_generator._get_enemy_pool(parameters, tier)
+			assert_has(pool, load(enemy.scene_file_path))
+	assert_eq(king_count, 1 if parameters == 3 else 0)
+	_free_generated_content(generated)
 
 
 func _content_signature(nodes: Array) -> Array:
@@ -350,16 +407,27 @@ func test_room_tier_boundaries(parameters = use_parameters([
 
 
 func test_enemy_pools_follow_level_and_room_tier(parameters = use_parameters([
-	[1, Generator.Tier.EASY, ["slime_yellow"]],
-	[1, Generator.Tier.MEDIUM, ["slime_yellow"]],
-	[1, Generator.Tier.HARD, ["slime_yellow", "slime_cyan", "goblin"]],
-	[5, Generator.Tier.EASY, ["slime_green", "slime", "skeleton", "goblin_boss"]],
-	[5, Generator.Tier.MEDIUM, ["slime", "skeleton"]],
-	[5, Generator.Tier.HARD, ["slime", "skeleton", "slime_red"]],
-	[6, Generator.Tier.EASY, ["slime", "skeleton", "slime_red"]],
-	[6, Generator.Tier.MEDIUM, ["slime_red"]],
-	[6, Generator.Tier.HARD, ["slime_red"]],
-	[1000, Generator.Tier.HARD, ["slime_red"]]
+	[1, Generator.Tier.EASY, ["goblin_knife"]],
+	[1, Generator.Tier.MEDIUM, ["goblin_knife"]],
+	[1, Generator.Tier.HARD, ["goblin_knife", "goblin_dagger"]],
+	[2, Generator.Tier.EASY, ["goblin_knife", "goblin_dagger"]],
+	[2, Generator.Tier.MEDIUM, ["goblin_dagger"]],
+	[2, Generator.Tier.HARD, ["goblin_dagger", "goblin_spear"]],
+	[3, Generator.Tier.EASY, ["goblin_dagger", "goblin_spear"]],
+	[3, Generator.Tier.MEDIUM, ["goblin_spear"]],
+	[3, Generator.Tier.HARD, ["goblin_spear", "goblin_sword_plate_shield"]],
+	[4, Generator.Tier.EASY, ["goblin_spear", "goblin_sword_plate_shield"]],
+	[4, Generator.Tier.MEDIUM, ["goblin_sword_plate_shield"]],
+	[4, Generator.Tier.HARD, ["goblin_sword_plate_shield", "goblin_sword_chain_mail"]],
+	[5, Generator.Tier.EASY, ["goblin_sword_plate_shield", "goblin_sword_chain_mail"]],
+	[5, Generator.Tier.MEDIUM, ["goblin_sword_chain_mail"]],
+	[5, Generator.Tier.HARD, ["goblin_sword_chain_mail", "goblin_ice_sword_chain_mail"]],
+	[6, Generator.Tier.EASY, ["goblin_sword_chain_mail", "goblin_ice_sword_chain_mail"]],
+	[6, Generator.Tier.MEDIUM, ["goblin_ice_sword_chain_mail"]],
+	[6, Generator.Tier.HARD, ["goblin_ice_sword_chain_mail"]],
+	[1000, Generator.Tier.EASY, ["goblin_sword_chain_mail", "goblin_ice_sword_chain_mail"]],
+	[1000, Generator.Tier.MEDIUM, ["goblin_ice_sword_chain_mail"]],
+	[1000, Generator.Tier.HARD, ["goblin_ice_sword_chain_mail"]]
 ])):
 	# arrange
 	var dungeon_level = parameters[0]
@@ -419,6 +487,8 @@ func test_place_enemies():
 	var floors = dungeon_generator._place_rooms(root_node)
 	dungeon_generator._place_paths(paths, floors)
 	var rooms := root_node.get_leaves()
+	rooms[0].type = Room.Type.STAIRS
+	rooms[rooms.size() - 1].type = Room.Type.STAIRS
 	dungeon_generator._configure_room_entrances(rooms, floors)
 	
 	# act
@@ -462,6 +532,8 @@ func test_place_items():
 	var paths: Array[Dictionary] = []
 	root_node.split(3, paths)
 	var rooms := root_node.get_leaves()
+	rooms[0].type = Room.Type.STAIRS
+	rooms[rooms.size() - 1].type = Room.Type.STAIRS
 	
 	# act
 	var items = dungeon_generator._place_items(root_node, 1)

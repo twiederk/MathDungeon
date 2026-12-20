@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://bd2hh2176shq0"]
+
+[ext_resource type="Script" uid="uid://b0c3oqfgm2626" path="res://enemies/enemy_stats.gd" id="1"]
+[ext_resource type="Script" uid="uid://cyliqhblplc3q" path="res://items/loot_drop_definition.gd" id="2"]
+[ext_resource type="PackedScene" uid="uid://d0hxa3mfijqjk" path="res://procedural/items/weapon_sword.tscn" id="item0"]
+
+[sub_resource type="Resource" id="Loot0"]
+script = ExtResource("2")
+item_scene = ExtResource("item0")
+
+[resource]
+script = ExtResource("1")
+name = "Goblin-König"
+level = 4
+max_hit_points = 10
+damage = 3
+armor = 1
+arithmetic = Array[int]([0, 1, 2, 3])
+time_limit = 15
+loot_drops = Array[ExtResource("2")]([SubResource("Loot0")])
+hard_max_hit_points = 3
+hard_max_number = 40
+hard_time_limit = 30

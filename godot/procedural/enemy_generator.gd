@@ -5,32 +5,23 @@ const SPAWN_CHANCE_ENEMY_EASY = 80
 const SPAWN_CHANCE_ENEMY_MEDIUM = 70
 const SPAWN_CHANCE_ENEMY_HARD = 70
 
-# Enemies
-const SKELETON_SCENE = preload("res://procedural/enemies/skeleton.tscn")
-const SKELETON_SWORDLESS_SCENE = preload("res://procedural/enemies/skeleton_swordless.tscn")
-const SLIME_SCENE = preload("res://procedural/enemies/slime.tscn")
-const SLIME_GREEN_SCENE = preload("res://procedural/enemies/slime_green.tscn")
-const SLIME_YELLOW_SCENE = preload("res://procedural/enemies/slime_yellow.tscn")
-const SLIME_MAGENTA_SCENE = preload("res://procedural/enemies/slime_magenta.tscn")
-const SLIME_CYAN_SCENE = preload("res://procedural/enemies/slime_cyan.tscn")
-const SLIME_RED_SCENE = preload("res://procedural/enemies/slime_red.tscn")
-const GOBLIN_SCENE = preload("res://procedural/enemies/goblin.tscn")
-const GOBLIN_BOSS_SCENE = preload("res://procedural/enemies/goblin_boss.tscn")
+const GOBLIN_SCOUT_SCENE = preload("res://procedural/enemies/goblins/goblin_knife.tscn")
+const GOBLIN_SOLDIER_SCENE = preload("res://procedural/enemies/goblins/goblin_dagger.tscn")
+const GOBLIN_GUARD_SCENE = preload("res://procedural/enemies/goblins/goblin_spear.tscn")
+const GOBLIN_GLADIATOR_SCENE = preload("res://procedural/enemies/goblins/goblin_sword_plate_shield.tscn")
+const GOBLIN_RAIDER_SCENE = preload("res://procedural/enemies/goblins/goblin_sword_chain_mail.tscn")
+const GOBLIN_WARLORD_SCENE = preload("res://procedural/enemies/goblins/goblin_ice_sword_chain_mail.tscn")
 const ENEMY_CATALOG: Array[PackedScene] = [
-	SLIME_YELLOW_SCENE,
-	SLIME_CYAN_SCENE,
-	SLIME_MAGENTA_SCENE,
-	SKELETON_SWORDLESS_SCENE,
-	SLIME_GREEN_SCENE,
-	SLIME_SCENE,
-	SKELETON_SCENE,
-	SLIME_RED_SCENE,
-	GOBLIN_SCENE,
-	GOBLIN_BOSS_SCENE,
+	GOBLIN_SCOUT_SCENE,
+	GOBLIN_SOLDIER_SCENE,
+	GOBLIN_GUARD_SCENE,
+	GOBLIN_GLADIATOR_SCENE,
+	GOBLIN_RAIDER_SCENE,
+	GOBLIN_WARLORD_SCENE,
 ]
 
 
-func generate_enemies(root_node: Branch, dungeon_level: int, reserved_room: Room = null) -> Array[Enemy]:
+func generate_enemies(root_node: Branch, dungeon_level: int) -> Array[Enemy]:
 	var enemies: Array[Enemy] = []
 	var easy_enemies := _get_enemy_pool(dungeon_level, Generator.Tier.EASY)
 	var medium_enemies := _get_enemy_pool(dungeon_level, Generator.Tier.MEDIUM)
@@ -39,9 +30,9 @@ func generate_enemies(root_node: Branch, dungeon_level: int, reserved_room: Room
 	var rooms = root_node.get_leaves()
 	var number_of_rooms = rooms.size()
 
-	for room_index in range(1, number_of_rooms - 1):
-		var room = rooms[room_index]
-		if room == reserved_room:
+	for room_index in range(number_of_rooms):
+		var room: Room = rooms[room_index]
+		if room.type != Room.Type.NORMAL:
 			continue
 		var room_progress: float = float(room_index) / number_of_rooms
 		var tier := _get_room_tier(room_progress)

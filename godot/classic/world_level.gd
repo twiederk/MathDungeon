@@ -105,7 +105,7 @@ func _setup_character_stats() -> void:
 	character.hit_points_changed.connect(_on_player_stats_changed)
 	character.damage_changed.connect(_on_player_stats_changed)
 	character.armor_changed.connect(_on_player_stats_changed)
-	player_stats_sheet.update_stats(character.hit_points, character.max_hit_points, character.get_damage(), character.get_armor())
+	player_stats_sheet.update_stats(character.hit_points, character.max_hit_points, character.get_damage(), character.get_armor(), character.display_name)
 
 
 func _on_enemy_encountered(enemy: StaticBody2D, attack_type: Enemy.AttackType) -> void:
@@ -143,7 +143,7 @@ func _on_companion_picked_up(companion: Companion) -> void:
 
 func _on_player_stats_changed() -> void:
 	var character := CharacterManager.current
-	player_stats_sheet.update_stats(character.hit_points, character.max_hit_points, character.get_damage(), character.get_armor())
+	player_stats_sheet.update_stats(character.hit_points, character.max_hit_points, character.get_damage(), character.get_armor(), character.display_name)
 
 
 func _on_run_time_expired() -> void:

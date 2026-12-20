@@ -69,7 +69,7 @@ func _setup_time_limit_progress_bar() -> void:
 
 func _setup_enemy_stats_sheet() -> void:
 	enemy.health_changed.connect(_on_enemy_health_changed)
-	enemy_stats_sheet.update_stats(enemy.hit_points, enemy.stats.get_max_hit_points(), enemy.stats.get_damage(), enemy.stats.get_armor())
+	enemy_stats_sheet.update_stats(enemy.hit_points, enemy.stats.get_max_hit_points(), enemy.stats.get_damage(), enemy.stats.get_armor(), enemy.stats.name)
 
 
 
