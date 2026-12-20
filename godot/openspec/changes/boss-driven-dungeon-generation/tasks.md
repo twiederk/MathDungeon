@@ -4,8 +4,10 @@
 
 - [ ] 1.0 Before creating scenes, verify that three distinct new sprite sheets for the level-5 boss, level-7 boss and level-7 normal goblin are present in `res://procedural/enemies/goblins` and identify each sheet's role, frame dimensions and layout. If any sheet or mapping is missing, stop and request it; do not substitute existing goblin assets.
 - [ ] 1.1 Add exported `EnemyStats.Category` with NORMAL default and BOSS; set the Goblin-König to BOSS level 3 without changing its combat stats or loot. Update existing GUT resource tests to verify legacy NORMAL defaults, King category/level and preserved loot.
-- [ ] 1.2 Create two BOSS goblin scenes at levels 5 and 7 and one NORMAL goblin scene at level 7, each with a new stats resource and its own supplied sprite sheet. Give each distinct German player-visible names; verify in GUT that the scenes instantiate, have the intended names, levels and categories, and use the correct sheets and frame layouts.
-- [ ] 1.3 Run the focused enemy-stats and goblin-variant GUT tests and confirm the existing game remains runnable before integrating the new scenes.
+- [ ] 1.2 Rename the King scene and sprite sheet from `goblin_king_red` to `goblin_boss_3`, update scene references, import metadata and existing tests, and preserve the King artwork, combat stats and loot. Verify that the renamed scene instantiates with the renamed sprite sheet and no active scene or code references the old asset paths.
+- [ ] 1.3 Create two BOSS goblin scenes at levels 5 and 7 and one NORMAL goblin scene at level 7, each with a new stats resource and its own supplied sprite sheet. Use `goblin_boss_5` and `goblin_boss_7` for the boss scenes and sheets and the equipment-based convention for the normal goblin. Give each distinct German player-visible names; verify in GUT that the scenes instantiate, have the intended names, levels and categories, and use the correct sheets and frame layouts.
+- [ ] 1.4 Document the goblin-only NORMAL and BOSS scene and sprite-sheet naming conventions in `res://procedural/enemies/rpg_enemies_stats.md`; update the King row and add the three new goblins using their actual sprite sheets and stats. Verify the table against the resources and preserve existing NORMAL asset names.
+- [ ] 1.5 Run the focused enemy-stats and goblin-variant GUT tests and confirm the existing game remains runnable before integrating the new scenes.
 
 ## 2. Catalog-driven encounters and final-floor navigation
 

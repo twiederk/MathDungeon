@@ -28,6 +28,17 @@ The catalog SHALL include the Goblin-König as a level-3 BOSS, two additional go
 - **WHEN** any of the three new goblins is instantiated
 - **THEN** its animation uses its own supplied sprite sheet from `res://procedural/enemies/goblins`
 
+### Requirement: Goblin asset naming
+Within `res://procedural/enemies/goblins`, NORMAL enemy scenes and sprite sheets SHALL use the basename `<race>_<weapon>_<armor>_<shield>`, omitting absent equipment segments. BOSS enemy scenes and sprite sheets SHALL use `<race>_boss_<level>`.
+
+#### Scenario: Normal goblin names
+- **WHEN** a NORMAL goblin has only a spear or only a sword and chain mail
+- **THEN** its scene and sprite-sheet basenames are respectively `goblin_spear` or `goblin_sword_chain_mail`
+
+#### Scenario: Boss goblin names
+- **WHEN** a BOSS goblin has level 3, 5 or 7
+- **THEN** its scene and sprite-sheet basenames are respectively `goblin_boss_3`, `goblin_boss_5` or `goblin_boss_7`
+
 ## MODIFIED Requirements
 
 ### Requirement: Start, end and entrances
@@ -96,7 +107,7 @@ For each non-final floor with a matching boss, the system SHALL reserve the larg
 - **THEN** its last room is reserved for its boss instead of down stairs
 
 ### Requirement: Goblin Chief identity and placement
-The Goblin-König SHALL use the `res://procedural/enemies/goblins/goblin_king_red.png` sprite sheet, retain the Chief's combat statistics and hard overrides, and drop one guaranteed Schwert instead of an Eisschwert. Bosses SHALL NOT be included in random enemy selection. Bosses SHALL have German display names and spawn at their room centers.
+The Goblin-König SHALL use the `res://procedural/enemies/goblins/goblin_boss_3.png` sprite sheet, retain the Chief's combat statistics and hard overrides, and drop one guaranteed Schwert instead of an Eisschwert. Bosses SHALL NOT be included in random enemy selection. Bosses SHALL have German display names and spawn at their room centers.
 
 #### Scenario: Chief and ordinary boss
 - **WHEN** a dungeon is generated
