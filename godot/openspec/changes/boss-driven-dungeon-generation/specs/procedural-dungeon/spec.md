@@ -14,7 +14,7 @@ The highest level among cataloged BOSS goblins SHALL determine the final dungeon
 - **THEN** generation reports an error instead of silently choosing a final floor
 
 ### Requirement: Goblin boss roster
-The catalog SHALL include the Goblin-König as a level-3 BOSS, two additional goblin BOSS enemies at levels 5 and 7, and a level-7 NORMAL goblin. All other existing enemies SHALL remain NORMAL.
+The catalog SHALL include the Goblin-König as a level-3 BOSS, two additional goblin BOSS enemies at levels 5 and 7, and a level-7 NORMAL goblin. Each new goblin SHALL use its own supplied sprite sheet, distinct from existing goblin sprite sheets. All other existing enemies SHALL remain NORMAL.
 
 #### Scenario: Boss floors
 - **WHEN** floors 3, 5 and 7 are generated
@@ -23,6 +23,10 @@ The catalog SHALL include the Goblin-König as a level-3 BOSS, two additional go
 #### Scenario: Ordinary level-7 goblin
 - **WHEN** a level-7 ordinary enemy pool is built
 - **THEN** it includes the level-7 normal goblin when its level is eligible
+
+#### Scenario: New goblin appearance
+- **WHEN** any of the three new goblins is instantiated
+- **THEN** its animation uses its own supplied sprite sheet from `res://procedural/enemies/goblins`
 
 ## MODIFIED Requirements
 
@@ -103,7 +107,7 @@ The Goblin-König SHALL use the `res://procedural/enemies/goblins/goblin_king_re
 - **WHEN** the prepared room center is an entrance
 - **THEN** the boss is placed at the room center
 
-#### Scenario: King reward
+#### Scenario: Chief reward
 - **WHEN** the Goblin-König is defeated
 - **THEN** exactly one Schwert is dropped
 
