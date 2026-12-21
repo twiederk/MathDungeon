@@ -29,17 +29,8 @@ const ENEMY_CATALOG: Array[PackedScene] = [
 ]
 
 
-func generate_enemies(
-	root_node: Branch,
-	dungeon_level: int,
-	highest_boss_level: int = -1
-) -> Array[Enemy]:
+func generate_enemies(root_node: Branch, dungeon_level: int, highest_boss_level: int = -1) -> Array[Enemy]:
 	var enemies: Array[Enemy] = []
-	if highest_boss_level < 0:
-		highest_boss_level = get_highest_boss_level()
-	if highest_boss_level == 0:
-		return enemies
-
 	var rooms := root_node.get_leaves()
 	var boss_scene := _get_boss_scene_for_level(dungeon_level)
 	var boss_room := _select_boss_room(rooms, dungeon_level, highest_boss_level)
