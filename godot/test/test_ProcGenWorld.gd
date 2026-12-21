@@ -166,6 +166,44 @@ func test_world_places_stairs_at_dungeon_endpoints():
 	assert_eq(stairs_down.global_position, expected_down_position)
 
 
+func test_final_floor_has_no_down_stair_node_and_spawns_at_up_stairs():
+	# arrange
+	GameSession.set_procedural_level(7)
+	GameSession.set_procedural_spawn_at_end(true)
+	var world = _create_world_for_generation()
+	var level_config := LevelConfig.new(4711, Vector2i(44, 27), 3, 7)
+
+	# act
+	world.generate_world(level_config)
+
+	# assert
+	assert_null(world.get_node_or_null("Locations/StairsDown"))
+	assert_null(world.stairs_down)
+	assert_false(world.dungeon.has_stairs_down())
+	assert_eq(world.player.global_position, world.stairs_up.global_position)
+	var final_boss := _find_boss(world, EnemyGenerator.GOBLIN_BOSS_7_SCENE)
+	assert_not_null(final_boss)
+	if final_boss != null:
+		assert_eq(final_boss.position, world._world_position(Vector2(world.dungeon.end_position)))
+
+
+func test_intermediate_boss_floor_can_be_left_without_defeating_boss():
+	# arrange
+	GameSession.set_procedural_level(5)
+	var world = _create_world_for_generation()
+	world.generate_world(LevelConfig.new(4711, Vector2i(44, 27), 3, 5))
+	var boss := _find_boss(world, EnemyGenerator.GOBLIN_BOSS_5_SCENE)
+
+	# act
+	var should_end_run := world._handle_stair_transition(true)
+
+	# assert
+	assert_not_null(world.stairs_down)
+	assert_not_null(boss)
+	assert_false(should_end_run)
+	assert_eq(GameSession.get_procedural_level(), 6)
+
+
 func test_world_uses_progression_size_and_splits(parameters = use_parameters([
 	[1, Vector2i(39, 22), 3, ProcGenWorld.SAND_TERRAIN_ID],
 	[2, Vector2i(39, 22), 3, ProcGenWorld.SAND_TERRAIN_ID],
@@ -198,7 +236,7 @@ func test_world_uses_progression_size_and_splits(parameters = use_parameters([
 	for enemy in world.dungeon.enemies:
 		assert_eq(enemy.location, world.dungeon.id)
 		assert_true(enemy.scene_file_path in _enemy_pool_paths(level_config) or (
-			level_config.level == 3 and enemy.scene_file_path == DungeonGenerator.GOBLIN_KING_SCENE.resource_path
+			level_config.level == 3 and enemy.scene_file_path == EnemyGenerator.GOBLIN_BOSS_3_SCENE.resource_path
 		))
 
 
@@ -310,9 +348,95 @@ func test_defeated_chief_stays_gone_and_other_content_keeps_its_state():
 	assert_eq(_generated_signatures(revisited.items_root), item_signatures)
 
 
+func test_undefeated_final_boss_returns_after_floor_transition():
+	# arrange
+	GameSession.set_procedural_level(7)
+	GameSession.procedural_game_session.procedural_level_configs[7] = LevelConfig.new(
+		4711,
+		Vector2i(44, 27),
+		3,
+		7
+	)
+	GameSession.procedural_game_session.procedural_level_configs[6] = LevelConfig.new(
+		4711,
+		Vector2i(44, 27),
+		3,
+		6
+	)
+	var first := _create_world_for_generation()
+	first.generate_world(first._resolve_level_config())
+	var boss := _find_boss(first, EnemyGenerator.GOBLIN_BOSS_7_SCENE)
+	var boss_index: int = boss.get_meta(ProcGenWorld.GENERATED_INDEX_META)
+	var boss_position := boss.position
+	first._handle_stair_transition(false)
+	var intermediate := _create_world_for_generation()
+	intermediate.generate_world(intermediate._resolve_level_config())
+	intermediate._handle_stair_transition(true)
+	var revisited := _create_world_for_generation()
+
+	# act
+	revisited.generate_world(revisited._resolve_level_config())
+
+	# assert
+	var returned_boss := _find_boss(revisited, EnemyGenerator.GOBLIN_BOSS_7_SCENE)
+	assert_not_null(returned_boss)
+	if returned_boss != null:
+		assert_eq(returned_boss.position, boss_position)
+		assert_eq(returned_boss.get_meta(ProcGenWorld.GENERATED_INDEX_META), boss_index)
+
+
+func test_defeated_final_boss_stays_gone_and_other_content_keeps_its_state():
+	# arrange
+	GameSession.set_procedural_level(7)
+	GameSession.procedural_game_session.procedural_level_configs[7] = LevelConfig.new(
+		4711,
+		Vector2i(44, 27),
+		3,
+		7
+	)
+	GameSession.procedural_game_session.procedural_level_configs[6] = LevelConfig.new(
+		4711,
+		Vector2i(44, 27),
+		3,
+		6
+	)
+	var first := _create_world_for_generation()
+	first.generate_world(first._resolve_level_config())
+	var boss := _find_boss(first, EnemyGenerator.GOBLIN_BOSS_7_SCENE)
+	var boss_index: int = boss.get_meta(ProcGenWorld.GENERATED_INDEX_META)
+	var enemy_signatures := _generated_signatures(first.enemies_root)
+	var item_signatures := _generated_signatures(first.items_root)
+	var other_enemy_index: int = -1
+	for index in enemy_signatures:
+		if index != boss_index:
+			other_enemy_index = index
+			break
+	var item_index: int = item_signatures.keys()[0]
+	boss.defeated.emit(boss)
+	GameSession.mark_procedural_enemy_cleared(7, other_enemy_index)
+	GameSession.mark_procedural_item_picked_up(7, item_index)
+	enemy_signatures.erase(boss_index)
+	enemy_signatures.erase(other_enemy_index)
+	item_signatures.erase(item_index)
+	first._handle_stair_transition(false)
+	var intermediate := _create_world_for_generation()
+	intermediate.generate_world(intermediate._resolve_level_config())
+	intermediate._handle_stair_transition(true)
+	var revisited := _create_world_for_generation()
+
+	# act
+	revisited.generate_world(revisited._resolve_level_config())
+
+	# assert
+	assert_ne(other_enemy_index, -1)
+	assert_null(_find_boss(revisited, EnemyGenerator.GOBLIN_BOSS_7_SCENE))
+	assert_eq(_generated_signatures(revisited.enemies_root), enemy_signatures)
+	assert_eq(_generated_signatures(revisited.items_root), item_signatures)
+
+
 func _find_chief(world: ProcGenWorld) -> Enemy:
 	for enemy in world.enemies_root.get_children():
-		if enemy.scene_file_path == DungeonGenerator.GOBLIN_KING_SCENE.resource_path:
+		if enemy.scene_file_path == EnemyGenerator.GOBLIN_BOSS_3_SCENE.resource_path:
 			return enemy
 	return null
 
@@ -396,6 +520,18 @@ func _create_world_for_generation() -> ProcGenWorld:
 	return add_child_autofree(world)
 
 
+func _activate_stairs_and_wait(world: ProcGenWorld, goes_down: bool) -> void:
+	world._on_stairs_activated(goes_down)
+	await get_tree().process_frame
+
+
+func _find_boss(world: ProcGenWorld, boss_scene: PackedScene) -> Enemy:
+	for enemy in world.enemies_root.get_children():
+		if enemy.scene_file_path == boss_scene.resource_path:
+			return enemy
+	return null
+
+
 func test_descending_creates_and_enters_next_level():
 	# arrange
 	var world = autofree(ProcGenWorld.new())
@@ -413,16 +549,25 @@ func test_descending_creates_and_enters_next_level():
 func test_ascending_returns_to_previous_level_at_down_stairs():
 	# arrange
 	var world = autofree(ProcGenWorld.new())
-	GameSession.procedural_game_session.procedural_level = 2
-	GameSession.procedural_game_session.get_or_create_procedural_level_config(2)
+	GameSession.set_procedural_level(7)
+	GameSession.procedural_game_session.procedural_level_configs[6] = LevelConfig.new(
+		4711,
+		Vector2i(44, 27),
+		3,
+		6
+	)
 
 	# act
 	var should_end_run = world._handle_stair_transition(false)
 
 	# assert
 	assert_false(should_end_run)
-	assert_eq(GameSession.procedural_game_session.procedural_level, 1)
+	assert_eq(GameSession.procedural_game_session.procedural_level, 6)
 	assert_true(GameSession.procedural_game_session.procedural_spawn_at_end)
+	var returned_world := _create_world_for_generation()
+	returned_world.generate_world(returned_world._resolve_level_config())
+	assert_not_null(returned_world.stairs_down)
+	assert_eq(returned_world.player.global_position, returned_world.stairs_down.global_position)
 
 
 func test_arriving_from_below_spawns_at_last_room():

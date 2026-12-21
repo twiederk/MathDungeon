@@ -1,13 +1,13 @@
 class_name DungeonGenerator
 
-
-const GOBLIN_KING_SCENE: PackedScene = preload("res://procedural/enemies/goblins/goblin_king_red.tscn")
-
 var enemy_generator = EnemyGenerator.new()
 var item_generator = ItemGenerator.new()
 
 
 func generate_dungeon(level_config: LevelConfig) -> Dungeon:
+	var highest_boss_level := enemy_generator.get_highest_boss_level()
+	if highest_boss_level == 0:
+		return null
 	if level_config.seed_value != 0:
 		seed(level_config.seed_value)
 	var root_node  = Branch.new(Vector2i.ZERO, level_config.size)
@@ -21,48 +21,18 @@ func generate_dungeon(level_config: LevelConfig) -> Dungeon:
 	var floor_arr = _place_rooms(root_node)
 	_place_paths(paths, floor_arr)
 	_configure_room_entrances(rooms, floor_arr)
-	var boss_room := _select_prepared_room(rooms, level_config.level)
-	if boss_room != null:
-		boss_room.type = Room.Type.BOSS
-	var enemies = _place_enemies(root_node, level_config.level)
+	var enemies = enemy_generator.generate_enemies(root_node, level_config.level, highest_boss_level)
 	var items = _place_items(root_node, level_config.level)
-	if boss_room != null:
-		enemies.append(_create_king(boss_room))
 	var wall_arr = _place_walls(level_config.size, floor_arr)
 	var dungeon := Dungeon.new(root_node, start_position, end_position, floor_arr, wall_arr, enemies, items)
-	_configure_stairs(dungeon)
+	_configure_stairs(dungeon, level_config.level, highest_boss_level)
 	return dungeon
 
 
-func _configure_stairs(dungeon: Dungeon) -> void:
+func _configure_stairs(dungeon: Dungeon, dungeon_level: int, highest_boss_level: int) -> void:
 	dungeon.stairs_up_position = dungeon.start_position
-	dungeon.stairs_down_position = dungeon.end_position
-
-
-func _select_prepared_room(rooms: Array[Room], dungeon_level: int) -> Room:
-	if dungeon_level != 3:
-		return null
-	var selected: Room = null
-	var largest_area := 0
-	for room_index in range(1, rooms.size() - 1):
-		var tier := enemy_generator._get_room_tier(float(room_index) / rooms.size())
-		if tier != Generator.Tier.HARD:
-			continue
-		var room := rooms[room_index]
-		var size := room.get_room_rect().size
-		var area := size.x * size.y
-		if area > largest_area:
-			selected = room
-			largest_area = area
-	if selected == null:
-		push_error("No usable HARD-tier room for the Goblin King on dungeon floor 3.")
-	return selected
-
-
-func _create_king(room: Room) -> Enemy:
-	var king := GOBLIN_KING_SCENE.instantiate() as Enemy
-	king.position = room.get_center()
-	return king
+	if dungeon_level < highest_boss_level:
+		dungeon.stairs_down_position = dungeon.end_position
 
 
 func _configure_room_entrances(rooms: Array[Room], floor_arr: Array[Vector2i]) -> void:

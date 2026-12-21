@@ -26,6 +26,7 @@ func test_enemy_level_defaults_to_one():
 
 	# assert
 	assert_eq(actual_level, 1)
+	assert_eq(stats.category, EnemyStats.Category.NORMAL)
 
 
 func test_good_level_defaults_to_one():

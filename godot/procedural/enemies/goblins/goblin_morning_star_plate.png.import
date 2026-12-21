@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cvtra1bj58c2s"
-path="res://.godot/imported/goblin_king_red.png-ef280e2e1f99e9afe1e5ce47d1a80a75.ctex"
+uid="uid://dcrbu4fhhmrmi"
+path="res://.godot/imported/goblin_morning_star_plate.png-0dc082ce8c2d586cd2148a4119edbb17.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://procedural/enemies/goblins/goblin_king_red.png"
-dest_files=["res://.godot/imported/goblin_king_red.png-ef280e2e1f99e9afe1e5ce47d1a80a75.ctex"]
+source_file="res://procedural/enemies/goblins/goblin_morning_star_plate.png"
+dest_files=["res://.godot/imported/goblin_morning_star_plate.png-0dc082ce8c2d586cd2148a4119edbb17.ctex"]
 
 [params]
 

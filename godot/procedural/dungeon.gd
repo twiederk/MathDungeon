@@ -1,11 +1,13 @@
 class_name Dungeon
 
+const NO_STAIRS: Vector2i = Vector2i(-1, -1)
+
 var id: String = ""
 var root_node: Branch
 var start_position: Vector2i
 var end_position: Vector2i
 var stairs_up_position: Vector2i
-var stairs_down_position: Vector2i
+var stairs_down_position: Vector2i = NO_STAIRS
 var floor_arr: Array[Vector2i] = []
 var wall_arr: Array[Vector2i] = []
 var enemies: Array[Enemy] = []
@@ -20,3 +22,7 @@ func _init(a_root_node: Branch, a_start_position: Vector2i, a_end_position: Vect
 	wall_arr = a_wall_arr
 	enemies = a_enemies
 	items = a_items
+
+
+func has_stairs_down() -> bool:
+	return stairs_down_position != NO_STAIRS

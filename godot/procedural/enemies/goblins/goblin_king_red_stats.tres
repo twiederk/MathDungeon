@@ -11,7 +11,8 @@ item_scene = ExtResource("item0")
 [resource]
 script = ExtResource("1")
 name = "Goblin-König"
-level = 4
+level = 3
+category = 1
 max_hit_points = 10
 damage = 3
 armor = 1
