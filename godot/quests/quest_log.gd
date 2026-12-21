@@ -62,6 +62,12 @@ func _initialize_classic_quests() -> void:
 	]
 
 
+func get_quests() -> Array[Quest]:
+	var all_quests := quests.duplicate()
+	all_quests.append_array(AchievementManager.generated_boss_quests)
+	return all_quests
+
+
 func get_status(quest: Quest) -> Status:
 	if not quest.achievement_id.is_empty():
 		if quest.achievement_id in AchievementManager.unlocked_achievements:

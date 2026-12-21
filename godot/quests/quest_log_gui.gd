@@ -51,7 +51,7 @@ func _show_menu(dungeon: Dungeon = null) -> void:
 		child.queue_free()
 		quest_list.remove_child(child)
 	
-	for quest in quest_log.quests:
+	for quest in quest_log.get_quests():
 		_create_row(quest)
 	
 	visible = true

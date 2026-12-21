@@ -14,7 +14,7 @@ func after_each():
 	GameSession.world_seed = GameSession.NO_SEED
 	GameSession.run_type = GameSession.RunType.CLASSIC
 	GameSession.procedural_game_session.reset_procedural_progression()
-	AchievementManager.clear_locations()
+	AchievementManager.reset()
 
 
 func test_get_world_title_uses_current_level(parameters = use_parameters([
@@ -203,6 +203,55 @@ func test_intermediate_boss_floor_can_be_left_without_defeating_boss():
 	assert_not_null(boss)
 	assert_false(should_end_run)
 	assert_eq(GameSession.get_procedural_level(), 6)
+
+
+func test_generated_boss_floor_registers_its_boss_quest():
+	# arrange
+	GameSession.set_procedural_level(3)
+	var world := _create_world_for_generation()
+
+	# act
+	world.generate_world(LevelConfig.new(4711, Vector2i(44, 27), 3, 3))
+
+	# assert
+	var boss := _find_chief(world)
+	assert_not_null(boss)
+	assert_eq(1, AchievementManager.generated_boss_quests.size())
+	if boss != null:
+		assert_eq(
+			"generated_boss_3_%d" % boss.get_meta(ProcGenWorld.GENERATED_INDEX_META),
+			boss.get_meta(AchievementManager.GENERATED_BOSS_ACHIEVEMENT_META)
+		)
+
+
+func test_generated_floor_without_boss_does_not_add_boss_quest():
+	# arrange
+	GameSession.set_procedural_level(2)
+	var world := _create_world_for_generation()
+
+	# act
+	world.generate_world(LevelConfig.new(4711, Vector2i(44, 27), 3, 2))
+
+	# assert
+	assert_true(AchievementManager.generated_boss_quests.is_empty())
+
+
+func test_revisiting_floor_registers_a_cleared_boss_quest_once():
+	# arrange
+	GameSession.set_procedural_level(3)
+	var first := _create_world_for_generation()
+	first.generate_world(LevelConfig.new(4711, Vector2i(44, 27), 3, 3))
+	var boss := _find_chief(first)
+	var boss_index: int = boss.get_meta(ProcGenWorld.GENERATED_INDEX_META)
+	GameSession.mark_procedural_enemy_cleared(3, boss_index)
+	var revisited := _create_world_for_generation()
+
+	# act
+	revisited.generate_world(LevelConfig.new(4711, Vector2i(44, 27), 3, 3))
+
+	# assert
+	assert_null(_find_chief(revisited))
+	assert_eq(1, AchievementManager.generated_boss_quests.size())
 
 
 func test_world_uses_progression_size_and_splits(parameters = use_parameters([

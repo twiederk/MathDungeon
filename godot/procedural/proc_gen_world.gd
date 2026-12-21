@@ -96,6 +96,8 @@ func _place_enemies(generated_dungeon: Dungeon) -> void:
 	var level_index := GameSession.get_procedural_level()
 	for index in generated_dungeon.enemies.size():
 		var enemy := generated_dungeon.enemies[index]
+		if enemy.stats.category == EnemyStats.Category.BOSS:
+			AchievementManager.register_generated_boss(level_index, index, enemy)
 		if GameSession.is_procedural_enemy_cleared(level_index, index):
 			enemy.free()
 			continue

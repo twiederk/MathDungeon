@@ -50,6 +50,10 @@ var recent_unlocks: Array[String] = []
 const MAX_RECENT: int = 5
 
 var _locations: Dictionary = {}
+var generated_boss_quests: Array[Quest] = []
+var _generated_boss_achievement_ids: Array[String] = []
+
+const GENERATED_BOSS_ACHIEVEMENT_META := "generated_boss_achievement_id"
 
 
 func _ready() -> void:
@@ -67,6 +71,34 @@ func _on_has_lighter_changed() -> void:
 
 func clear_locations() -> void:
 	_locations.clear()
+
+
+func register_generated_boss(level_index: int, generated_index: int, enemy: Enemy) -> String:
+	if enemy.stats.category != EnemyStats.Category.BOSS:
+		return ""
+
+	var achievement_id := "generated_boss_%d_%d" % [level_index, generated_index]
+	if achievement_id not in _generated_boss_achievement_ids:
+		var display_name := enemy.stats.name
+		var bonus := 400 + (100 * enemy.stats.level)
+		ACHIEVEMENTS[achievement_id] = Achievement.new(
+			"%s besiegt!" % display_name,
+			"Du hast %s auf Ebene %d besiegt." % [display_name, level_index],
+			1,
+			"generated_boss",
+			"",
+			bonus
+		)
+		generated_boss_quests.append(Quest.new(
+			achievement_id,
+			"Besiege %s" % display_name,
+			"Finde und besiege %s auf Ebene %d." % [display_name, level_index],
+			achievement_id
+		))
+		_generated_boss_achievement_ids.append(achievement_id)
+
+	enemy.set_meta(GENERATED_BOSS_ACHIEVEMENT_META, achievement_id)
+	return achievement_id
 
 
 func register_locations(enemies: Array) -> void:
@@ -91,6 +123,13 @@ func track_score(new_score: int) -> void:
 func track_enemy_defeat(enemy: Enemy) -> void:
 	_track_enemy_type_defeat(enemy.stats.name)
 	_track_location_defeat(enemy)
+	_track_generated_boss_defeat(enemy)
+
+
+func _track_generated_boss_defeat(enemy: Enemy) -> void:
+	var achievement_id: String = enemy.get_meta(GENERATED_BOSS_ACHIEVEMENT_META, "")
+	if achievement_id in _generated_boss_achievement_ids:
+		_unlock_achievement(achievement_id)
 
 
 func _track_enemy_type_defeat(enemy_name: String) -> void:
@@ -175,3 +214,7 @@ func reset() -> void:
 	progress = {"score": 0, "eyes_of_ender": 0, "lighter": 0, "enderdragon": 0, "nether": 0, "dungeon": 0}
 	recent_unlocks.clear()
 	clear_locations()
+	for achievement_id in _generated_boss_achievement_ids:
+		ACHIEVEMENTS.erase(achievement_id)
+	_generated_boss_achievement_ids.clear()
+	generated_boss_quests.clear()

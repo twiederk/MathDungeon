@@ -113,6 +113,7 @@ func get_or_create_world_seed() -> int:
 
 func start_procedural_run() -> LevelConfig:
 	run_type = RunType.PROCEDURAL
+	AchievementManager.reset()
 	return procedural_game_session.start_procedural_run()
 
 

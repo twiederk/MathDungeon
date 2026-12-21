@@ -1,5 +1,7 @@
 extends GutTest
 
+const QUEST_ROW_SCENE = preload("res://quests/quest_row.tscn")
+
 var quest_log: QuestLog = null
 
 
@@ -180,8 +182,42 @@ func test_one_shot_quest_has_no_progress_bar():
 	assert_false(quest_log.has_progress_bar(_quest("lighter")))
 
 
+func test_generated_boss_quest_shows_german_name_hint_and_level_bonus():
+	# arrange
+	var boss := _create_boss("Goblin-Hauptmann", 5)
+	var achievement_id := AchievementManager.register_generated_boss(5, 3, boss)
+	var quest := _quest(achievement_id)
+	var quest_row: QuestRow = add_child_autofree(QUEST_ROW_SCENE.instantiate())
+
+	# act
+	quest_row.setup(quest, false, quest_log.get_progress(quest))
+
+	# assert
+	assert_eq("Besiege Goblin-Hauptmann (+900 Punkte)", quest_row.title_label.text)
+	assert_eq("Finde und besiege Goblin-Hauptmann auf Ebene 5.", quest_row.hint_label.text)
+	assert_false(quest_log.has_progress_bar(quest))
+
+
+func test_completed_boss_quest_accumulates_and_remains_completed_after_revisit():
+	# arrange
+	var first_boss := _create_boss("Goblin-Hauptmann", 5)
+	var first_id := AchievementManager.register_generated_boss(5, 3, first_boss)
+	AchievementManager.track_enemy_defeat(first_boss)
+	var second_boss := _create_boss("Goblin-Fürst", 7)
+	var second_id := AchievementManager.register_generated_boss(7, 6, second_boss)
+	AchievementManager.register_generated_boss(5, 3, _create_boss("Goblin-Hauptmann", 5))
+
+	# act
+	var accumulated_quests := quest_log.get_quests()
+
+	# assert
+	assert_eq(9, accumulated_quests.size())
+	assert_eq(QuestLog.Status.COMPLETED, quest_log.get_status(_quest(first_id)))
+	assert_eq(QuestLog.Status.OPEN, quest_log.get_status(_quest(second_id)))
+
+
 func _quest(id: String) -> Quest:
-	for quest in quest_log.quests:
+	for quest in quest_log.get_quests():
 		if quest.id == id:
 			return quest
 	fail_test("No quest with id '%s'" % id)
@@ -201,3 +237,12 @@ func _create_good(id: String) -> GoodResource:
 	resource.id = id
 	resource.name = id
 	return resource
+
+
+func _create_boss(display_name: String, level: int) -> Enemy:
+	var enemy = autofree(Enemy.new())
+	enemy.stats = EnemyStats.new()
+	enemy.stats.name = display_name
+	enemy.stats.level = level
+	enemy.stats.category = EnemyStats.Category.BOSS
+	return enemy
