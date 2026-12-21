@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3]
+
+[ext_resource type="Script" path="res://enemies/enemy_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+name = "Goblin-Ritter"
+level = 7
+category = 0
+max_hit_points = 14
+damage = 4
+armor = 2
+arithmetic = Array[int]([0, 1, 2, 3, 4])
+max_number = 100
+time_limit = 25
