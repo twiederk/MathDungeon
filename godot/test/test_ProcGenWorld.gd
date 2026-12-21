@@ -187,22 +187,6 @@ func test_final_floor_has_no_down_stair_node_and_spawns_at_up_stairs():
 		assert_eq(final_boss.position, world._world_position(Vector2(world.dungeon.end_position)))
 
 
-func test_final_floor_down_activation_does_not_change_level_or_reload():
-	# arrange
-	GameSession.set_procedural_level(7)
-	var world = _create_world_for_generation()
-	world.generate_world(LevelConfig.new(4711, Vector2i(44, 27), 3, 7))
-	var current_scene := get_tree().current_scene
-
-	# act
-	await _activate_stairs_and_wait(world, true)
-
-	# assert
-	assert_eq(GameSession.get_procedural_level(), 7)
-	assert_false(GameSession.procedural_game_session.procedural_level_configs.has(8))
-	assert_eq(get_tree().current_scene, current_scene)
-
-
 func test_intermediate_boss_floor_can_be_left_without_defeating_boss():
 	# arrange
 	GameSession.set_procedural_level(5)

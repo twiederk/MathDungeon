@@ -72,6 +72,7 @@ func _place_dungeon(generated_dungeon: Dungeon) -> void:
 
 func _place_stairs(generated_dungeon: Dungeon) -> void:
 	stairs_up = _add_stairs(STAIRS_UP_SCENE, generated_dungeon.stairs_up_position)
+	stairs_down = null
 	if generated_dungeon.has_stairs_down():
 		stairs_down = _add_stairs(STAIRS_DOWN_SCENE, generated_dungeon.stairs_down_position)
 
@@ -86,7 +87,7 @@ func _add_stairs(stairs_scene: PackedScene, tile_position: Vector2i) -> Procedur
 
 func _place_player() -> void:
 	var spawn_stairs := stairs_up
-	if GameSession.is_procedural_spawn_at_end():
+	if GameSession.is_procedural_spawn_at_end() and stairs_down != null:
 		spawn_stairs = stairs_down
 	spawn_stairs.place_player(player)
 
