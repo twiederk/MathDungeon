@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://5nfmr5l4hlxx" path="res://items/sword.gd" id="1_ie7j2"]
 [ext_resource type="Resource" uid="uid://danhpxvhokom0" path="res://procedural/items/weapon_spear.tres" id="2_ie7j2"]
-[ext_resource type="Texture2D" uid="uid://b466wbduhssh5" path="res://procedural/items/weapon_sword_atlas_texture.tres" id="3_jwbga"]
+[ext_resource type="Texture2D" uid="uid://bp1c3d60x2bam" path="res://procedural/items/weapon_spear_atlas_texture.tres" id="3_ie7j2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sword"]
 size = Vector2(8, 8)
@@ -13,7 +13,7 @@ script = ExtResource("1_ie7j2")
 weapon_resource = ExtResource("2_ie7j2")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1026113691]
-texture = ExtResource("3_jwbga")
+texture = ExtResource("3_ie7j2")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=629092419]
 shape = SubResource("RectangleShape2D_sword")
