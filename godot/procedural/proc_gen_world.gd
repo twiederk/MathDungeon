@@ -49,8 +49,6 @@ func generate_world(level_config: LevelConfig) -> void:
 	seed_value = level_config.seed_value
 	_clear_bonus = GameSession.get_procedural_clear_bonus(level_config.splits)
 	dungeon = dungeon_generator.generate_dungeon(level_config)
-	if dungeon == null:
-		return
 	dungeon.id = "dungeon_procedural"
 	_place_dungeon(dungeon)
 	_place_stairs(dungeon)
@@ -74,7 +72,6 @@ func _place_dungeon(generated_dungeon: Dungeon) -> void:
 
 func _place_stairs(generated_dungeon: Dungeon) -> void:
 	stairs_up = _add_stairs(STAIRS_UP_SCENE, generated_dungeon.stairs_up_position)
-	stairs_down = null
 	if generated_dungeon.has_stairs_down():
 		stairs_down = _add_stairs(STAIRS_DOWN_SCENE, generated_dungeon.stairs_down_position)
 
@@ -89,7 +86,7 @@ func _add_stairs(stairs_scene: PackedScene, tile_position: Vector2i) -> Procedur
 
 func _place_player() -> void:
 	var spawn_stairs := stairs_up
-	if GameSession.is_procedural_spawn_at_end() and stairs_down != null:
+	if GameSession.is_procedural_spawn_at_end():
 		spawn_stairs = stairs_down
 	spawn_stairs.place_player(player)
 
@@ -146,8 +143,6 @@ func get_start_position() -> Vector2:
 
 
 func _on_stairs_activated(goes_down: bool) -> void:
-	if goes_down and dungeon != null and not dungeon.has_stairs_down():
-		return
 	if _handle_stair_transition(goes_down):
 		_leave_dungeon()
 		return
@@ -156,10 +151,6 @@ func _on_stairs_activated(goes_down: bool) -> void:
 
 func _handle_stair_transition(goes_down: bool) -> bool:
 	if goes_down:
-		var current_level := GameSession.get_procedural_level()
-		var highest_boss_level := dungeon_generator.enemy_generator.get_highest_boss_level()
-		if highest_boss_level == 0 or current_level >= highest_boss_level:
-			return false
 		var next_level_index := GameSession.get_procedural_level() + 1
 		var next_level_config := GameSession.get_or_create_procedural_level_config(next_level_index)
 		if next_level_config == null:
