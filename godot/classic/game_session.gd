@@ -25,6 +25,11 @@ enum GameMode {
 	TIMED_RUN
 }
 
+enum RunType {
+	CLASSIC,
+	PROCEDURAL
+}
+
 const NO_SEED := 0
 const RUN_DURATION_SECONDS := 600.0
 
@@ -43,6 +48,7 @@ var world_seed: int = NO_SEED
 var procedural_game_session := ProceduralGameSession.new()
 var highscore_rank: int = HighscoreManager.NO_RANK
 var game_mode: GameMode = GameMode.NORMAL
+var run_type: RunType = RunType.CLASSIC
 var run_duration_seconds: float = RUN_DURATION_SECONDS
 var run_time_left: float = 0.0
 var run_active: bool = false
@@ -89,9 +95,14 @@ func reset() -> void:
 	display_state = DisplayState.NONE
 	spawn_point = SpawnPoint.START
 	world_seed = NO_SEED
+	run_type = RunType.CLASSIC
 	procedural_game_session.reset_procedural_progression()
 	run_time_left = 0.0
 	run_active = false
+
+
+func start_classic_run() -> void:
+	run_type = RunType.CLASSIC
 
 
 func get_or_create_world_seed() -> int:
@@ -101,6 +112,7 @@ func get_or_create_world_seed() -> int:
 
 
 func start_procedural_run() -> LevelConfig:
+	run_type = RunType.PROCEDURAL
 	return procedural_game_session.start_procedural_run()
 
 

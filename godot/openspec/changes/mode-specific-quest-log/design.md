@@ -31,6 +31,8 @@ Procedural objectives are scoped to the current level: the floor-clear objective
 
 Using generated content to detect a boss was preferred over hardcoding floor numbers because the boss catalog determines which floors contain bosses.
 
+The `Quest` model owns title formatting through `get_title()`: achievement-linked quests append their formatted bonus, while procedural quests without an achievement return their title unchanged. `QuestRow` displays this result without branching on achievement metadata.
+
 ## Risks / Trade-offs
 
 - [A run entry path may fail to set the run type] -> Set it at each classic/procedural entry point and cover both with focused GUT tests.

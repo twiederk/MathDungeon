@@ -12,6 +12,7 @@ class WorldWithoutAutoGeneration:
 
 func after_each():
 	GameSession.world_seed = GameSession.NO_SEED
+	GameSession.run_type = GameSession.RunType.CLASSIC
 	GameSession.procedural_game_session.reset_procedural_progression()
 	AchievementManager.clear_locations()
 
@@ -434,10 +435,61 @@ func test_defeated_final_boss_stays_gone_and_other_content_keeps_its_state():
 	assert_eq(_generated_signatures(revisited.items_root), item_signatures)
 
 
+func test_defeated_boss_objective_is_completed_after_returning_to_its_floor():
+	# arrange
+	GameSession.run_type = GameSession.RunType.PROCEDURAL
+	GameSession.set_procedural_level(3)
+	GameSession.procedural_game_session.procedural_level_configs[3] = LevelConfig.new(
+		4711,
+		Vector2i(44, 27),
+		3,
+		3
+	)
+	GameSession.procedural_game_session.procedural_level_configs[2] = LevelConfig.new(
+		4711,
+		Vector2i(44, 27),
+		3,
+		2
+	)
+	var first := _create_world_for_generation()
+	first.generate_world(first._resolve_level_config())
+	var boss_index: int = first.dungeon.boss_enemy_indices[0]
+	GameSession.mark_procedural_enemy_cleared(3, boss_index)
+	first._handle_stair_transition(false)
+	var intermediate := _create_world_for_generation()
+	intermediate.generate_world(intermediate._resolve_level_config())
+	intermediate._handle_stair_transition(true)
+	var revisited := _create_world_for_generation()
+
+	# act
+	revisited.generate_world(revisited._resolve_level_config())
+
+	# assert
+	assert_has(revisited.dungeon.boss_enemy_indices, boss_index)
+	assert_null(_find_boss(revisited, EnemyGenerator.GOBLIN_BOSS_3_SCENE))
+	var quest_log := QuestLog.new(
+		revisited.dungeon.enemies.size(),
+		revisited.dungeon.boss_enemy_indices,
+		3
+	)
+	var boss_quest := _quest_in_log(quest_log, QuestLog.PROCEDURAL_BOSS_QUEST_ID)
+	assert_not_null(boss_quest)
+	if boss_quest != null:
+		assert_eq(QuestLog.Status.COMPLETED, quest_log.get_status(boss_quest))
+
+
 func _find_chief(world: ProcGenWorld) -> Enemy:
 	for enemy in world.enemies_root.get_children():
 		if enemy.scene_file_path == EnemyGenerator.GOBLIN_BOSS_3_SCENE.resource_path:
 			return enemy
+	return null
+
+
+func _quest_in_log(log: QuestLog, id: String) -> Quest:
+	for quest in log.quests:
+		if quest.id == id:
+			return quest
+	fail_test("No quest with id '%s'" % id)
 	return null
 
 

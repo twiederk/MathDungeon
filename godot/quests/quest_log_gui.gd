@@ -27,12 +27,26 @@ func _process(_delta: float) -> void:
 
 func _on_display_state_changed(state: int) -> void:
 	if state == GameSession.DisplayState.QUEST_LOG:
-		_show_menu()
+		_show_menu(_get_current_dungeon())
 	else:
 		_hide_menu()
 
 
-func _show_menu() -> void:
+func _get_current_dungeon() -> Dungeon:
+	var dungeon: Dungeon = null
+	if GameSession.run_type == GameSession.RunType.PROCEDURAL:
+		var procedural_world := get_tree().current_scene as ProcGenWorld
+		if procedural_world != null:
+			dungeon = procedural_world.dungeon
+	return dungeon
+
+
+func _show_menu(dungeon: Dungeon = null) -> void:
+	var selected_quest_log := _create_quest_log(dungeon)
+	if selected_quest_log == null:
+		return
+	quest_log = selected_quest_log
+
 	for child in quest_list.get_children():
 		child.queue_free()
 		quest_list.remove_child(child)
@@ -41,6 +55,21 @@ func _show_menu() -> void:
 		_create_row(quest)
 	
 	visible = true
+
+
+func _create_quest_log(dungeon: Dungeon = null) -> QuestLog:
+	if GameSession.run_type == GameSession.RunType.CLASSIC:
+		return QuestLog.new()
+
+	if dungeon == null:
+		push_error("Procedural quest log requires an active generated dungeon.")
+		return null
+
+	return QuestLog.new(
+		dungeon.enemies.size(),
+		dungeon.boss_enemy_indices,
+		GameSession.get_procedural_level()
+	)
 
 
 func _hide_menu() -> void:

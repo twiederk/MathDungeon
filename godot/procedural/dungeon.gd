@@ -11,6 +11,7 @@ var stairs_down_position: Vector2i = NO_STAIRS
 var floor_arr: Array[Vector2i] = []
 var wall_arr: Array[Vector2i] = []
 var enemies: Array[Enemy] = []
+var boss_enemy_indices: Array[int] = []
 var items: Array[ItemScene] = []
 
 
@@ -22,6 +23,9 @@ func _init(a_root_node: Branch, a_start_position: Vector2i, a_end_position: Vect
 	wall_arr = a_wall_arr
 	enemies = a_enemies
 	items = a_items
+	for index in enemies.size():
+		if enemies[index].stats.category == EnemyStats.Category.BOSS:
+			boss_enemy_indices.append(index)
 
 
 func has_stairs_down() -> bool:
