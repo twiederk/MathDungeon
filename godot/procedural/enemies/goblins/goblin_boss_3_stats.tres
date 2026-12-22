@@ -16,7 +16,7 @@ metadata/_custom_type_script = "uid://cyliqhblplc3q"
 
 [resource]
 script = ExtResource("4_3gh2y")
-name = "Goblin-König"
+name = "Goblin-Anführer"
 level = 3
 category = 1
 max_hit_points = 10
