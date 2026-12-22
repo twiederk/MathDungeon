@@ -1,79 +1,20 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://vna0uc8vunm1"]
 
 [ext_resource type="Script" uid="uid://b7x46e8sw1gka" path="res://enemies/enemy.gd" id="1"]
 [ext_resource type="Resource" uid="uid://bd2hh2176shq0" path="res://procedural/enemies/goblins/goblin_boss_3_stats.tres" id="2"]
 [ext_resource type="Texture2D" uid="uid://cvtra1bj58c2s" path="res://procedural/enemies/goblins/goblin_boss_3.png" id="3"]
 
-
 [sub_resource type="AtlasTexture" id="Frame0"]
 atlas = ExtResource("3")
 region = Rect2(0, 0, 32, 32)
 
-[sub_resource type="AtlasTexture" id="Frame1"]
-atlas = ExtResource("3")
-region = Rect2(32, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="Frame2"]
-atlas = ExtResource("3")
-region = Rect2(64, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="Frame3"]
-atlas = ExtResource("3")
-region = Rect2(96, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="Frame4"]
-atlas = ExtResource("3")
-region = Rect2(128, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="Frame5"]
-atlas = ExtResource("3")
-region = Rect2(160, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="Frame6"]
-atlas = ExtResource("3")
-region = Rect2(192, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="Frame7"]
-atlas = ExtResource("3")
-region = Rect2(224, 0, 32, 32)
-
 [sub_resource type="SpriteFrames" id="Frames"]
 animations = [{
-"frames": [
-{
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("Frame0")
-},
-{
-"duration": 1.0,
-"texture": SubResource("Frame1")
-},
-{
-"duration": 1.0,
-"texture": SubResource("Frame2")
-},
-{
-"duration": 1.0,
-"texture": SubResource("Frame3")
-},
-{
-"duration": 1.0,
-"texture": SubResource("Frame4")
-},
-{
-"duration": 1.0,
-"texture": SubResource("Frame5")
-},
-{
-"duration": 1.0,
-"texture": SubResource("Frame6")
-},
-{
-"duration": 1.0,
-"texture": SubResource("Frame7")
-}
-],
-"loop": true,
+}],
+"loop": 1,
 "name": &"idle",
 "speed": 5.0
 }]
@@ -85,24 +26,24 @@ height = 16.0
 [sub_resource type="RectangleShape2D" id="DetectionShape"]
 size = Vector2(20.625, 23.5)
 
-[node name="GoblinKing" type="StaticBody2D"]
+[node name="GoblinKing" type="StaticBody2D" unique_id=498661352]
 collision_layer = 2
 script = ExtResource("1")
 stats = ExtResource("2")
 
-[node name="Sprite2D" type="AnimatedSprite2D" parent="."]
+[node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=880830527]
 position = Vector2(0, -8)
 sprite_frames = SubResource("Frames")
 animation = &"idle"
 autoplay = "idle"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=616557990]
 position = Vector2(0, -2)
 shape = SubResource("BodyShape")
 
-[node name="DetectionArea" type="Area2D" parent="."]
+[node name="DetectionArea" type="Area2D" parent="." unique_id=1176534757]
 collision_layer = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=444937959]
 position = Vector2(-0.6875, -1.25)
 shape = SubResource("DetectionShape")

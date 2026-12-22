@@ -25,4 +25,24 @@ Within `res://procedural/enemies/goblins`, NORMAL goblin scenes and sprite sheet
 | Skelett (`skeleton_swordless`) | `skeleton_swordless_stats.tres` | NORMAL | `skeleton_swordless.png` | 3 | 4 | 1 | 0 | 100 | 30 | Addition, subtraction, multiplication, division |
 | Skelett (`skeleton`) | `skeleton_stats.tres` | NORMAL | `skeleton.png` | 5 | 4 | 2 | 0 | 200 | 20 | Addition, subtraction, multiplication, division |
 
-Omitted values use the `EnemyStats` defaults: `damage = 1`, `armor = 0`, and `max_number = 100`.
+Omitted base values use the `EnemyStats` defaults: `level = 1`, `category = NORMAL`, `max_hit_points = 1`, `damage = 1`, `armor = 0`, `arithmetic = Addition`, `max_number = 100`, and `time_limit = unset`.
+
+Hard-mode overrides explicitly set in the resources are listed below. An unset hard-mode field falls back to its base value.
+
+| resource | hard_max_hit_points | hard_max_number | hard_time_limit |
+|---|---:|---:|---:|
+| `slime_yellow_stats.tres` | 3 | 40 | 30 |
+| `slime_cyan_stats.tres` | 5 | 50 | 30 |
+| `slime_magenta_stats.tres` | 7 | 60 | 30 |
+| `slime_green_stats.tres` | 9 | 70 | 30 |
+| `slime_stats.tres` | 11 | 80 | 30 |
+| `slime_red_stats.tres` | 13 | 100 | 30 |
+| `skeleton_swordless_stats.tres` | 3 | 40 | 30 |
+| `skeleton_stats.tres` | 3 | 40 | 30 |
+| `goblin_knife_stats.tres` | 3 | 40 | 30 |
+| `goblin_dagger_stats.tres` | 3 | 40 | 30 |
+| `goblin_spear_stats.tres` | 7 | 80 | 30 |
+| `goblin_sword_plate_shield_stats.tres` | 3 | 40 | 30 |
+| `goblin_boss_3_stats.tres` | 3 | 40 | 30 |
+| `goblin_sword_chain_mail_stats.tres` | 11 | 100 | 30 |
+| `goblin_ice_sword_chain_mail_stats.tres` | 13 | 100 | 30 |
