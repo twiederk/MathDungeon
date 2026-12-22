@@ -5,6 +5,7 @@ func after_each():
 	GameSession.display_state = GameSession.DisplayState.NONE
 	GameSession.world_seed = GameSession.NO_SEED
 	GameSession.game_mode = GameSession.GameMode.NORMAL
+	GameSession.run_type = GameSession.RunType.CLASSIC
 	GameSession.run_duration_seconds = GameSession.RUN_DURATION_SECONDS
 	GameSession.run_active = false
 	GameSession.run_time_left = 0.0
@@ -28,6 +29,28 @@ func test_reset_restores_the_start_spawn_point():
 	
 	# assert
 	assert_eq(GameSession.spawn_point, GameSession.SpawnPoint.START)
+
+
+func test_reset_restores_classic_run_type():
+	# arrange
+	GameSession.run_type = GameSession.RunType.PROCEDURAL
+
+	# act
+	GameSession.reset()
+
+	# assert
+	assert_eq(GameSession.run_type, GameSession.RunType.CLASSIC)
+
+
+func test_start_classic_run_sets_classic_run_type():
+	# arrange
+	GameSession.run_type = GameSession.RunType.PROCEDURAL
+
+	# act
+	GameSession.start_classic_run()
+
+	# assert
+	assert_eq(GameSession.run_type, GameSession.RunType.CLASSIC)
 
 
 func test_toggle_difficulty_level():
@@ -112,6 +135,21 @@ func test_start_procedural_run_creates_the_first_level_configuration():
 	assert_eq(level_config.size, ProceduralGameSession.FIRST_PROCEDURAL_LEVEL_SIZE)
 	assert_eq(level_config.splits, ProceduralGameSession.FIRST_PROCEDURAL_LEVEL_SPLITS)
 	assert_ne(level_config.seed_value, GameSession.NO_SEED)
+	assert_eq(GameSession.run_type, GameSession.RunType.PROCEDURAL)
+
+
+func test_start_procedural_run_clears_generated_boss_achievements():
+	# arrange
+	var boss := _create_boss()
+	AchievementManager.register_generated_boss(3, 5, boss)
+	AchievementManager.track_enemy_defeat(boss)
+
+	# act
+	GameSession.start_procedural_run()
+
+	# assert
+	assert_true(AchievementManager.generated_boss_quests.is_empty())
+	assert_true(AchievementManager.unlocked_achievements.is_empty())
 
 
 func test_procedural_level_configuration_is_stable_when_requested_again():
@@ -496,6 +534,15 @@ func test_stop_run_deactivates_the_run():
 	
 	# assert
 	assert_false(GameSession.run_active)
+
+
+func _create_boss() -> Enemy:
+	var boss: Enemy = autofree(Enemy.new())
+	boss.stats = EnemyStats.new()
+	boss.stats.category = EnemyStats.Category.BOSS
+	boss.stats.name = "Goblin-Hauptmann"
+	boss.stats.level = 3
+	return boss
 
 
 func test_process_decreases_the_remaining_time():

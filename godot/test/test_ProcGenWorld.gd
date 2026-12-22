@@ -12,8 +12,9 @@ class WorldWithoutAutoGeneration:
 
 func after_each():
 	GameSession.world_seed = GameSession.NO_SEED
+	GameSession.run_type = GameSession.RunType.CLASSIC
 	GameSession.procedural_game_session.reset_procedural_progression()
-	AchievementManager.clear_locations()
+	AchievementManager.reset()
 
 
 func test_get_world_title_uses_current_level(parameters = use_parameters([
@@ -202,6 +203,55 @@ func test_intermediate_boss_floor_can_be_left_without_defeating_boss():
 	assert_not_null(boss)
 	assert_false(should_end_run)
 	assert_eq(GameSession.get_procedural_level(), 6)
+
+
+func test_generated_boss_floor_registers_its_boss_quest():
+	# arrange
+	GameSession.set_procedural_level(3)
+	var world := _create_world_for_generation()
+
+	# act
+	world.generate_world(LevelConfig.new(4711, Vector2i(44, 27), 3, 3))
+
+	# assert
+	var boss := _find_chief(world)
+	assert_not_null(boss)
+	assert_eq(1, AchievementManager.generated_boss_quests.size())
+	if boss != null:
+		assert_eq(
+			"generated_boss_3_%d" % boss.get_meta(ProcGenWorld.GENERATED_INDEX_META),
+			boss.get_meta(AchievementManager.GENERATED_BOSS_ACHIEVEMENT_META)
+		)
+
+
+func test_generated_floor_without_boss_does_not_add_boss_quest():
+	# arrange
+	GameSession.set_procedural_level(2)
+	var world := _create_world_for_generation()
+
+	# act
+	world.generate_world(LevelConfig.new(4711, Vector2i(44, 27), 3, 2))
+
+	# assert
+	assert_true(AchievementManager.generated_boss_quests.is_empty())
+
+
+func test_revisiting_floor_registers_a_cleared_boss_quest_once():
+	# arrange
+	GameSession.set_procedural_level(3)
+	var first := _create_world_for_generation()
+	first.generate_world(LevelConfig.new(4711, Vector2i(44, 27), 3, 3))
+	var boss := _find_chief(first)
+	var boss_index: int = boss.get_meta(ProcGenWorld.GENERATED_INDEX_META)
+	GameSession.mark_procedural_enemy_cleared(3, boss_index)
+	var revisited := _create_world_for_generation()
+
+	# act
+	revisited.generate_world(LevelConfig.new(4711, Vector2i(44, 27), 3, 3))
+
+	# assert
+	assert_null(_find_chief(revisited))
+	assert_eq(1, AchievementManager.generated_boss_quests.size())
 
 
 func test_world_uses_progression_size_and_splits(parameters = use_parameters([
@@ -434,10 +484,60 @@ func test_defeated_final_boss_stays_gone_and_other_content_keeps_its_state():
 	assert_eq(_generated_signatures(revisited.items_root), item_signatures)
 
 
+func test_revisited_floor_has_only_the_generated_boss_quest():
+	# arrange
+	GameSession.run_type = GameSession.RunType.PROCEDURAL
+	GameSession.set_procedural_level(3)
+	GameSession.procedural_game_session.procedural_level_configs[3] = LevelConfig.new(
+		4711,
+		Vector2i(44, 27),
+		3,
+		3
+	)
+	GameSession.procedural_game_session.procedural_level_configs[2] = LevelConfig.new(
+		4711,
+		Vector2i(44, 27),
+		3,
+		2
+	)
+	var first := _create_world_for_generation()
+	first.generate_world(first._resolve_level_config())
+	var boss_index: int = first.dungeon.boss_enemy_indices[0]
+	GameSession.mark_procedural_enemy_cleared(3, boss_index)
+	first._handle_stair_transition(false)
+	var intermediate := _create_world_for_generation()
+	intermediate.generate_world(intermediate._resolve_level_config())
+	intermediate._handle_stair_transition(true)
+	var revisited := _create_world_for_generation()
+
+	# act
+	revisited.generate_world(revisited._resolve_level_config())
+
+	# assert
+	assert_has(revisited.dungeon.boss_enemy_indices, boss_index)
+	assert_null(_find_boss(revisited, EnemyGenerator.GOBLIN_BOSS_3_SCENE))
+	var quest_log := QuestLog.new(revisited.dungeon.enemies.size(), 3)
+	var boss_quests: Array[Quest] = []
+	for quest in quest_log.get_quests():
+		if quest.achievement_id.begins_with("generated_boss_"):
+			boss_quests.append(quest)
+	assert_eq(1, boss_quests.size())
+	if boss_quests.size() == 1:
+		assert_eq("generated_boss_3_%d" % boss_index, boss_quests[0].achievement_id)
+
+
 func _find_chief(world: ProcGenWorld) -> Enemy:
 	for enemy in world.enemies_root.get_children():
 		if enemy.scene_file_path == EnemyGenerator.GOBLIN_BOSS_3_SCENE.resource_path:
 			return enemy
+	return null
+
+
+func _quest_in_log(log: QuestLog, id: String) -> Quest:
+	for quest in log.quests:
+		if quest.id == id:
+			return quest
+	fail_test("No quest with id '%s'" % id)
 	return null
 
 

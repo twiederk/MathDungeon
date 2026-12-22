@@ -51,6 +51,7 @@ func _update_game_mode_button() -> void:
 
 func _on_start_game_button_pressed():
 	GameSession.reset()
+	GameSession.start_classic_run()
 	AchievementManager.reset()
 	GameSession.start_run()
 	get_tree().change_scene_to_file("res://classic/overworld.tscn")
@@ -59,7 +60,6 @@ func _on_start_game_button_pressed():
 func _on_start_generic_button_pressed():
 	GameSession.reset()
 	GameSession.start_procedural_run()
-	AchievementManager.reset()
 	CharacterManager.start_rpg_character()
 	GameSession.start_run()
 	get_tree().change_scene_to_file("res://procedural/proc_gen_world.tscn")

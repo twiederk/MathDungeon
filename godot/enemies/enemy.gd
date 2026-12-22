@@ -25,10 +25,14 @@ signal defeated(enemy: Enemy)
 
 func _ready() -> void:
 	hit_points = stats.get_max_hit_points()
-	if sprite is Sprite2D:
+	if sprite is Sprite2D or sprite is AnimatedSprite2D:
 		sprite.flip_h = flip_sprite
-	elif sprite is AnimatedSprite2D:
-		sprite.flip_h = flip_sprite
+	if sprite is AnimatedSprite2D:
+		var animated_sprite := sprite as AnimatedSprite2D
+		if animated_sprite.sprite_frames != null:
+			var frame_count := animated_sprite.sprite_frames.get_frame_count(animated_sprite.animation)
+			if frame_count > 0:
+				animated_sprite.frame = randi_range(0, frame_count - 1)
 	detection_area.body_entered.connect(_on_body_entered)
 
 

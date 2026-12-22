@@ -20,6 +20,52 @@ func test_item_achievements_have_bonus_points():
 	assert_eq(1000, AchievementManager.ACHIEVEMENTS["eyes_12"].bonus)
 
 
+func test_generated_boss_registration_is_idempotent_for_a_floor_enemy_identity():
+	# arrange
+	var first_boss := _create_boss("Goblin-Hauptmann", 5)
+	var revisited_boss := _create_boss("Goblin-Hauptmann", 5)
+
+	# act
+	var achievement_id := _register_generated_boss_twice(5, 3, first_boss, revisited_boss)
+
+	# assert
+	assert_eq("generated_boss_5_3", achievement_id)
+	assert_eq(1, AchievementManager.generated_boss_quests.size())
+	assert_eq(achievement_id, revisited_boss.get_meta(AchievementManager.GENERATED_BOSS_ACHIEVEMENT_META))
+
+
+func test_defeating_a_generated_boss_awards_its_bonus_once(parameters = use_parameters([
+	[3, 700],
+	[5, 900],
+	[7, 1100]
+])):
+	# arrange
+	var boss := _create_boss("Goblin-Hauptmann", parameters[0])
+	var achievement_id := AchievementManager.register_generated_boss(5, 3, boss)
+	var expected_score: int = boss.stats.get_score() + int(parameters[1])
+
+	# act
+	_defeat_generated_boss_with_duplicate_tracking(boss)
+
+	# assert
+	assert_eq(expected_score, GameSession.score)
+	assert_has(AchievementManager.unlocked_achievements, achievement_id)
+	assert_eq([achievement_id], AchievementManager.recent_unlocks)
+
+
+func test_reset_clears_generated_boss_quests_and_achievement_records():
+	# arrange
+	var boss := _create_boss("Goblin-Hauptmann", 5)
+	var achievement_id := AchievementManager.register_generated_boss(5, 3, boss)
+
+	# act
+	AchievementManager.reset()
+
+	# assert
+	assert_true(AchievementManager.generated_boss_quests.is_empty())
+	assert_false(AchievementManager.ACHIEVEMENTS.has(achievement_id))
+
+
 func test_collecting_eyes_of_ender_unlocks_achievement():
 	# act
 	for i in 4:
@@ -483,6 +529,27 @@ func _create_enemy(location: String) -> Enemy:
 	enemy.stats = EnemyStats.new()
 	enemy.location = location
 	return enemy
+
+
+func _create_boss(display_name: String, level: int) -> Enemy:
+	var enemy = autofree(Enemy.new())
+	enemy.stats = EnemyStats.new()
+	enemy.stats.name = display_name
+	enemy.stats.level = level
+	enemy.stats.category = EnemyStats.Category.BOSS
+	return enemy
+
+
+func _register_generated_boss_twice(level: int, index: int, first: Enemy, second: Enemy) -> String:
+	var achievement_id := AchievementManager.register_generated_boss(level, index, first)
+	AchievementManager.register_generated_boss(level, index, second)
+	return achievement_id
+
+
+func _defeat_generated_boss_with_duplicate_tracking(boss: Enemy) -> void:
+	GameSession.add_score(boss.stats.get_score())
+	AchievementManager.track_enemy_defeat(boss)
+	AchievementManager.track_enemy_defeat(boss)
 
 
 func _create_good(id: String) -> GoodResource:

@@ -1,6 +1,19 @@
-[gd_resource type="Resource" script_class="EnemyStats" format=3]
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://dii7b067e8iks"]
 
-[ext_resource type="Script" path="res://enemies/enemy_stats.gd" id="1"]
+[ext_resource type="Script" uid="uid://b0c3oqfgm2626" path="res://enemies/enemy_stats.gd" id="1"]
+[ext_resource type="Script" uid="uid://cyliqhblplc3q" path="res://items/loot_drop_definition.gd" id="1_bfrho"]
+[ext_resource type="PackedScene" uid="uid://dq0t05kk58vgc" path="res://procedural/items/weapon_battle_axe.tscn" id="2_rkhwn"]
+[ext_resource type="PackedScene" uid="uid://cmi2uoq51ytjo" path="res://procedural/items/armor_plate.tscn" id="3_s45mq"]
+
+[sub_resource type="Resource" id="Resource_vc8xe"]
+script = ExtResource("1_bfrho")
+item_scene = ExtResource("2_rkhwn")
+metadata/_custom_type_script = "uid://cyliqhblplc3q"
+
+[sub_resource type="Resource" id="Resource_s1f88"]
+script = ExtResource("1_bfrho")
+item_scene = ExtResource("3_s45mq")
+metadata/_custom_type_script = "uid://cyliqhblplc3q"
 
 [resource]
 script = ExtResource("1")
@@ -11,5 +24,5 @@ max_hit_points = 18
 damage = 5
 armor = 3
 arithmetic = Array[int]([0, 1, 2, 3, 4])
-max_number = 100
 time_limit = 20
+loot_drops = Array[ExtResource("1_bfrho")]([SubResource("Resource_vc8xe"), SubResource("Resource_s1f88")])

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://bd2hh2176shq0"]
+
+[ext_resource type="Script" uid="uid://cyliqhblplc3q" path="res://items/loot_drop_definition.gd" id="1_l6bhg"]
+[ext_resource type="PackedScene" uid="uid://d0hxa3mfijqjk" path="res://procedural/items/weapon_sword.tscn" id="2_8spgr"]
+[ext_resource type="PackedScene" uid="uid://kgeejsuotl01" path="res://procedural/items/armor_padded.tscn" id="3_l4x36"]
+[ext_resource type="Script" uid="uid://b0c3oqfgm2626" path="res://enemies/enemy_stats.gd" id="4_3gh2y"]
+
+[sub_resource type="Resource" id="Loot0"]
+script = ExtResource("1_l6bhg")
+item_scene = ExtResource("2_8spgr")
+
+[sub_resource type="Resource" id="Resource_d6tfc"]
+script = ExtResource("1_l6bhg")
+item_scene = ExtResource("3_l4x36")
+metadata/_custom_type_script = "uid://cyliqhblplc3q"
+
+[resource]
+script = ExtResource("4_3gh2y")
+name = "Goblin-König"
+level = 3
+category = 1
+max_hit_points = 10
+damage = 3
+armor = 1
+arithmetic = Array[int]([0, 1, 2, 3])
+time_limit = 15
+loot_drops = Array[ExtResource("1_l6bhg")]([SubResource("Loot0"), SubResource("Resource_d6tfc")])
+hard_max_hit_points = 3
+hard_max_number = 40
+hard_time_limit = 30
