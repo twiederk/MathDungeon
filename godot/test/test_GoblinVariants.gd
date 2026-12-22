@@ -11,7 +11,7 @@ func test_goblin_scenes_instantiate_with_their_sprite_strips(parameters = use_pa
 	["goblin_boss_3", 8],
 	["goblin_boss_5", 1],
 	["goblin_boss_7", 1],
-	["goblin_morning_star_plate", 1]
+	["goblin_mace_leather_shield", 1]
 ])):
 	# arrange
 	var base_path: String = "res://procedural/enemies/goblins/" + parameters[0]

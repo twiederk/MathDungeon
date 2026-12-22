@@ -534,13 +534,13 @@ func test_enemy_pools_follow_level_and_room_tier(parameters = use_parameters([
 	[5, Generator.Tier.HARD, ["goblin_sword_chain_mail", "goblin_ice_sword_chain_mail"]],
 	[6, Generator.Tier.EASY, ["goblin_sword_chain_mail", "goblin_ice_sword_chain_mail"]],
 	[6, Generator.Tier.MEDIUM, ["goblin_ice_sword_chain_mail"]],
-	[6, Generator.Tier.HARD, ["goblin_ice_sword_chain_mail", "goblin_morning_star_plate"]],
-	[7, Generator.Tier.EASY, ["goblin_ice_sword_chain_mail", "goblin_morning_star_plate"]],
-	[7, Generator.Tier.MEDIUM, ["goblin_morning_star_plate"]],
-	[7, Generator.Tier.HARD, ["goblin_morning_star_plate"]],
-	[1000, Generator.Tier.EASY, ["goblin_ice_sword_chain_mail", "goblin_morning_star_plate"]],
-	[1000, Generator.Tier.MEDIUM, ["goblin_morning_star_plate"]],
-	[1000, Generator.Tier.HARD, ["goblin_morning_star_plate"]]
+	[6, Generator.Tier.HARD, ["goblin_ice_sword_chain_mail", "goblin_mace_leather_shield"]],
+	[7, Generator.Tier.EASY, ["goblin_ice_sword_chain_mail", "goblin_mace_leather_shield"]],
+	[7, Generator.Tier.MEDIUM, ["goblin_mace_leather_shield"]],
+	[7, Generator.Tier.HARD, ["goblin_mace_leather_shield"]],
+	[1000, Generator.Tier.EASY, ["goblin_ice_sword_chain_mail", "goblin_mace_leather_shield"]],
+	[1000, Generator.Tier.MEDIUM, ["goblin_mace_leather_shield"]],
+	[1000, Generator.Tier.HARD, ["goblin_mace_leather_shield"]]
 ])):
 	# arrange
 	var dungeon_level = parameters[0]
