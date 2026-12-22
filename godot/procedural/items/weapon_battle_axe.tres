@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WeaponResource" format=3 uid="uid://cbv2j6p21ybos"]
+
+[ext_resource type="Texture2D" uid="uid://j4ypb0vqrjpj" path="res://procedural/items/weapon_battle_axe_atlas_texture.tres" id="1_uvhkm"]
+[ext_resource type="Script" uid="uid://cga2gx46clmmh" path="res://items/weapon_resource.gd" id="2_4yuk2"]
+
+[resource]
+script = ExtResource("2_4yuk2")
+damage = 6
+id = "rpg_weapon_battle_axe"
+name = "Kriegsaxt"
+icon_atlas = ExtResource("1_uvhkm")
