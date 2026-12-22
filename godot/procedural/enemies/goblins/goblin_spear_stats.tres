@@ -2,12 +2,12 @@
 
 [ext_resource type="Script" uid="uid://b0c3oqfgm2626" path="res://enemies/enemy_stats.gd" id="1"]
 [ext_resource type="Script" uid="uid://cyliqhblplc3q" path="res://items/loot_drop_definition.gd" id="2"]
+[ext_resource type="PackedScene" uid="uid://wcsy41vwxvva" path="res://procedural/items/armor_leather.tscn" id="2_d0tp7"]
 [ext_resource type="PackedScene" uid="uid://oaonssortd2m" path="res://procedural/items/weapon_spear.tscn" id="3_d0tp7"]
-[ext_resource type="PackedScene" uid="uid://kgeejsuotl01" path="res://procedural/items/armor_padded.tscn" id="item0"]
 
 [sub_resource type="Resource" id="Loot0"]
 script = ExtResource("2")
-item_scene = ExtResource("item0")
+item_scene = ExtResource("2_d0tp7")
 probability = 0.2
 
 [sub_resource type="Resource" id="Resource_2gmjt"]

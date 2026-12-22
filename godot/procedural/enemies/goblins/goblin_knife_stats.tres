@@ -2,12 +2,19 @@
 
 [ext_resource type="Script" uid="uid://b0c3oqfgm2626" path="res://enemies/enemy_stats.gd" id="1"]
 [ext_resource type="Script" uid="uid://cyliqhblplc3q" path="res://items/loot_drop_definition.gd" id="2"]
+[ext_resource type="PackedScene" uid="uid://wcsy41vwxvva" path="res://procedural/items/armor_leather.tscn" id="3_cr8kl"]
 [ext_resource type="PackedScene" uid="uid://c0a6ej4qy6kxb" path="res://procedural/items/weapon_knife.tscn" id="item0"]
 
 [sub_resource type="Resource" id="Loot0"]
 script = ExtResource("2")
 item_scene = ExtResource("item0")
-probability = 0.5
+probability = 0.2
+
+[sub_resource type="Resource" id="Resource_ie7j2"]
+script = ExtResource("2")
+item_scene = ExtResource("3_cr8kl")
+probability = 0.2
+metadata/_custom_type_script = "uid://cyliqhblplc3q"
 
 [resource]
 script = ExtResource("1")
@@ -15,7 +22,7 @@ name = "Goblin-Späher"
 max_hit_points = 2
 max_number = 20
 time_limit = 30
-loot_drops = Array[ExtResource("2")]([SubResource("Loot0")])
+loot_drops = Array[ExtResource("2")]([SubResource("Loot0"), SubResource("Resource_ie7j2")])
 hard_max_hit_points = 3
 hard_max_number = 40
 hard_time_limit = 30

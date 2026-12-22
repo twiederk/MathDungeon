@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://dxuio0eon8dn4"]
+
+[ext_resource type="Script" uid="uid://5nfmr5l4hlxx" path="res://items/sword.gd" id="1_e73fl"]
+[ext_resource type="Resource" uid="uid://ddoevch20a10d" path="res://procedural/items/weapon_club.tres" id="2_e73fl"]
+[ext_resource type="Texture2D" uid="uid://bh6p2rtsaelw7" path="res://procedural/items/weapon_club_atlas_texture.tres" id="3_e73fl"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sword"]
+size = Vector2(8, 8)
+
+[node name="Club" type="Area2D" unique_id=470283251]
+collision_layer = 2
+script = ExtResource("1_e73fl")
+weapon_resource = ExtResource("2_e73fl")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1026113691]
+texture = ExtResource("3_e73fl")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=629092419]
+shape = SubResource("RectangleShape2D_sword")
