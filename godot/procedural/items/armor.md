@@ -1,6 +1,7 @@
 # Armor
 
 Armor resource files are stored in `res://procedural/items`.
+Armor level is calculated as `armor * 2`.
 
 | id | name | armor | level |
 |---|---|---:|---:|
