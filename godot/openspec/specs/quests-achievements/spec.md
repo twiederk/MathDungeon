@@ -87,15 +87,37 @@ The system SHALL keep the five most recently unlocked achievement ids (oldest dr
 - **THEN** generated boss quests and their achievement state from the previous run are cleared
 
 ### Requirement: Quest log
-The system SHALL provide a quest log containing the seven standard quests (4 Dungeons, Waldanwesen, Nether-Portal aktivieren, Nether betreten, Nether-Festung, Endportal aktivieren, Enderdrachen besiegen) and the generated boss quests defined below. Generated boss quests SHALL accumulate for the current run. A quest SHALL be completed exactly when its linked achievement is unlocked; otherwise it is open. Progress SHALL be the current progress of the achievement's type capped at its target, and a progress bar/count SHALL only apply to achievements with a target above 1.
+The system SHALL show the seven standard quests only in classic gameplay. Procedural gameplay SHALL show the current-floor-clear objective and generated boss quests for the current run, with no classic quests. Classic quests SHALL use linked achievement status and progress; generated boss quests SHALL complete when their linked achievements unlock; the floor-clear objective SHALL use current-floor status and progress. Progress SHALL be capped at target, with bars/counts only for targets above 1.
 
-#### Scenario: Quest completion
-- **WHEN** the "nether" achievement is unlocked
-- **THEN** the "Betritt den Nether" quest is completed
+#### Scenario: Classic quests in classic gameplay
+- **WHEN** the quest log is opened during classic gameplay
+- **THEN** it shows the seven classic quests and no procedural objectives
+
+#### Scenario: Procedural floor objective
+- **WHEN** the quest log is opened during procedural gameplay
+- **THEN** it shows the current floor's clear objective and no classic quests
+- **AND** the floor objective remains open until all enemies on that floor are defeated
+
+#### Scenario: Generated boss quest visibility
+- **WHEN** a procedural floor is generated with a BOSS-category enemy
+- **THEN** a name-specific generated boss quest is shown in addition to the floor-clear objective
+- **AND** the quest is linked to that boss's achievement instead of a generic per-floor boss objective
+
+#### Scenario: Generated boss quest remains after revisiting
+- **WHEN** a generated boss is defeated and its floor is revisited during the current run
+- **THEN** its generated quest remains listed as completed without creating a duplicate quest or reward
+
+#### Scenario: Floor without a boss
+- **WHEN** a procedural floor is generated without a BOSS-category enemy
+- **THEN** no new generated boss quest is added for that floor
 
 #### Scenario: Capped progress
-- **WHEN** the player has collected 15 Eyes of Ender
+- **WHEN** the player has collected 15 Eyes of Ender during classic gameplay
 - **THEN** the "Aktiviere das Endportal" quest (target 12) reports progress 12 of 12
+
+#### Scenario: Quest completion
+- **WHEN** the "nether" achievement is unlocked during classic gameplay
+- **THEN** the "Betritt den Nether" quest is completed
 
 ### Requirement: Generated boss quests and achievements
 For each BOSS-category enemy in a generated procedural floor, the system SHALL create one quest linked to a unique achievement for that boss, award a bonus of 400 + (100 × the boss's level) when it is defeated, and retain the quest and its completion state for the current run.
