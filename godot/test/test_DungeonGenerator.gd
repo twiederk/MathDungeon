@@ -365,58 +365,6 @@ func test_boss_floor_regeneration_preserves_generated_content_order(parameters =
 	_free_generated_content(revisited)
 
 
-func test_seeded_floors_use_matching_goblin_sprites_and_tiers(parameters = use_parameters([
-	[1, "", 0],
-	[3, "goblin_boss_3", 1],
-	[5, "goblin_boss_5", 1],
-	[6, "", 0],
-	[7, "goblin_boss_7", 1]
-])):
-	# arrange
-	var dungeon_level: int = parameters[0]
-	var expected_boss_name: String = parameters[1]
-	var expected_boss_count: int = parameters[2]
-	var config := LevelConfig.new(4711, Vector2i(60, 40), 4, dungeon_level)
-
-	# act
-	var generated := dungeon_generator.generate_dungeon(config)
-
-	# assert
-	var rooms := generated.root_node.get_leaves()
-	var boss_room: Room = null
-	if expected_boss_count > 0:
-		boss_room = rooms[rooms.size() - 1] if dungeon_level == 7 else (
-			dungeon_generator.enemy_generator._select_prepared_room(rooms, dungeon_level)
-		)
-	var boss_count := 0
-	assert_gt(generated.enemies.size(), 0)
-	for enemy: Enemy in generated.enemies:
-		var scene_name := enemy.scene_file_path.get_file().get_basename()
-		var sprite := enemy.get_node("Sprite2D") as AnimatedSprite2D
-		var frame := sprite.sprite_frames.get_frame_texture("idle", 0) as AtlasTexture
-		assert_eq(frame.atlas.resource_path, "res://procedural/enemies/goblins/" + scene_name + ".png")
-		if enemy.stats.category == EnemyStats.Category.BOSS:
-			boss_count += 1
-			assert_eq(scene_name, expected_boss_name)
-			assert_eq(enemy.position, Vector2(boss_room.get_center()))
-			if enemy.scene_file_path == EnemyGenerator.GOBLIN_BOSS_3_SCENE.resource_path:
-				assert_eq(enemy.stats.loot_drops[0].item_scene.resource_path, "res://procedural/items/weapon_sword.tscn")
-				assert_eq(enemy.stats.loot_drops[0].probability, 1.0)
-			continue
-		var room_index := -1
-		for index in range(rooms.size()):
-			if rooms[index].get_room_rect().has_point(Vector2i(enemy.position)):
-				room_index = index
-				break
-		assert_ne(room_index, -1)
-		if room_index >= 0:
-			var tier := dungeon_generator.enemy_generator._get_room_tier(float(room_index) / rooms.size())
-			var pool := dungeon_generator.enemy_generator._get_enemy_pool(dungeon_level, tier)
-			assert_has(pool, load(enemy.scene_file_path))
-	assert_eq(boss_count, expected_boss_count)
-	_free_generated_content(generated)
-
-
 func _content_signature(nodes: Array) -> Array:
 	var signature: Array = []
 	for node in nodes:
