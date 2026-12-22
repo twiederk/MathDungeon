@@ -484,7 +484,7 @@ func test_defeated_final_boss_stays_gone_and_other_content_keeps_its_state():
 	assert_eq(_generated_signatures(revisited.items_root), item_signatures)
 
 
-func test_defeated_boss_objective_is_completed_after_returning_to_its_floor():
+func test_revisited_floor_has_only_the_generated_boss_quest():
 	# arrange
 	GameSession.run_type = GameSession.RunType.PROCEDURAL
 	GameSession.set_procedural_level(3)
@@ -516,15 +516,14 @@ func test_defeated_boss_objective_is_completed_after_returning_to_its_floor():
 	# assert
 	assert_has(revisited.dungeon.boss_enemy_indices, boss_index)
 	assert_null(_find_boss(revisited, EnemyGenerator.GOBLIN_BOSS_3_SCENE))
-	var quest_log := QuestLog.new(
-		revisited.dungeon.enemies.size(),
-		revisited.dungeon.boss_enemy_indices,
-		3
-	)
-	var boss_quest := _quest_in_log(quest_log, QuestLog.PROCEDURAL_BOSS_QUEST_ID)
-	assert_not_null(boss_quest)
-	if boss_quest != null:
-		assert_eq(QuestLog.Status.COMPLETED, quest_log.get_status(boss_quest))
+	var quest_log := QuestLog.new(revisited.dungeon.enemies.size(), 3)
+	var boss_quests: Array[Quest] = []
+	for quest in quest_log.get_quests():
+		if quest.achievement_id.begins_with("generated_boss_"):
+			boss_quests.append(quest)
+	assert_eq(1, boss_quests.size())
+	if boss_quests.size() == 1:
+		assert_eq("generated_boss_3_%d" % boss_index, boss_quests[0].achievement_id)
 
 
 func _find_chief(world: ProcGenWorld) -> Enemy:

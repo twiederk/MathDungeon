@@ -67,7 +67,6 @@ func _create_quest_log(dungeon: Dungeon = null) -> QuestLog:
 
 	return QuestLog.new(
 		dungeon.enemies.size(),
-		dungeon.boss_enemy_indices,
 		GameSession.get_procedural_level()
 	)
 

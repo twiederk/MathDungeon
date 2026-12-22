@@ -8,19 +8,16 @@ enum Status {
 
 
 const PROCEDURAL_FLOOR_CLEAR_QUEST_ID := "procedural_floor_clear"
-const PROCEDURAL_BOSS_QUEST_ID := "procedural_boss"
 
 var quests: Array[Quest] = []
 var _procedural_enemy_count: int = 0
-var _procedural_boss_indices: Array[int] = []
 var _procedural_level_index: int = 0
 
 
-func _init(procedural_enemy_count: int = 0, procedural_boss_indices: Array[int] = [], procedural_level_index: int = -1) -> void:
+func _init(procedural_enemy_count: int = 0, procedural_level_index: int = -1) -> void:
 	if GameSession.run_type == GameSession.RunType.PROCEDURAL:
 		_initialize_procedural_quests(
 			procedural_enemy_count,
-			procedural_boss_indices,
 			procedural_level_index
 		)
 	else:
@@ -29,11 +26,9 @@ func _init(procedural_enemy_count: int = 0, procedural_boss_indices: Array[int] 
 
 func _initialize_procedural_quests(
 	procedural_enemy_count: int,
-	procedural_boss_indices: Array[int],
 	procedural_level_index: int
 ) -> void:
 	_procedural_enemy_count = procedural_enemy_count
-	_procedural_boss_indices = procedural_boss_indices.duplicate()
 	_procedural_level_index = procedural_level_index
 	if _procedural_level_index < 1:
 		_procedural_level_index = GameSession.get_procedural_level()
@@ -42,12 +37,6 @@ func _initialize_procedural_quests(
 		"Ebene säubern",
 		"Besiege alle Gegner dieser Ebene."
 	))
-	if not _procedural_boss_indices.is_empty():
-		quests.append(Quest.new(
-			PROCEDURAL_BOSS_QUEST_ID,
-			"Boss besiegen",
-			"Besiege den Boss dieser Ebene."
-		))
 
 
 func _initialize_classic_quests() -> void:
@@ -105,13 +94,6 @@ func _get_procedural_progress(quest_id: String) -> Vector2i:
 			if GameSession.is_procedural_enemy_cleared(_procedural_level_index, enemy_index):
 				defeated_count += 1
 		return Vector2i(defeated_count, _procedural_enemy_count)
-
-	if quest_id == PROCEDURAL_BOSS_QUEST_ID:
-		var defeated_boss_count := 0
-		for enemy_index in _procedural_boss_indices:
-			if GameSession.is_procedural_enemy_cleared(_procedural_level_index, enemy_index):
-				defeated_boss_count += 1
-		return Vector2i(defeated_boss_count, _procedural_boss_indices.size())
 
 	push_error("Unknown procedural quest id: %s" % quest_id)
 	return Vector2i.ZERO

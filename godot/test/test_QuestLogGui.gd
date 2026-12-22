@@ -5,6 +5,7 @@ const QUEST_LOG_GUI_SCENE := preload("res://quests/quest_log_gui.tscn")
 
 func after_each():
 	GameSession.reset()
+	AchievementManager.reset()
 
 
 func test_classic_quest_log_keeps_the_seven_classic_rows():
@@ -29,6 +30,9 @@ func test_procedural_quest_log_renders_only_current_floor_objectives():
 	var boss: Enemy = autofree(Enemy.new())
 	boss.stats = EnemyStats.new()
 	boss.stats.category = EnemyStats.Category.BOSS
+	boss.stats.name = "Test-Boss"
+	boss.stats.level = 1
+	AchievementManager.register_generated_boss(1, 1, boss)
 	var normal_enemy: Enemy = autofree(Enemy.new())
 	normal_enemy.stats = EnemyStats.new()
 	var enemies: Array[Enemy] = [normal_enemy, boss]
@@ -49,4 +53,4 @@ func test_procedural_quest_log_renders_only_current_floor_objectives():
 	# assert
 	assert_eq(2, quest_log_gui.quest_list.get_child_count())
 	assert_eq("Ebene säubern", quest_log_gui.quest_list.get_child(0).get_node("TextBox/TitleLabel").text)
-	assert_eq("Boss besiegen", quest_log_gui.quest_list.get_child(1).get_node("TextBox/TitleLabel").text)
+	assert_eq("Besiege Test-Boss (+500 Punkte)", quest_log_gui.quest_list.get_child(1).get_node("TextBox/TitleLabel").text)
