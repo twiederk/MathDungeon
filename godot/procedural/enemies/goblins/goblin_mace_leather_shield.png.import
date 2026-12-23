@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dcrbu4fhhmrmi"
-path="res://.godot/imported/goblin_morning_star_plate.png-0dc082ce8c2d586cd2148a4119edbb17.ctex"
+uid="uid://85mdhyuuh2pd"
+path="res://.godot/imported/goblin_mace_leather_shield.png-e264f65db32326eb17044f56b7a8cda5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://procedural/enemies/goblins/goblin_morning_star_plate.png"
-dest_files=["res://.godot/imported/goblin_morning_star_plate.png-0dc082ce8c2d586cd2148a4119edbb17.ctex"]
+source_file="res://procedural/enemies/goblins/goblin_mace_leather_shield.png"
+dest_files=["res://.godot/imported/goblin_mace_leather_shield.png-e264f65db32326eb17044f56b7a8cda5.ctex"]
 
 [params]
 

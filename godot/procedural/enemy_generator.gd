@@ -14,7 +14,7 @@ const GOBLIN_WARLORD_SCENE = preload("res://procedural/enemies/goblins/goblin_ic
 const GOBLIN_BOSS_3_SCENE = preload("res://procedural/enemies/goblins/goblin_boss_3.tscn")
 const GOBLIN_BOSS_5_SCENE = preload("res://procedural/enemies/goblins/goblin_boss_5.tscn")
 const GOBLIN_BOSS_7_SCENE = preload("res://procedural/enemies/goblins/goblin_boss_7.tscn")
-const GOBLIN_KNIGHT_SCENE = preload("res://procedural/enemies/goblins/goblin_morning_star_plate.tscn")
+const GOBLIN_FIGHTER_SCENE = preload("res://procedural/enemies/goblins/goblin_mace_leather_shield.tscn")
 const ENEMY_CATALOG: Array[PackedScene] = [
 	GOBLIN_SCOUT_SCENE,
 	GOBLIN_SOLDIER_SCENE,
@@ -25,7 +25,7 @@ const ENEMY_CATALOG: Array[PackedScene] = [
 	GOBLIN_BOSS_3_SCENE,
 	GOBLIN_BOSS_5_SCENE,
 	GOBLIN_BOSS_7_SCENE,
-	GOBLIN_KNIGHT_SCENE,
+	GOBLIN_FIGHTER_SCENE,
 ]
 
 

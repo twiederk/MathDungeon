@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://4oxdx7s7ej0n"]
+
+[ext_resource type="Script" uid="uid://cyliqhblplc3q" path="res://items/loot_drop_definition.gd" id="1_1kj6y"]
+[ext_resource type="PackedScene" uid="uid://kgeejsuotl01" path="res://procedural/items/armor_padded.tscn" id="2_fy8pg"]
+[ext_resource type="PackedScene" uid="uid://dj0gpb61c3cgk" path="res://procedural/items/weapon_mace.tscn" id="3_fo3y7"]
+[ext_resource type="Script" uid="uid://b0c3oqfgm2626" path="res://enemies/enemy_stats.gd" id="4_og3fd"]
+
+[sub_resource type="Resource" id="Resource_2gmjt"]
+script = ExtResource("1_1kj6y")
+item_scene = ExtResource("2_fy8pg")
+probability = 0.2
+metadata/_custom_type_script = "uid://cyliqhblplc3q"
+
+[sub_resource type="Resource" id="Resource_jwbga"]
+script = ExtResource("1_1kj6y")
+item_scene = ExtResource("3_fo3y7")
+probability = 0.2
+metadata/_custom_type_script = "uid://cyliqhblplc3q"
+
+[resource]
+script = ExtResource("4_og3fd")
+name = "Goblin-Kämpfer"
+level = 4
+max_hit_points = 8
+damage = 4
+armor = 2
+arithmetic = Array[int]([0, 1, 2, 3])
+time_limit = 25
+loot_drops = Array[ExtResource("1_1kj6y")]([SubResource("Resource_2gmjt"), SubResource("Resource_jwbga")])

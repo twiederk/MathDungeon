@@ -18,8 +18,8 @@ probability = 0.1
 [resource]
 script = ExtResource("1")
 name = "Goblin-Kriegsherr"
-level = 6
-max_hit_points = 12
+level = 7
+max_hit_points = 14
 damage = 4
 armor = 2
 arithmetic = Array[int]([0, 1, 2, 3, 4])
