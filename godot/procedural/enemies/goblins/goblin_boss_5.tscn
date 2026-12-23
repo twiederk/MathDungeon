@@ -1,20 +1,125 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bxcmtp3i188id"]
 
-[ext_resource type="Script" path="res://enemies/enemy.gd" id="1"]
-[ext_resource type="Resource" path="res://procedural/enemies/goblins/goblin_boss_5_stats.tres" id="2"]
-[ext_resource type="Texture2D" path="res://procedural/enemies/goblins/goblin_boss_5.png" id="3"]
+[ext_resource type="Script" uid="uid://b7x46e8sw1gka" path="res://enemies/enemy.gd" id="1"]
+[ext_resource type="Resource" uid="uid://bwjkqr1ywt35n" path="res://procedural/enemies/goblins/goblin_boss_5_stats.tres" id="2"]
+[ext_resource type="Texture2D" uid="uid://blm0g3oawfmjf" path="res://procedural/enemies/goblins/goblin_boss_5.png" id="3"]
 
-[sub_resource type="AtlasTexture" id="Frame0"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_k18jd"]
 atlas = ExtResource("3")
 region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ow2if"]
+atlas = ExtResource("3")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gte6g"]
+atlas = ExtResource("3")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cyhq1"]
+atlas = ExtResource("3")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bqnr1"]
+atlas = ExtResource("3")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fc3p5"]
+atlas = ExtResource("3")
+region = Rect2(160, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2001k"]
+atlas = ExtResource("3")
+region = Rect2(192, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_la81g"]
+atlas = ExtResource("3")
+region = Rect2(224, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rh60v"]
+atlas = ExtResource("3")
+region = Rect2(256, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xq2ok"]
+atlas = ExtResource("3")
+region = Rect2(288, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_guk5j"]
+atlas = ExtResource("3")
+region = Rect2(320, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_by0bg"]
+atlas = ExtResource("3")
+region = Rect2(352, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_38tf8"]
+atlas = ExtResource("3")
+region = Rect2(384, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n0msn"]
+atlas = ExtResource("3")
+region = Rect2(416, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qc60m"]
+atlas = ExtResource("3")
+region = Rect2(448, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cjbn3"]
+atlas = ExtResource("3")
+region = Rect2(480, 0, 32, 32)
 
 [sub_resource type="SpriteFrames" id="Frames"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("Frame0")
+"texture": SubResource("AtlasTexture_k18jd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ow2if")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gte6g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cyhq1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bqnr1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fc3p5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2001k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_la81g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rh60v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xq2ok")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_guk5j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_by0bg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_38tf8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n0msn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qc60m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cjbn3")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 5.0
 }]
@@ -26,24 +131,24 @@ height = 16.0
 [sub_resource type="RectangleShape2D" id="DetectionShape"]
 size = Vector2(20.625, 23.5)
 
-[node name="GoblinCaptain" type="StaticBody2D"]
+[node name="GoblinCaptain" type="StaticBody2D" unique_id=1083056535]
 collision_layer = 2
 script = ExtResource("1")
 stats = ExtResource("2")
 
-[node name="Sprite2D" type="AnimatedSprite2D" parent="."]
+[node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=618872359]
 position = Vector2(0, -8)
 sprite_frames = SubResource("Frames")
 animation = &"idle"
 autoplay = "idle"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=376361603]
 position = Vector2(0, -2)
 shape = SubResource("BodyShape")
 
-[node name="DetectionArea" type="Area2D" parent="."]
+[node name="DetectionArea" type="Area2D" parent="." unique_id=1830159244]
 collision_layer = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=219224474]
 position = Vector2(-0.6875, -1.25)
 shape = SubResource("DetectionShape")
