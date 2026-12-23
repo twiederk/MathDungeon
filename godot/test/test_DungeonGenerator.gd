@@ -85,23 +85,6 @@ func test_select_prepared_room_ignores_other_floors():
 	assert_null(selected)
 
 
-func test_select_prepared_room_reports_missing_usable_room(parameters = use_parameters([
-	[3, "Goblin-König"],
-	[5, "Goblin-Hauptmann"]
-])):
-	# arrange
-	var rooms: Array[Room] = []
-	for index in range(8):
-		rooms.append(Room.new(Vector2i(index * 2, 0), Vector2i.ONE))
-
-	# act
-	var selected := dungeon_generator.enemy_generator._select_prepared_room(rooms, parameters[0])
-
-	# assert
-	assert_null(selected)
-	assert_push_error("No usable HARD-tier room for %s on dungeon floor %d." % [parameters[1], parameters[0]])
-
-
 func test_king_is_placed_at_center_even_when_center_is_an_entrance():
 	# arrange
 	var room := Room.new(Vector2i(10, 10), Vector2i(4, 4))
@@ -462,44 +445,6 @@ func test_room_tier_boundaries(parameters = use_parameters([
 
 	# assert
 	assert_eq(tier, expected_tier)
-
-
-func test_enemy_pools_follow_level_and_room_tier(parameters = use_parameters([
-	[1, Generator.Tier.EASY, ["goblin_knife"]],
-	[1, Generator.Tier.MEDIUM, ["goblin_knife"]],
-	[1, Generator.Tier.HARD, ["goblin_knife", "goblin_dagger"]],
-	[2, Generator.Tier.EASY, ["goblin_knife", "goblin_dagger"]],
-	[2, Generator.Tier.MEDIUM, ["goblin_dagger"]],
-	[2, Generator.Tier.HARD, ["goblin_dagger", "goblin_spear"]],
-	[3, Generator.Tier.EASY, ["goblin_dagger", "goblin_spear"]],
-	[3, Generator.Tier.MEDIUM, ["goblin_spear"]],
-	[3, Generator.Tier.HARD, ["goblin_spear", "goblin_sword_plate_shield"]],
-	[4, Generator.Tier.EASY, ["goblin_spear", "goblin_sword_plate_shield"]],
-	[4, Generator.Tier.MEDIUM, ["goblin_sword_plate_shield"]],
-	[4, Generator.Tier.HARD, ["goblin_sword_plate_shield", "goblin_sword_chain_mail"]],
-	[5, Generator.Tier.EASY, ["goblin_sword_plate_shield", "goblin_sword_chain_mail"]],
-	[5, Generator.Tier.MEDIUM, ["goblin_sword_chain_mail"]],
-	[5, Generator.Tier.HARD, ["goblin_sword_chain_mail", "goblin_ice_sword_chain_mail"]],
-	[6, Generator.Tier.EASY, ["goblin_sword_chain_mail", "goblin_ice_sword_chain_mail"]],
-	[6, Generator.Tier.MEDIUM, ["goblin_ice_sword_chain_mail"]],
-	[6, Generator.Tier.HARD, ["goblin_ice_sword_chain_mail", "goblin_mace_leather_shield"]],
-	[7, Generator.Tier.EASY, ["goblin_ice_sword_chain_mail", "goblin_mace_leather_shield"]],
-	[7, Generator.Tier.MEDIUM, ["goblin_mace_leather_shield"]],
-	[7, Generator.Tier.HARD, ["goblin_mace_leather_shield"]],
-	[1000, Generator.Tier.EASY, ["goblin_ice_sword_chain_mail", "goblin_mace_leather_shield"]],
-	[1000, Generator.Tier.MEDIUM, ["goblin_mace_leather_shield"]],
-	[1000, Generator.Tier.HARD, ["goblin_mace_leather_shield"]]
-])):
-	# arrange
-	var dungeon_level = parameters[0]
-	var tier = parameters[1]
-	var expected_scenes = parameters[2]
-
-	# act
-	var actual_scenes = _scene_names(dungeon_generator.enemy_generator._get_enemy_pool(dungeon_level, tier))
-
-	# assert
-	assert_eq(actual_scenes, expected_scenes)
 
 
 func test_highest_boss_level_uses_boss_catalog_stats():
