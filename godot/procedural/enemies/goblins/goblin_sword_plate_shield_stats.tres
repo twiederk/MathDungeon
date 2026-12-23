@@ -20,12 +20,12 @@ metadata/_custom_type_script = "uid://cyliqhblplc3q"
 [resource]
 script = ExtResource("3_cuxdh")
 name = "Goblin Gladiator"
-level = 4
-max_hit_points = 6
-damage = 2
-armor = 1
+level = 6
+max_hit_points = 12
+damage = 3
+armor = 3
 arithmetic = Array[int]([0, 1, 2, 3])
-time_limit = 15
+time_limit = 30
 loot_drops = Array[ExtResource("1_l13bg")]([SubResource("Resource_m3ecw"), SubResource("Resource_ntijy")])
 hard_max_hit_points = 3
 hard_max_number = 40

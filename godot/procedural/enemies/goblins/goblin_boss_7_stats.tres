@@ -24,5 +24,6 @@ max_hit_points = 18
 damage = 5
 armor = 3
 arithmetic = Array[int]([0, 1, 2, 3, 4])
+max_number = 200
 time_limit = 20
 loot_drops = Array[ExtResource("1_bfrho")]([SubResource("Resource_vc8xe"), SubResource("Resource_s1f88")])
