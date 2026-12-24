@@ -21,7 +21,7 @@ The system SHALL create level configs with a size starting at 39x22 for level 1,
 - **THEN** null is returned
 
 ### Requirement: Level configs are stable per run
-The system SHALL generate a non-zero random seed once per level index and return a copy of the stored config on later requests, so revisiting a level yields the same layout. Starting a new procedural run or resetting SHALL clear stored configs, set the level to 1 and spawn-at-end to false.
+The system SHALL generate a non-zero random seed once per dungeon floor and return a copy of the stored config on requests, so revisiting a level yields the same layout. Starting a new procedural run or resetting SHALL clear stored configs, set the level to 1 and spawn-at-end to false. On run start it SHALL create a dungeon plan with configs for every floor through the highest boss level; layouts and content SHALL be generated on demand.
 
 #### Scenario: Revisit level
 - **WHEN** a level config is requested twice
@@ -30,6 +30,25 @@ The system SHALL generate a non-zero random seed once per level index and return
 #### Scenario: New run
 - **WHEN** a procedural run starts
 - **THEN** progression is reset and the level 1 config is returned
+
+#### Scenario: Complete plan at run start
+- **WHEN** a procedural run starts with the current boss catalog
+- **THEN** the dungeon plan contains one config for each of floors 1 through 7
+- **AND** each config has the corresponding level index and a non-zero seed
+- **AND** no floor layout or content has been generated merely to create the plan
+
+#### Scenario: No active dungeon
+- **WHEN** a floor config is requested without an active dungeon
+- **THEN** the request reports an error and returns no config
+
+#### Scenario: Invalid floor index
+- **WHEN** a floor config is requested below level 1 or above the active dungeon's final floor
+- **THEN** the request reports an error and returns no config
+
+#### Scenario: New run does not reuse the previous plan
+- **WHEN** a new procedural run starts after a previous run
+- **THEN** the old plan and its remembered enemy and item state are discarded
+- **AND** a new plan is created
 
 ### Requirement: Clear bonus
 The system SHALL grant a location clear bonus based on splits: 500 for 3, 1000 for 4, 2000 for 5, with splits clamped to the range 3 to 5. The bonus SHALL be registered with the achievement manager for the dungeon id "dungeon_procedural".
