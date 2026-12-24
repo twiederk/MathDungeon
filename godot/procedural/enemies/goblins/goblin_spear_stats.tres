@@ -22,7 +22,6 @@ name = "Goblin-Wache"
 level = 3
 max_hit_points = 6
 damage = 2
-armor = 1
 arithmetic = Array[int]([0, 1, 2])
 time_limit = 30
 loot_drops = Array[ExtResource("2")]([SubResource("Loot0"), SubResource("Resource_2gmjt")])
