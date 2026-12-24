@@ -22,7 +22,7 @@ probability = 0.3
 
 [resource]
 script = ExtResource("1_ewk1p")
-name = "Iron Golem"
+name = "Eisengolem"
 max_hit_points = 12
 damage = 3
 armor = 2

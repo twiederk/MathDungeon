@@ -22,7 +22,7 @@ probability = 0.2
 
 [resource]
 script = ExtResource("1_nd33w")
-name = "Vindicator"
+name = "Diener"
 max_hit_points = 5
 damage = 2
 armor = 1

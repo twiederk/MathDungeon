@@ -25,7 +25,7 @@ metadata/_custom_type_script = "uid://cyliqhblplc3q"
 
 [resource]
 script = ExtResource("2_1170w")
-name = "Wächter"
+name = "Wärter"
 max_hit_points = 25
 damage = 4
 armor = 2

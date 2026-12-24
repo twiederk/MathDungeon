@@ -20,7 +20,7 @@ probability = 0.15
 
 [resource]
 script = ExtResource("1_qa4ru")
-name = "Baby Zombie Villager"
+name = "Zombiedorfbewohnerkind"
 arithmetic = Array[int]([10])
 loot_drops = Array[ExtResource("1_orafn")]([SubResource("LootDropDefinition_BabyZombieVillagerPotion"), SubResource("LootDropDefinition_BabyZombieVillagerHelmet")])
 hurt_sounds = Array[AudioStream]([ExtResource("hurt_1"), ExtResource("hurt_2")])

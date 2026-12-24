@@ -10,7 +10,7 @@
 
 [resource]
 script = ExtResource("1_umowu")
-name = "Baby Villager"
+name = "Dorfbewohnerkind"
 arithmetic = Array[int]([8])
 hurt_sounds = Array[AudioStream]([ExtResource("hurt_1"), ExtResource("hurt_2"), ExtResource("hurt_3"), ExtResource("hurt_4")])
 death_sounds = Array[AudioStream]([ExtResource("death_1")])

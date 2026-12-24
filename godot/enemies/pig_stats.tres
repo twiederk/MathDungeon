@@ -9,7 +9,7 @@
 
 [resource]
 script = ExtResource("1_xptjm")
-name = "Pig"
+name = "Schwein"
 arithmetic = Array[int]([6])
 max_number = 5
 hurt_sounds = Array[AudioStream]([ExtResource("hurt_1"), ExtResource("hurt_2"), ExtResource("hurt_3")])

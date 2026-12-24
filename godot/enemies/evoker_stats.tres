@@ -15,7 +15,7 @@ probability = 0.3
 
 [resource]
 script = ExtResource("2_yrmpi")
-name = "Evoker"
+name = "Magier"
 max_hit_points = 5
 armor = 1
 arithmetic = Array[int]([0, 1, 2, 3])
