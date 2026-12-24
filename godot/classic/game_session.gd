@@ -111,14 +111,14 @@ func get_or_create_world_seed() -> int:
 	return world_seed
 
 
-func start_procedural_run() -> LevelConfig:
+func start_procedural_run() -> FloorConfig:
 	run_type = RunType.PROCEDURAL
 	AchievementManager.reset()
 	return procedural_game_session.start_procedural_run()
 
 
-func get_or_create_procedural_level_config(level_index: int) -> LevelConfig:
-	return procedural_game_session.get_or_create_procedural_level_config(level_index)
+func get_procedural_floor_config(level_index: int) -> FloorConfig:
+	return procedural_game_session.get_procedural_floor_config(level_index)
 
 
 func get_procedural_clear_bonus(splits: int) -> int:

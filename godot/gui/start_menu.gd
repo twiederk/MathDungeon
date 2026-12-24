@@ -59,7 +59,9 @@ func _on_start_game_button_pressed():
 
 func _on_start_generic_button_pressed():
 	GameSession.reset()
-	GameSession.start_procedural_run()
+	var dungeon_generation_failed := GameSession.start_procedural_run() == null
+	if dungeon_generation_failed:
+		return
 	CharacterManager.start_rpg_character()
 	GameSession.start_run()
 	get_tree().change_scene_to_file("res://procedural/proc_gen_world.tscn")

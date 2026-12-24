@@ -7,9 +7,11 @@ The current `Dungeon` represents only one generated floor, leaving no explicit m
 ## What Changes
 
 - Introduce a `Dungeon` containing an ordered configuration for each floor, created at the start of the procedural run.
+- Keep cleared enemies and picked-up items with their dungeon.
 - Rename the existing generated-floor model to `DungeonFloor` and `LevelConfig` to `FloorConfig`, updating their callers and tests.
 - Separate dungeon planning from on-demand floor generation: `DungeonGenerator` creates the dungeon plan and `DungeonFloorGenerator` generates a floor using the existing enemy and item generators.
 - Preserve current floor generation, revisits, stairs, boss placement, scoring, and quest visibility.
+- Require an active dungeon and a floor index within its plan when accessing floor configs.
 
 ## Capabilities
 

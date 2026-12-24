@@ -1,11 +1,11 @@
 extends GutTest
 
-var dungeon_generator: DungeonGenerator = null
+var dungeon_generator: DungeonFloorGenerator = null
 var dungeon = null
 
 
 func before_each():
-	dungeon_generator = DungeonGenerator.new()
+	dungeon_generator = DungeonFloorGenerator.new()
 
 
 func test_room_type_defaults_to_normal():
@@ -21,19 +21,19 @@ func test_room_type_defaults_to_normal():
 
 func test_dungeon_without_assigned_down_stairs_uses_sentinel():
 	# arrange
-	var dungeon_instance := Dungeon.new(null, Vector2i.ZERO, Vector2i.ONE, [], [], [], [])
+	var dungeon_instance := DungeonFloor.new(null, Vector2i.ZERO, Vector2i.ONE, [], [], [], [])
 
 	# act
 	var has_stairs := dungeon_instance.has_stairs_down()
 
 	# assert
-	assert_eq(dungeon_instance.stairs_down_position, Dungeon.NO_STAIRS)
+	assert_eq(dungeon_instance.stairs_down_position, DungeonFloor.NO_STAIRS)
 	assert_false(has_stairs)
 
 
 func test_dungeon_with_assigned_down_stairs_reports_presence():
 	# arrange
-	var dungeon_instance := Dungeon.new(null, Vector2i.ZERO, Vector2i.ONE, [], [], [], [])
+	var dungeon_instance := DungeonFloor.new(null, Vector2i.ZERO, Vector2i.ONE, [], [], [], [])
 	dungeon_instance.stairs_down_position = Vector2i(12, 8)
 
 	# act
@@ -103,10 +103,10 @@ func test_king_is_placed_at_center_even_when_center_is_an_entrance():
 
 func test_floor_three_reserves_room_for_one_king():
 	# arrange
-	var config := LevelConfig.new(4711, Vector2i(44, 27), 3, 3)
+	var config := FloorConfig.new(4711, Vector2i(44, 27), 3, 3)
 
 	# act
-	var generated := dungeon_generator.generate_dungeon(config)
+	var generated := dungeon_generator.generate_floor(config)
 
 	# assert
 	var rooms := generated.root_node.get_leaves()
@@ -142,10 +142,10 @@ func test_boss_is_placed_in_its_reserved_room_on_each_boss_floor(parameters = us
 	var dungeon_level: int = parameters[0]
 	var expected_scene_name: String = parameters[1]
 	var is_final_floor: bool = parameters[2]
-	var config := LevelConfig.new(4711, Vector2i(44, 27), 3, dungeon_level)
+	var config := FloorConfig.new(4711, Vector2i(44, 27), 3, dungeon_level)
 
 	# act
-	var generated := dungeon_generator.generate_dungeon(config)
+	var generated := dungeon_generator.generate_floor(config)
 
 	# assert
 	var rooms := generated.root_node.get_leaves()
@@ -171,15 +171,15 @@ func test_boss_is_placed_in_its_reserved_room_on_each_boss_floor(parameters = us
 
 func test_final_boss_floor_has_no_down_stairs():
 	# arrange
-	var config := LevelConfig.new(4711, Vector2i(44, 27), 3, 7)
+	var config := FloorConfig.new(4711, Vector2i(44, 27), 3, 7)
 
 	# act
-	var generated := dungeon_generator.generate_dungeon(config)
+	var generated := dungeon_generator.generate_floor(config)
 
 	# assert
 	var rooms := generated.root_node.get_leaves()
 	var final_room := rooms[rooms.size() - 1]
-	assert_eq(generated.stairs_down_position, Dungeon.NO_STAIRS)
+	assert_eq(generated.stairs_down_position, DungeonFloor.NO_STAIRS)
 	assert_false(generated.has_stairs_down())
 	assert_eq(final_room.type, Room.Type.BOSS)
 	var final_boss := generated.enemies[generated.enemies.size() - 1]
@@ -237,10 +237,10 @@ func test_special_room_types_are_excluded_from_both_random_generators():
 
 func test_no_boss_is_generated_on_non_boss_floors(parameters = use_parameters([2, 4, 6])):
 	# arrange
-	var config := LevelConfig.new(4711, Vector2i(44, 27), 3, parameters)
+	var config := FloorConfig.new(4711, Vector2i(44, 27), 3, parameters)
 
 	# act
-	var generated := dungeon_generator.generate_dungeon(config)
+	var generated := dungeon_generator.generate_floor(config)
 
 	# assert
 	for enemy in generated.enemies:
@@ -251,10 +251,10 @@ func test_no_boss_is_generated_on_non_boss_floors(parameters = use_parameters([2
 func test_generate():
 	
 	# act
-	dungeon = dungeon_generator.generate_dungeon(_make_level_config(Vector2i(20, 20), 3, 0))
+	dungeon = dungeon_generator.generate_floor(_make_level_config(Vector2i(20, 20), 3, 0))
 	
 	# assert
-	assert_not_null(dungeon.root_node, "Dungeon root node should not be null")
+	assert_not_null(dungeon.root_node, "DungeonFloor root node should not be null")
 	
 	# tear down
 	for item in dungeon.items:
@@ -266,7 +266,7 @@ func test_generate():
 
 func test_generate_configures_stairs_at_dungeon_endpoints():
 	# act
-	var generated_dungeon = dungeon_generator.generate_dungeon(_make_level_config(Vector2i(20, 20), 3, 0))
+	var generated_dungeon = dungeon_generator.generate_floor(_make_level_config(Vector2i(20, 20), 3, 0))
 
 	# assert
 	assert_eq(generated_dungeon.stairs_up_position, generated_dungeon.start_position)
@@ -293,7 +293,7 @@ func test_progression_sizes_generate_usable_stairs(parameters = use_parameters([
 	var expected_leaf_count = int(pow(2, splits + 1))
 
 	# act
-	var generated_dungeon = dungeon_generator.generate_dungeon(_make_level_config(level_size, splits, 4711))
+	var generated_dungeon = dungeon_generator.generate_floor(_make_level_config(level_size, splits, 4711))
 
 	# assert
 	var leaves = generated_dungeon.root_node.get_leaves()
@@ -313,11 +313,11 @@ func test_progression_sizes_generate_usable_stairs(parameters = use_parameters([
 
 func test_progression_regeneration_is_deterministic(parameters = use_parameters([1, 3, 5, 7])):
 	# arrange
-	var config := LevelConfig.new(4711, Vector2i(40, 23), 3, parameters)
-	var first_dungeon = dungeon_generator.generate_dungeon(config)
+	var config := FloorConfig.new(4711, Vector2i(40, 23), 3, parameters)
+	var first_dungeon = dungeon_generator.generate_floor(config)
 
 	# act
-	var revisited_dungeon = dungeon_generator.generate_dungeon(config)
+	var revisited_dungeon = dungeon_generator.generate_floor(config)
 
 	# assert
 	assert_eq(revisited_dungeon.floor_arr, first_dungeon.floor_arr)
@@ -334,11 +334,11 @@ func test_progression_regeneration_is_deterministic(parameters = use_parameters(
 
 func test_boss_floor_regeneration_preserves_generated_content_order(parameters = use_parameters([3, 5, 7])):
 	# arrange
-	var config := LevelConfig.new(4711, Vector2i(44, 27), 3, parameters)
-	var first := dungeon_generator.generate_dungeon(config)
+	var config := FloorConfig.new(4711, Vector2i(44, 27), 3, parameters)
+	var first := dungeon_generator.generate_floor(config)
 
 	# act
-	var revisited := dungeon_generator.generate_dungeon(config)
+	var revisited := dungeon_generator.generate_floor(config)
 
 	# assert
 	assert_eq(revisited.floor_arr, first.floor_arr)
@@ -355,11 +355,11 @@ func _content_signature(nodes: Array) -> Array:
 	return signature
 
 
-func _make_level_config(size: Vector2i, splits: int, seed_value: int) -> LevelConfig:
-	return LevelConfig.new(seed_value, size, splits)
+func _make_level_config(size: Vector2i, splits: int, seed_value: int) -> FloorConfig:
+	return FloorConfig.new(seed_value, size, splits)
 
 
-func _free_generated_content(generated_dungeon: Dungeon) -> void:
+func _free_generated_content(generated_dungeon: DungeonFloor) -> void:
 	for item in generated_dungeon.items:
 		item.free()
 	for enemy in generated_dungeon.enemies:

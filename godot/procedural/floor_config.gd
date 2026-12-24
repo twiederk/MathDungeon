@@ -1,4 +1,4 @@
-class_name LevelConfig
+class_name FloorConfig
 
 
 var seed_value: int = 0
@@ -14,5 +14,5 @@ func _init(level_seed: int = 0, level_size: Vector2i = Vector2i.ZERO, level_spli
 	level = procedural_level
 
 
-func duplicate() -> LevelConfig:
-	return LevelConfig.new(seed_value, size, splits, level)
+func duplicate() -> FloorConfig:
+	return FloorConfig.new(seed_value, size, splits, level)

@@ -26,7 +26,7 @@ func test_classic_quest_log_keeps_the_seven_classic_rows():
 
 func test_procedural_quest_log_renders_only_current_floor_objectives():
 	# arrange
-	GameSession.run_type = GameSession.RunType.PROCEDURAL
+	GameSession.start_procedural_run()
 	var boss: Enemy = autofree(Enemy.new())
 	boss.stats = EnemyStats.new()
 	boss.stats.category = EnemyStats.Category.BOSS
@@ -36,7 +36,7 @@ func test_procedural_quest_log_renders_only_current_floor_objectives():
 	var normal_enemy: Enemy = autofree(Enemy.new())
 	normal_enemy.stats = EnemyStats.new()
 	var enemies: Array[Enemy] = [normal_enemy, boss]
-	var dungeon := Dungeon.new(
+	var dungeon := DungeonFloor.new(
 		null,
 		Vector2i.ZERO,
 		Vector2i.ONE,

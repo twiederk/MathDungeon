@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Level configs are stable per run
-The system SHALL generate a non-zero random seed once per level index and return a copy of the stored config on later requests, so revisiting a level yields the same layout. Starting a new procedural run or resetting SHALL clear stored configs, set the level to 1 and spawn-at-end to false. On run start it SHALL create a dungeon plan with configs for every floor through the highest boss level; layouts and content SHALL be generated on demand.
+The system SHALL generate a non-zero random seed once per dungeon floor and return a copy of the stored config on requests, so revisiting a level yields the same layout. Starting a new procedural run or resetting SHALL clear stored configs, set the level to 1 and spawn-at-end to false. On run start it SHALL create a dungeon plan with configs for every floor through the highest boss level; layouts and content SHALL be generated on demand.
 
 #### Scenario: Revisit level
 - **WHEN** a level config is requested twice
@@ -19,9 +19,13 @@ The system SHALL generate a non-zero random seed once per level index and return
 - **AND** each config has the corresponding level index and a non-zero seed
 - **AND** no floor layout or content has been generated merely to create the plan
 
-#### Scenario: Higher valid index
-- **WHEN** a valid level index above the planned dungeon depth is requested twice
-- **THEN** the returned configs have the same non-zero seed without adding a playable floor to the dungeon plan
+#### Scenario: No active dungeon
+- **WHEN** a floor config is requested without an active dungeon
+- **THEN** the request reports an error and returns no config
+
+#### Scenario: Invalid floor index
+- **WHEN** a floor config is requested below level 1 or above the active dungeon's final floor
+- **THEN** the request reports an error and returns no config
 
 #### Scenario: New run does not reuse the previous plan
 - **WHEN** a new procedural run starts after a previous run

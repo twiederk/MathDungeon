@@ -81,7 +81,7 @@ func test_procedural_quest_log_excludes_classic_quests():
 
 func test_procedural_floor_clear_status_uses_current_floor_progress():
 	# arrange
-	GameSession.run_type = GameSession.RunType.PROCEDURAL
+	GameSession.start_procedural_run()
 	GameSession.mark_procedural_enemy_cleared(1, 0)
 	var procedural_quest_log = QuestLog.new(2, 1)
 	var floor_quest = _quest_in_log(procedural_quest_log, QuestLog.PROCEDURAL_FLOOR_CLEAR_QUEST_ID)
@@ -96,7 +96,7 @@ func test_procedural_floor_clear_status_uses_current_floor_progress():
 
 func test_procedural_floor_clear_ignores_enemies_cleared_on_other_floors():
 	# arrange
-	GameSession.run_type = GameSession.RunType.PROCEDURAL
+	GameSession.start_procedural_run()
 	GameSession.mark_procedural_enemy_cleared(2, 0)
 	var procedural_quest_log = QuestLog.new(1, 1)
 	var floor_quest = _quest_in_log(procedural_quest_log, QuestLog.PROCEDURAL_FLOOR_CLEAR_QUEST_ID)
@@ -111,7 +111,7 @@ func test_procedural_floor_clear_ignores_enemies_cleared_on_other_floors():
 
 func test_procedural_floor_clear_completes_when_all_current_floor_enemies_are_cleared():
 	# arrange
-	GameSession.run_type = GameSession.RunType.PROCEDURAL
+	GameSession.start_procedural_run()
 	GameSession.mark_procedural_enemy_cleared(1, 0)
 	GameSession.mark_procedural_enemy_cleared(1, 1)
 	var procedural_quest_log = QuestLog.new(2, 1)

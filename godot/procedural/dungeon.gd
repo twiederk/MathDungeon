@@ -1,32 +1,44 @@
 class_name Dungeon
 
-const NO_STAIRS: Vector2i = Vector2i(-1, -1)
-
-var id: String = ""
-var root_node: Branch
-var start_position: Vector2i
-var end_position: Vector2i
-var stairs_up_position: Vector2i
-var stairs_down_position: Vector2i = NO_STAIRS
-var floor_arr: Array[Vector2i] = []
-var wall_arr: Array[Vector2i] = []
-var enemies: Array[Enemy] = []
-var boss_enemy_indices: Array[int] = []
-var items: Array[ItemScene] = []
+var _floor_configs: Array[FloorConfig] = []
+var _cleared_enemies: Dictionary[int, Array] = {}
+var _picked_up_items: Dictionary[int, Array] = {}
 
 
-func _init(a_root_node: Branch, a_start_position: Vector2i, a_end_position: Vector2i, a_floor_arr: Array[Vector2i], a_wall_arr: Array[Vector2i], a_enemies: Array[Enemy], a_items: Array[ItemScene]):
-	root_node = a_root_node
-	start_position = a_start_position
-	end_position = a_end_position
-	floor_arr = a_floor_arr
-	wall_arr = a_wall_arr
-	enemies = a_enemies
-	items = a_items
-	for index in enemies.size():
-		if enemies[index].stats.category == EnemyStats.Category.BOSS:
-			boss_enemy_indices.append(index)
+func _init(floor_configs: Array[FloorConfig]) -> void:
+	for floor_config in floor_configs:
+		_floor_configs.append(floor_config.duplicate())
 
 
-func has_stairs_down() -> bool:
-	return stairs_down_position != NO_STAIRS
+func get_floor_count() -> int:
+	return _floor_configs.size()
+
+
+func get_floor_config(floor_index: int) -> FloorConfig:
+	if floor_index < 1 or floor_index > _floor_configs.size():
+		push_error("Dungeon floor index is outside the dungeon plan.")
+		return null
+	return _floor_configs[floor_index - 1].duplicate()
+
+
+func mark_enemy_cleared(level_index: int, generated_index: int) -> void:
+	_mark(_cleared_enemies, level_index, generated_index)
+
+
+func mark_item_picked_up(level_index: int, generated_index: int) -> void:
+	_mark(_picked_up_items, level_index, generated_index)
+
+
+func is_enemy_cleared(level_index: int, generated_index: int) -> bool:
+	return _cleared_enemies.get(level_index, []).has(generated_index)
+
+
+func is_item_picked_up(level_index: int, generated_index: int) -> bool:
+	return _picked_up_items.get(level_index, []).has(generated_index)
+
+
+func _mark(store: Dictionary[int, Array], level_index: int, generated_index: int) -> void:
+	if not store.has(level_index):
+		store[level_index] = []
+	if not store[level_index].has(generated_index):
+		store[level_index].append(generated_index)
