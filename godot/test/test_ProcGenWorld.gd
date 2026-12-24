@@ -533,8 +533,8 @@ func _find_chief(world: ProcGenWorld) -> Enemy:
 	return null
 
 
-func _quest_in_log(log: QuestLog, id: String) -> Quest:
-	for quest in log.quests:
+func _quest_in_log(quest_log: QuestLog, id: String) -> Quest:
+	for quest in quest_log.quests:
 		if quest.id == id:
 			return quest
 	fail_test("No quest with id '%s'" % id)

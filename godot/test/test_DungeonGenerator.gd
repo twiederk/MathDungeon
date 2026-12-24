@@ -21,23 +21,23 @@ func test_room_type_defaults_to_normal():
 
 func test_dungeon_without_assigned_down_stairs_uses_sentinel():
 	# arrange
-	var dungeon := Dungeon.new(null, Vector2i.ZERO, Vector2i.ONE, [], [], [], [])
+	var dungeon_instance := Dungeon.new(null, Vector2i.ZERO, Vector2i.ONE, [], [], [], [])
 
 	# act
-	var has_stairs := dungeon.has_stairs_down()
+	var has_stairs := dungeon_instance.has_stairs_down()
 
 	# assert
-	assert_eq(dungeon.stairs_down_position, Dungeon.NO_STAIRS)
+	assert_eq(dungeon_instance.stairs_down_position, Dungeon.NO_STAIRS)
 	assert_false(has_stairs)
 
 
 func test_dungeon_with_assigned_down_stairs_reports_presence():
 	# arrange
-	var dungeon := Dungeon.new(null, Vector2i.ZERO, Vector2i.ONE, [], [], [], [])
-	dungeon.stairs_down_position = Vector2i(12, 8)
+	var dungeon_instance := Dungeon.new(null, Vector2i.ZERO, Vector2i.ONE, [], [], [], [])
+	dungeon_instance.stairs_down_position = Vector2i(12, 8)
 
 	# act
-	var has_stairs := dungeon.has_stairs_down()
+	var has_stairs := dungeon_instance.has_stairs_down()
 
 	# assert
 	assert_true(has_stairs)

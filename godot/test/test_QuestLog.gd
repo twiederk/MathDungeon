@@ -172,8 +172,8 @@ func _quest(id: String) -> Quest:
 	return null
 
 
-func _quest_in_log(log: QuestLog, id: String) -> Quest:
-	for quest in log.quests:
+func _quest_in_log(target_log: QuestLog, id: String) -> Quest:
+	for quest in target_log.quests:
 		if quest.id == id:
 			return quest
 	fail_test("No quest with id '%s'" % id)
