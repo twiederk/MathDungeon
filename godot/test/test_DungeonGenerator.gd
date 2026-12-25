@@ -189,6 +189,46 @@ func test_final_boss_floor_has_no_down_stairs():
 	_free_generated_content(generated)
 
 
+func test_generated_floors_use_the_selected_catalog(parameters = use_parameters([
+	[EnemyGenerator.ENEMY_CATALOG, "goblins", 1],
+	[EnemyGenerator.ENEMY_CATALOG, "goblins", 3],
+	[EnemyGenerator.ENEMY_CATALOG, "goblins", 7],
+	[EnemyGenerator.SLIME_CATALOG, "slimes", 1],
+	[EnemyGenerator.SLIME_CATALOG, "slimes", 2],
+	[EnemyGenerator.SLIME_CATALOG, "slimes", 3]
+])):
+	# arrange
+	var catalog: Array[PackedScene] = parameters[0]
+	var folder: String = parameters[1]
+	var config := FloorConfig.new(4711, Vector2i(44, 27), 3, parameters[2])
+
+	# act
+	var generated := dungeon_generator.generate_floor(config, catalog)
+
+	# assert
+	assert_gt(generated.enemies.size(), 0)
+	for enemy in generated.enemies:
+		assert_true(enemy.scene_file_path.begins_with("res://procedural/enemies/%s/" % folder))
+	if folder == "slimes" and config.level == 3:
+		var boss: Enemy = generated.enemies.back()
+		assert_eq(boss.stats.category, EnemyStats.Category.BOSS)
+		assert_eq(boss.scene_file_path.get_file(), "slime_boss_3.tscn")
+		assert_eq(boss.position, Vector2(generated.end_position))
+		assert_false(generated.has_stairs_down())
+	_free_generated_content(generated)
+
+
+func test_ordinary_pool_clamps_to_selected_catalog_maximum():
+	# arrange
+	var catalog := EnemyGenerator.SLIME_CATALOG
+
+	# act
+	var pool := dungeon_generator.enemy_generator._get_enemy_pool(7, Generator.Tier.MEDIUM, catalog)
+
+	# assert
+	assert_eq(_scene_names(pool), ["slime_red"])
+
+
 func test_special_room_types_are_excluded_from_both_random_generators():
 	# arrange
 	var root := Branch.new(Vector2i.ZERO, Vector2i(44, 27))
@@ -332,18 +372,26 @@ func test_progression_regeneration_is_deterministic(parameters = use_parameters(
 	_free_generated_content(revisited_dungeon)
 
 
-func test_boss_floor_regeneration_preserves_generated_content_order(parameters = use_parameters([3, 5, 7])):
+func test_boss_floor_regeneration_preserves_generated_content_order(parameters = use_parameters([
+	[EnemyGenerator.ENEMY_CATALOG, 3],
+	[EnemyGenerator.ENEMY_CATALOG, 5],
+	[EnemyGenerator.ENEMY_CATALOG, 7],
+	[EnemyGenerator.SLIME_CATALOG, 3]
+])):
 	# arrange
-	var config := FloorConfig.new(4711, Vector2i(44, 27), 3, parameters)
-	var first := dungeon_generator.generate_floor(config)
+	var catalog: Array[PackedScene] = parameters[0]
+	var config := FloorConfig.new(4711, Vector2i(44, 27), 3, parameters[1])
+	var first := dungeon_generator.generate_floor(config, catalog)
 
 	# act
-	var revisited := dungeon_generator.generate_floor(config)
+	var revisited := dungeon_generator.generate_floor(config, catalog)
 
 	# assert
 	assert_eq(revisited.floor_arr, first.floor_arr)
 	assert_eq(_content_signature(revisited.enemies), _content_signature(first.enemies))
 	assert_eq(_content_signature(revisited.items), _content_signature(first.items))
+	assert_eq(revisited.enemies.back().stats.category, EnemyStats.Category.BOSS)
+	assert_eq(revisited.enemies.back().position, first.enemies.back().position)
 	_free_generated_content(first)
 	_free_generated_content(revisited)
 
@@ -445,6 +493,36 @@ func test_room_tier_boundaries(parameters = use_parameters([
 
 	# assert
 	assert_eq(tier, expected_tier)
+
+
+func test_dungeon_catalogs_contain_their_existing_rosters(parameters = use_parameters([
+	[EnemyGenerator.ENEMY_CATALOG, "goblins", [
+		"goblin_knife", "goblin_dagger", "goblin_spear", "goblin_sword_plate_shield",
+		"goblin_sword_chain_mail", "goblin_ice_sword_chain_mail", "goblin_boss_3",
+		"goblin_boss_5", "goblin_boss_7", "goblin_mace_leather_shield"
+	], [3, 5, 7]],
+	[EnemyGenerator.SLIME_CATALOG, "slimes", [
+		"slime_yellow", "slime_cyan", "slime_magenta", "slime_green", "slime",
+		"slime_red", "slime_boss_3"
+	], [3]]
+])):
+	# arrange
+	var catalog: Array[PackedScene] = parameters[0]
+	var folder: String = parameters[1]
+	var boss_levels: Array[int] = []
+
+	# act
+	var scenes := catalog.duplicate()
+
+	# assert
+	for scene in scenes:
+		assert_true(scene.resource_path.begins_with("res://procedural/enemies/%s/" % folder))
+		var enemy := scene.instantiate() as Enemy
+		if enemy.stats.category == EnemyStats.Category.BOSS:
+			boss_levels.append(enemy.get_level())
+		enemy.free()
+	assert_eq(_scene_names(scenes), parameters[2])
+	assert_eq(boss_levels, parameters[3])
 
 
 func test_highest_boss_level_uses_boss_catalog_stats():

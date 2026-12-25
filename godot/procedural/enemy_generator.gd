@@ -27,6 +27,15 @@ const ENEMY_CATALOG: Array[PackedScene] = [
 	GOBLIN_BOSS_7_SCENE,
 	GOBLIN_FIGHTER_SCENE,
 ]
+const SLIME_CATALOG: Array[PackedScene] = [
+	preload("res://procedural/enemies/slimes/slime_yellow.tscn"),
+	preload("res://procedural/enemies/slimes/slime_cyan.tscn"),
+	preload("res://procedural/enemies/slimes/slime_magenta.tscn"),
+	preload("res://procedural/enemies/slimes/slime_green.tscn"),
+	preload("res://procedural/enemies/slimes/slime.tscn"),
+	preload("res://procedural/enemies/slimes/slime_red.tscn"),
+	preload("res://procedural/enemies/slimes/slime_boss_3.tscn"),
+]
 
 
 func generate_enemies(
@@ -44,9 +53,9 @@ func generate_enemies(
 	if boss_room != null:
 		boss_room.type = Room.Type.BOSS
 
-	var easy_enemies := _get_enemy_pool(dungeon_level, Generator.Tier.EASY)
-	var medium_enemies := _get_enemy_pool(dungeon_level, Generator.Tier.MEDIUM)
-	var hard_enemies := _get_enemy_pool(dungeon_level, Generator.Tier.HARD)
+	var easy_enemies := _get_enemy_pool(dungeon_level, Generator.Tier.EASY, boss_catalog)
+	var medium_enemies := _get_enemy_pool(dungeon_level, Generator.Tier.MEDIUM, boss_catalog)
+	var hard_enemies := _get_enemy_pool(dungeon_level, Generator.Tier.HARD, boss_catalog)
 
 	var number_of_rooms = rooms.size()
 
@@ -85,12 +94,12 @@ func generate_enemies(
 	return enemies
 
 
-func _get_enemy_pool(dungeon_level: int, tier: int) -> Array[PackedScene]:
-	var max_level := _get_max_enemy_level()
+func _get_enemy_pool(dungeon_level: int, tier: int, catalog: Array[PackedScene] = ENEMY_CATALOG) -> Array[PackedScene]:
+	var max_level := _get_max_enemy_level(catalog)
 	var effective_level := clampi(dungeon_level, 1, max_level)
 	var eligible_levels := _get_eligible_content_levels(effective_level, tier)
 	var enemy_pool: Array[PackedScene] = []
-	for enemy_scene in ENEMY_CATALOG:
+	for enemy_scene in catalog:
 		var enemy := enemy_scene.instantiate() as Enemy
 		var enemy_level := enemy.get_level()
 		var is_normal := enemy.stats.category == EnemyStats.Category.NORMAL

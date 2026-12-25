@@ -26,7 +26,7 @@ func test_classic_quest_log_keeps_the_seven_classic_rows():
 
 func test_procedural_quest_log_renders_all_dungeon_objectives():
 	# arrange
-	GameSession.start_procedural_run()
+	_start_goblin_run()
 	var normal_enemy: Enemy = autofree(Enemy.new())
 	normal_enemy.stats = EnemyStats.new()
 	var enemies: Array[Enemy] = [normal_enemy]
@@ -52,7 +52,7 @@ func test_procedural_quest_log_renders_all_dungeon_objectives():
 
 func test_long_quest_list_scrolls_from_first_to_last_row():
 	# arrange
-	GameSession.start_procedural_run()
+	_start_goblin_run()
 	var dungeon_floor := DungeonFloor.new(null, Vector2i.ZERO, Vector2i.ONE, [], [], [], [])
 	var quest_log_gui: QuestLogGui = add_child_autofree(QUEST_LOG_GUI_SCENE.instantiate())
 	quest_log_gui._show_menu(dungeon_floor)
@@ -73,3 +73,10 @@ func test_long_quest_list_scrolls_from_first_to_last_row():
 	assert_gt(scrollbar.max_value, scrollbar.page)
 	assert_gt(scroll.scroll_vertical, 0)
 	assert_lte(last_row.global_position.y + last_row.size.y, scroll.global_position.y + scroll.size.y + 1.0)
+
+
+func _start_goblin_run() -> void:
+	GameSession.start_procedural_run()
+	GameSession.procedural_game_session.dungeon = GameSession.procedural_game_session.dungeons[0]
+	AchievementManager.reset()
+	GameSession._register_planned_bosses()

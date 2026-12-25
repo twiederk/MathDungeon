@@ -18,7 +18,21 @@ class SingleBossDungeonGenerator:
 		return super.generate_dungeon(catalog)
 
 
+class GoblinProceduralSession:
+	extends ProceduralGameSession
+
+	var selected_index := 0
+
+	func _select_dungeon() -> Dungeon:
+		return dungeons[selected_index]
+
+
+var original_procedural_session: ProceduralGameSession
+
+
 func before_each():
+	original_procedural_session = GameSession.procedural_game_session
+	GameSession.procedural_game_session = GoblinProceduralSession.new()
 	GameSession.start_procedural_run()
 
 
@@ -26,6 +40,7 @@ func after_each():
 	GameSession.world_seed = GameSession.NO_SEED
 	GameSession.run_type = GameSession.RunType.CLASSIC
 	GameSession.procedural_game_session.reset_procedural_progression()
+	GameSession.procedural_game_session = original_procedural_session
 	AchievementManager.reset()
 
 
@@ -406,6 +421,30 @@ func test_generated_floor_records_enemy_count_for_its_quest():
 	assert_eq(quest_log.get_progress(floor_quest), Vector2i(0, world.dungeon_floor.enemies.size()))
 	assert_eq(quest_log.get_status(quest_log.quests[1]), QuestLog.Status.OPEN)
 	assert_eq(quest_log.get_progress(quest_log.quests[1]), Vector2i(0, -1))
+
+
+func test_world_uses_selected_dungeon_catalog_and_planned_boss(selection = use_parameters([0, 1])):
+	# arrange
+	var session: GoblinProceduralSession = GameSession.procedural_game_session
+	session.selected_index = selection
+	GameSession.start_procedural_run()
+	GameSession.set_procedural_level(3)
+	var world := _create_world_for_generation()
+	world.seed_value = 4711
+	var expected_folder := "goblins" if selection == 0 else "slimes"
+	var boss_scene: PackedScene = EnemyGenerator.GOBLIN_BOSS_3_SCENE if selection == 0 else EnemyGenerator.SLIME_CATALOG.back()
+
+	# act
+	world.generate_world(world._resolve_level_config())
+
+	# assert
+	var boss := _find_boss(world, boss_scene)
+	assert_not_null(boss)
+	assert_eq(boss.get_meta(AchievementManager.GENERATED_BOSS_ACHIEVEMENT_META), "generated_boss_3")
+	assert_eq(world.stairs_down == null, selection == 1)
+	for enemy in world.enemies_root.get_children():
+		assert_true(enemy.scene_file_path.begins_with("res://procedural/enemies/%s/" % expected_folder))
+	assert_eq(session.dungeon.get_floor_enemy_count(3), world.dungeon_floor.enemies.size())
 
 
 func test_custom_dungeon_catalog_does_not_spawn_unplanned_boss():

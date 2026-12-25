@@ -1,5 +1,15 @@
 extends GutTest
 
+
+class FixedSelectionSession:
+	extends ProceduralGameSession
+
+	var selected_index := 0
+
+	func _select_dungeon() -> Dungeon:
+		return dungeons[selected_index]
+
+
 func after_each():
 	GameSession.difficulty_level = GameSession.DifficultyLevel.NORMAL
 	GameSession.display_state = GameSession.DisplayState.NONE
@@ -130,7 +140,7 @@ func test_start_procedural_run_creates_the_first_level_configuration():
 
 	# assert
 	assert_eq(GameSession.procedural_game_session.procedural_level, ProceduralGameSession.FIRST_PROCEDURAL_LEVEL)
-	assert_eq(GameSession.procedural_game_session.dungeon.get_floor_count(), 7)
+	assert_has([3, 7], GameSession.procedural_game_session.dungeon.get_floor_count())
 	assert_true(level_config is FloorConfig)
 	assert_eq(level_config.size, ProceduralGameSession.FIRST_PROCEDURAL_LEVEL_SIZE)
 	assert_eq(level_config.splits, ProceduralGameSession.FIRST_PROCEDURAL_LEVEL_SPLITS)
@@ -149,7 +159,8 @@ func test_start_procedural_run_clears_generated_boss_achievements():
 	GameSession.start_procedural_run()
 
 	# assert
-	assert_eq(AchievementManager.generated_boss_quests.size(), 3)
+	var expected_count := 3 if GameSession.procedural_game_session.dungeon.get_floor_count() == 7 else 1
+	assert_eq(AchievementManager.generated_boss_quests.size(), expected_count)
 	assert_eq(AchievementManager.ACHIEVEMENTS["generated_boss_3"].bonus, 700)
 	assert_true(AchievementManager.unlocked_achievements.is_empty())
 
@@ -166,24 +177,27 @@ func test_procedural_run_registers_all_planned_boss_quests():
 	for quest in quests:
 		if quest.achievement_id.begins_with("generated_boss_"):
 			boss_ids.append(quest.achievement_id)
-	assert_eq(boss_ids, ["generated_boss_3", "generated_boss_5", "generated_boss_7"])
-	for floor_index in [3, 5, 7]:
+	var expected_floors := [3, 5, 7] if GameSession.procedural_game_session.dungeon.get_floor_count() == 7 else [3]
+	var expected_ids: Array[String] = []
+	for floor_index in expected_floors:
 		var achievement_id := "generated_boss_%d" % floor_index
+		expected_ids.append(achievement_id)
 		assert_eq(AchievementManager.ACHIEVEMENTS[achievement_id].bonus, 400 + 100 * floor_index)
+	assert_eq(boss_ids, expected_ids)
 
 
 func test_started_run_uses_the_planned_floor_configs():
 	# arrange
 	GameSession.start_procedural_run()
 	var dungeon := GameSession.procedural_game_session.dungeon
-	var planned := dungeon.get_floor_config(5)
+	var planned := dungeon.get_floor_config(2)
 
 	# act
-	var requested := GameSession.get_procedural_floor_config(5)
+	var requested := GameSession.get_procedural_floor_config(2)
 
 	# assert
 	assert_eq(requested.seed_value, planned.seed_value)
-	assert_eq(requested.level, 5)
+	assert_eq(requested.level, 2)
 
 
 func test_started_run_does_not_expose_its_stored_config():
@@ -218,6 +232,7 @@ func test_new_procedural_run_replaces_the_dungeon_plan():
 	# arrange
 	GameSession.start_procedural_run()
 	var previous := GameSession.procedural_game_session.dungeon
+	var previous_plans := GameSession.procedural_game_session.dungeons.duplicate()
 	GameSession.mark_procedural_enemy_cleared(1, 2)
 
 	# act
@@ -225,7 +240,10 @@ func test_new_procedural_run_replaces_the_dungeon_plan():
 
 	# assert
 	assert_ne(GameSession.procedural_game_session.dungeon, previous)
-	assert_eq(GameSession.procedural_game_session.dungeon.get_floor_count(), 7)
+	assert_eq(GameSession.procedural_game_session.dungeons.size(), 2)
+	assert_ne(GameSession.procedural_game_session.dungeons[0], previous_plans[0])
+	assert_ne(GameSession.procedural_game_session.dungeons[1], previous_plans[1])
+	assert_has([3, 7], GameSession.procedural_game_session.dungeon.get_floor_count())
 	assert_false(GameSession.is_procedural_enemy_cleared(1, 2))
 
 
@@ -276,6 +294,7 @@ func test_procedural_level_configuration_stores_requested_level_index(parameters
 ])):
 	# arrange
 	GameSession.start_procedural_run()
+	GameSession.procedural_game_session.dungeon = GameSession.procedural_game_session.dungeons[0]
 	var level_index = parameters[0]
 
 	# act
@@ -283,6 +302,96 @@ func test_procedural_level_configuration_stores_requested_level_index(parameters
 
 	# assert
 	assert_eq(level_config.level, level_index)
+
+
+func test_run_creates_both_plans_and_selects_one(selection = use_parameters([0, 1])):
+	# arrange
+	var session := FixedSelectionSession.new()
+	session.selected_index = selection
+	var root_children := get_tree().root.get_child_count()
+
+	# act
+	var first_config := session.start_procedural_run()
+
+	# assert
+	assert_eq(session.dungeons.size(), 2)
+	assert_eq(session.dungeons[0].get_floor_count(), 7)
+	assert_eq(session.dungeons[1].get_floor_count(), 3)
+	assert_eq(session.dungeon, session.dungeons[selection])
+	assert_eq(first_config.seed_value, session.dungeon.get_floor_config(1).seed_value)
+	assert_eq(get_tree().root.get_child_count(), root_children)
+	for plan in session.dungeons:
+		for floor_index in range(1, plan.get_floor_count() + 1):
+			var config := plan.get_floor_config(floor_index)
+			assert_eq(config.level, floor_index)
+			assert_ne(config.seed_value, 0)
+			assert_eq(plan.get_floor_enemy_count(floor_index), Dungeon.UNKNOWN_FLOOR_ENEMY_COUNT)
+
+
+func test_reset_discards_both_dungeon_plans():
+	# arrange
+	var session := FixedSelectionSession.new()
+	session.start_procedural_run()
+	session.procedural_level = 2
+	session.procedural_spawn_at_end = true
+
+	# act
+	session.reset_procedural_progression()
+
+	# assert
+	assert_true(session.dungeons.is_empty())
+	assert_null(session.dungeon)
+	assert_eq(session.procedural_level, ProceduralGameSession.FIRST_PROCEDURAL_LEVEL)
+	assert_false(session.procedural_spawn_at_end)
+
+
+func test_selected_dungeon_keeps_its_progress_and_quests_across_stairs(selection = use_parameters([0, 1])):
+	# arrange
+	var original_session := GameSession.procedural_game_session
+	var session := FixedSelectionSession.new()
+	session.selected_index = selection
+	GameSession.procedural_game_session = session
+	GameSession.start_procedural_run()
+	var selected := session.dungeon
+	var inactive := session.dungeons[1 - selection]
+	var floor_seed := selected.get_floor_config(1).seed_value
+	selected.record_floor_enemy_count(1, 2)
+	GameSession.mark_procedural_enemy_cleared(1, 0)
+	GameSession.mark_procedural_item_picked_up(1, 1)
+	var quest_log := QuestLog.new()
+	var world: ProcGenWorld = autofree(ProcGenWorld.new())
+
+	# act
+	var levels := _round_trip_dungeon(world)
+
+	# assert
+	assert_eq(levels, [2, 1])
+	assert_eq(session.dungeon, selected)
+	assert_eq(GameSession.get_procedural_floor_config(1).seed_value, floor_seed)
+	assert_true(GameSession.is_procedural_enemy_cleared(1, 0))
+	assert_true(GameSession.is_procedural_item_picked_up(1, 1))
+	assert_false(inactive.is_enemy_cleared(1, 0))
+	assert_false(inactive.is_item_picked_up(1, 1))
+	assert_eq(inactive.get_floor_enemy_count(1), Dungeon.UNKNOWN_FLOOR_ENEMY_COUNT)
+	assert_eq(quest_log.quests.size(), selected.get_floor_count())
+	assert_eq(quest_log.get_progress(quest_log.quests[0]), Vector2i(1, 2))
+	var expected_floors := [3, 5, 7] if selection == 0 else [3]
+	assert_eq(AchievementManager.generated_boss_quests.size(), expected_floors.size())
+	for index in expected_floors.size():
+		var floor_index: int = expected_floors[index]
+		var stats := selected.get_boss_stats(floor_index)
+		var quest := AchievementManager.generated_boss_quests[index]
+		assert_eq(quest.achievement_id, "generated_boss_%d" % floor_index)
+		assert_eq(quest.title, "Besiege %s" % stats.name)
+		assert_eq(AchievementManager.ACHIEVEMENTS[quest.achievement_id].title, "%s besiegt!" % stats.name)
+	GameSession.procedural_game_session = original_session
+
+
+func _round_trip_dungeon(world: ProcGenWorld) -> Array[int]:
+	world._handle_stair_transition(true)
+	var descended := GameSession.get_procedural_level()
+	world._handle_stair_transition(false)
+	return [descended, GameSession.get_procedural_level()]
 
 
 func test_procedural_level_progression(parameters = use_parameters([

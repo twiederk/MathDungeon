@@ -83,11 +83,13 @@ func test_procedural_quest_log_excludes_classic_quests():
 	var procedural_quest_log = QuestLog.new()
 
 	# assert
-	assert_eq(7, procedural_quest_log.quests.size())
-	assert_eq(10, procedural_quest_log.get_quests().size())
+	var floor_count := GameSession.procedural_game_session.dungeon.get_floor_count()
+	var boss_count := AchievementManager.generated_boss_quests.size()
+	assert_eq(floor_count, procedural_quest_log.quests.size())
+	assert_eq(floor_count + boss_count, procedural_quest_log.get_quests().size())
 	assert_eq("procedural_floor_clear_1", procedural_quest_log.quests[0].id)
 	assert_eq("Ebene 1 säubern", procedural_quest_log.quests[0].title)
-	assert_eq("Besiege alle Gegner auf Ebene 7.", procedural_quest_log.quests[6].hint)
+	assert_eq("Besiege alle Gegner auf Ebene %d." % floor_count, procedural_quest_log.quests[floor_count - 1].hint)
 
 
 func test_quest_count_follows_a_different_dungeon_plan():
@@ -243,7 +245,7 @@ func test_completed_boss_quest_accumulates_and_remains_completed_after_revisit()
 	var accumulated_quests := quest_log.get_quests()
 
 	# assert
-	assert_eq(9, accumulated_quests.size())
+	assert_eq(GameSession.procedural_game_session.dungeon.get_floor_count() + 2, accumulated_quests.size())
 	assert_eq(QuestLog.Status.COMPLETED, quest_log.get_status(_quest(first_id)))
 	assert_eq(QuestLog.Status.OPEN, quest_log.get_status(_quest(second_id)))
 
