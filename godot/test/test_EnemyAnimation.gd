@@ -1,8 +1,24 @@
 extends GutTest
 
 
-const ANIMATED_ENEMY_SCENE = preload("res://procedural/enemies/slime.tscn")
+const ANIMATED_ENEMY_SCENE = preload("res://procedural/enemies/slimes/slime.tscn")
 const STATIC_ENEMY_SCENE = preload("res://enemies/zombie.tscn")
+
+
+func test_slime_variants_load_their_moved_resources(color = use_parameters([
+	"cyan", "green", "magenta", "red", "yellow"
+])):
+	# arrange
+	var scene: PackedScene = load("res://procedural/enemies/slimes/slime_%s.tscn" % color)
+
+	# act
+	var slime := autofree(scene.instantiate()) as Enemy
+
+	# assert
+	var sprite := slime.get_node("Sprite2D") as AnimatedSprite2D
+	assert_not_null(slime.stats)
+	assert_not_null(sprite.sprite_frames.get_frame_texture(sprite.animation, 0))
+	assert_not_null((sprite.material as ShaderMaterial).shader)
 
 
 func test_animated_enemy_starts_on_seeded_frame_and_keeps_playing():

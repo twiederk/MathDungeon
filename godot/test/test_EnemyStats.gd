@@ -41,12 +41,12 @@ func test_good_level_defaults_to_one():
 
 
 func test_procedural_enemy_levels(parameters = use_parameters([
-	["slime_yellow_stats", 1],
-	["slime_cyan_stats", 2],
-	["slime_magenta_stats", 3],
-	["slime_green_stats", 4],
-	["slime_stats", 5],
-	["slime_red_stats", 6],
+	["slimes/slime_yellow_stats", 1],
+	["slimes/slime_cyan_stats", 2],
+	["slimes/slime_magenta_stats", 3],
+	["slimes/slime_green_stats", 4],
+	["slimes/slime_stats", 5],
+	["slimes/slime_red_stats", 6],
 	["skeleton_swordless_stats", 3],
 	["skeleton_stats", 5],
 ])):
