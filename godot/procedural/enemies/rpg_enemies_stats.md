@@ -1,6 +1,6 @@
 # Procedural Enemy Stats
 
-Base stats from the resources in `res://procedural/enemies` and `res://procedural/enemies/goblins`.
+Base stats from the resources in `res://procedural/enemies/goblins` and `res://procedural/enemies/slimes`.
 
 Within `res://procedural/enemies/goblins`, NORMAL goblin scenes and sprite sheets use `<race>_<weapon>_<armor>_<shield>`, omitting equipment segments that are absent (for example, `goblin_spear` and `goblin_sword_chain_mail`). BOSS goblin scenes and sprite sheets use `<race>_boss_<level>` (for example, `goblin_boss_3`). Stats resource filenames do not have to follow either convention.
 
@@ -25,7 +25,5 @@ Within `res://procedural/enemies/goblins`, NORMAL goblin scenes and sprite sheet
 | Grüner Schleim | `slime_green_stats.tres` | NORMAL | `slime.png` | 4 | 8 | 2 | 0 | 100 | 30 | Addition, subtraction, multiplication, division |
 | Schleim | `slime_stats.tres` | NORMAL | `slime.png` | 5 | 10 | 3 | 0 | 100 | 30 | Addition, subtraction, multiplication, division |
 | Roter Schleim | `slime_red_stats.tres` | NORMAL | `slime.png` | 6 | 12 | 4 | 0 | 100 | 30 | Addition, subtraction, multiplication, division, division remainder |
-| Skelett (`skeleton_swordless`) | `skeleton_swordless_stats.tres` | NORMAL | `skeleton_swordless.png` | 3 | 4 | 1 | 0 | 100 | 30 | Addition, subtraction, multiplication, division |
-| Skelett (`skeleton`) | `skeleton_stats.tres` | NORMAL | `skeleton.png` | 5 | 4 | 2 | 0 | 200 | 20 | Addition, subtraction, multiplication, division |
 
 Omitted base values use the `EnemyStats` defaults: `level = 1`, `category = NORMAL`, `max_hit_points = 1`, `damage = 1`, `armor = 0`, `arithmetic = Addition`, `max_number = 100`, and `time_limit = unset`.

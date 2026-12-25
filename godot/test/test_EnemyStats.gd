@@ -47,8 +47,6 @@ func test_procedural_enemy_levels(parameters = use_parameters([
 	["slimes/slime_green_stats", 4],
 	["slimes/slime_stats", 5],
 	["slimes/slime_red_stats", 6],
-	["skeleton_swordless_stats", 3],
-	["skeleton_stats", 5],
 ])):
 	# arrange
 	var stats: EnemyStats = load("res://procedural/enemies/%s.tres" % parameters[0])
