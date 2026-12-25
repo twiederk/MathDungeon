@@ -22,6 +22,7 @@ Within `res://procedural/enemies/goblins`, NORMAL goblin scenes and sprite sheet
 | Gelber Schleim | `slime_yellow_stats.tres` | NORMAL | `slime.png` | 1 | 2 | 1 | 0 | 20 | 30 | Addition |
 | Cyan Schleim | `slime_cyan_stats.tres` | NORMAL | `slime.png` | 2 | 4 | 1 | 0 | 40 | 30 | Addition, subtraction |
 | Magenta Schleim | `slime_magenta_stats.tres` | NORMAL | `slime.png` | 3 | 6 | 2 | 0 | 80 | 30 | Addition, subtraction, multiplication |
+| Schleim-Anführer | `slime_boss_3_stats.tres` | BOSS | `slime_boss.png` | 3 | 10 | 3 | 0 | 100 | 20 | Addition, subtraction, multiplication, division |
 | Grüner Schleim | `slime_green_stats.tres` | NORMAL | `slime.png` | 4 | 8 | 2 | 0 | 100 | 30 | Addition, subtraction, multiplication, division |
 | Schleim | `slime_stats.tres` | NORMAL | `slime.png` | 5 | 10 | 3 | 0 | 100 | 30 | Addition, subtraction, multiplication, division |
 | Roter Schleim | `slime_red_stats.tres` | NORMAL | `slime.png` | 6 | 12 | 4 | 0 | 100 | 30 | Addition, subtraction, multiplication, division, division remainder |
