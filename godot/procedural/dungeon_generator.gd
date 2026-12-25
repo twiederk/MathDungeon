@@ -20,9 +20,15 @@ func generate_dungeon(catalog: Array[PackedScene] = EnemyGenerator.ENEMY_CATALOG
 	if highest_boss_level == 0:
 		return null
 	var floor_configs: Array[FloorConfig] = []
+	var boss_stats: Dictionary[int, EnemyStats] = {}
 	for level_index in range(FIRST_PROCEDURAL_LEVEL, highest_boss_level + 1):
 		floor_configs.append(create_floor_config(level_index))
-	return Dungeon.new(floor_configs)
+		var boss_scene := enemy_generator._get_boss_scene_for_level(level_index, catalog)
+		if boss_scene != null:
+			var boss := boss_scene.instantiate() as Enemy
+			boss_stats[level_index] = boss.stats.duplicate(true)
+			boss.free()
+	return Dungeon.new(floor_configs, boss_stats, catalog)
 
 
 func create_floor_config(level_index: int) -> FloorConfig:

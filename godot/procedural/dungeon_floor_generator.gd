@@ -4,8 +4,8 @@ var enemy_generator = EnemyGenerator.new()
 var item_generator = ItemGenerator.new()
 
 
-func generate_floor(level_config: FloorConfig) -> DungeonFloor:
-	var highest_boss_level := enemy_generator.get_highest_boss_level()
+func generate_floor(level_config: FloorConfig, boss_catalog: Array[PackedScene] = EnemyGenerator.ENEMY_CATALOG) -> DungeonFloor:
+	var highest_boss_level := enemy_generator.get_highest_boss_level(boss_catalog)
 	if highest_boss_level == 0:
 		return null
 	if level_config.seed_value != 0:
@@ -21,7 +21,7 @@ func generate_floor(level_config: FloorConfig) -> DungeonFloor:
 	var floor_arr = _place_rooms(root_node)
 	_place_paths(paths, floor_arr)
 	_configure_room_entrances(rooms, floor_arr)
-	var enemies = enemy_generator.generate_enemies(root_node, level_config.level, highest_boss_level)
+	var enemies = enemy_generator.generate_enemies(root_node, level_config.level, highest_boss_level, boss_catalog)
 	var items = _place_items(root_node, level_config.level)
 	var wall_arr = _place_walls(level_config.size, floor_arr)
 	var dungeon := DungeonFloor.new(root_node, start_position, end_position, floor_arr, wall_arr, enemies, items)

@@ -10,8 +10,16 @@ class WorldWithoutAutoGeneration:
 		pass
 
 
+class SingleBossDungeonGenerator:
+	extends DungeonGenerator
+
+	func generate_dungeon(_catalog: Array[PackedScene] = EnemyGenerator.ENEMY_CATALOG) -> Dungeon:
+		var catalog: Array[PackedScene] = [EnemyGenerator.GOBLIN_BOSS_5_SCENE]
+		return super.generate_dungeon(catalog)
+
+
 func before_each():
-	GameSession.procedural_game_session.start_procedural_run()
+	GameSession.start_procedural_run()
 
 
 func after_each():
@@ -128,33 +136,6 @@ func test_resolve_level_config_seed_override_does_not_change_the_session_configu
 	assert_eq(GameSession.get_procedural_floor_config(1).seed_value, 1234)
 
 
-func test_resolve_level_config_requires_an_active_dungeon():
-	# arrange
-	GameSession.procedural_game_session.reset_procedural_progression()
-	var world: ProcGenWorld = autofree(ProcGenWorld.new())
-	world.seed_value = 4711
-
-	# act
-	var level_config := world._resolve_level_config()
-
-	# assert
-	assert_null(level_config)
-	assert_push_error("A procedural dungeon must be active to request a floor config.")
-
-
-func test_world_does_not_generate_without_an_active_dungeon():
-	# arrange
-	GameSession.procedural_game_session.reset_procedural_progression()
-	var world: ProcGenWorld = PROC_GEN_WORLD_SCENE.instantiate()
-
-	# act
-	add_child_autofree(world)
-
-	# assert
-	assert_null(world.dungeon_floor)
-	assert_push_error("A procedural dungeon must be active to request a floor config.")
-
-
 func test_resolve_seed_is_stable_across_worlds():
 	# arrange
 	var first_world = autofree(ProcGenWorld.new())
@@ -250,10 +231,10 @@ func test_generated_boss_floor_registers_its_boss_quest():
 	# assert
 	var boss := _find_chief(world)
 	assert_not_null(boss)
-	assert_eq(1, AchievementManager.generated_boss_quests.size())
+	assert_eq(3, AchievementManager.generated_boss_quests.size())
 	if boss != null:
 		assert_eq(
-			"generated_boss_3_%d" % boss.get_meta(ProcGenWorld.GENERATED_INDEX_META),
+			"generated_boss_3",
 			boss.get_meta(AchievementManager.GENERATED_BOSS_ACHIEVEMENT_META)
 		)
 
@@ -267,7 +248,7 @@ func test_generated_floor_without_boss_does_not_add_boss_quest():
 	world.generate_world(FloorConfig.new(4711, Vector2i(44, 27), 3, 2))
 
 	# assert
-	assert_true(AchievementManager.generated_boss_quests.is_empty())
+	assert_eq(3, AchievementManager.generated_boss_quests.size())
 
 
 func test_revisiting_floor_registers_a_cleared_boss_quest_once():
@@ -285,7 +266,7 @@ func test_revisiting_floor_registers_a_cleared_boss_quest_once():
 
 	# assert
 	assert_null(_find_chief(revisited))
-	assert_eq(1, AchievementManager.generated_boss_quests.size())
+	assert_eq(3, AchievementManager.generated_boss_quests.size())
 
 
 func test_world_uses_progression_size_and_splits(parameters = use_parameters([
@@ -404,10 +385,58 @@ func test_planned_floor_revisit_preserves_layout_content_and_boss_quest():
 	assert_eq(_generated_signatures(revisited.enemies_root), enemy_signatures)
 	assert_eq(_generated_signatures(revisited.items_root), item_signatures)
 	assert_null(_find_chief(revisited))
-	assert_eq(AchievementManager.generated_boss_quests.size(), 1)
+	assert_eq(AchievementManager.generated_boss_quests.size(), 3)
 	assert_eq(AchievementManager.unlocked_achievements.size(), 1)
+	var quest_log := QuestLog.new()
+	assert_eq(quest_log.get_progress(quest_log.quests[2]), Vector2i(1, first.dungeon_floor.enemies.size()))
 	assert_eq(GameSession.get_procedural_level(), 3)
 	assert_eq(revisited.player.global_position, revisited.stairs_down.global_position)
+
+
+func test_generated_floor_records_enemy_count_for_its_quest():
+	# arrange
+	var world := _create_world_for_generation()
+
+	# act
+	world.generate_world(world._resolve_level_config())
+
+	# assert
+	var quest_log := QuestLog.new()
+	var floor_quest := quest_log.quests[0]
+	assert_eq(quest_log.get_progress(floor_quest), Vector2i(0, world.dungeon_floor.enemies.size()))
+	assert_eq(quest_log.get_status(quest_log.quests[1]), QuestLog.Status.OPEN)
+	assert_eq(quest_log.get_progress(quest_log.quests[1]), Vector2i(0, -1))
+
+
+func test_custom_dungeon_catalog_does_not_spawn_unplanned_boss():
+	# arrange
+	_start_single_boss_dungeon()
+	GameSession.set_procedural_level(3)
+	var world := _create_world_for_generation()
+
+	# act
+	world.generate_world(world._resolve_level_config())
+
+	# assert
+	assert_true(world.dungeon_floor.boss_enemy_indices.is_empty())
+	assert_eq(AchievementManager.generated_boss_quests.size(), 1)
+	assert_eq(AchievementManager.generated_boss_quests[0].id, "generated_boss_5")
+
+
+func test_custom_dungeon_catalog_spawns_and_links_planned_final_boss():
+	# arrange
+	_start_single_boss_dungeon()
+	GameSession.set_procedural_level(5)
+	var world := _create_world_for_generation()
+
+	# act
+	world.generate_world(world._resolve_level_config())
+
+	# assert
+	var boss := _find_boss(world, EnemyGenerator.GOBLIN_BOSS_5_SCENE)
+	assert_not_null(boss)
+	assert_eq(boss.get_meta(AchievementManager.GENERATED_BOSS_ACHIEVEMENT_META), "generated_boss_5")
+	assert_null(world.stairs_down)
 
 
 func test_undefeated_chief_returns_after_floor_transition():
@@ -588,14 +617,13 @@ func test_revisited_floor_has_only_the_generated_boss_quest():
 	# assert
 	assert_has(revisited.dungeon_floor.boss_enemy_indices, boss_index)
 	assert_null(_find_boss(revisited, EnemyGenerator.GOBLIN_BOSS_3_SCENE))
-	var quest_log := QuestLog.new(revisited.dungeon_floor.enemies.size(), 3)
+	var quest_log := QuestLog.new()
 	var boss_quests: Array[Quest] = []
 	for quest in quest_log.get_quests():
 		if quest.achievement_id.begins_with("generated_boss_"):
 			boss_quests.append(quest)
-	assert_eq(1, boss_quests.size())
-	if boss_quests.size() == 1:
-		assert_eq("generated_boss_3_%d" % boss_index, boss_quests[0].achievement_id)
+	assert_eq(3, boss_quests.size())
+	assert_eq("generated_boss_3", boss_quests[0].achievement_id)
 
 
 func _find_chief(world: ProcGenWorld) -> Enemy:
@@ -698,6 +726,13 @@ func _set_floor_config(index: int, config: FloorConfig) -> void:
 	for floor_index in range(1, dungeon.get_floor_count() + 1):
 		configs.append(config if floor_index == index else dungeon.get_floor_config(floor_index))
 	GameSession.procedural_game_session.dungeon = Dungeon.new(configs)
+
+
+func _start_single_boss_dungeon() -> void:
+	var original_generator := GameSession.procedural_game_session.dungeon_generator
+	GameSession.procedural_game_session.dungeon_generator = SingleBossDungeonGenerator.new()
+	GameSession.start_procedural_run()
+	GameSession.procedural_game_session.dungeon_generator = original_generator
 
 
 func _activate_stairs_and_wait(world: ProcGenWorld, goes_down: bool) -> void:

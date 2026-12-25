@@ -73,14 +73,11 @@ func clear_locations() -> void:
 	_locations.clear()
 
 
-func register_generated_boss(level_index: int, generated_index: int, enemy: Enemy) -> String:
-	if enemy.stats.category != EnemyStats.Category.BOSS:
-		return ""
-
-	var achievement_id := "generated_boss_%d_%d" % [level_index, generated_index]
+func register_planned_boss(level_index: int, stats: EnemyStats) -> String:
+	var achievement_id := "generated_boss_%d" % level_index
 	if achievement_id not in _generated_boss_achievement_ids:
-		var display_name := enemy.stats.name
-		var bonus := 400 + (100 * enemy.stats.level)
+		var display_name := stats.name
+		var bonus := 400 + (100 * stats.level)
 		ACHIEVEMENTS[achievement_id] = Achievement.new(
 			"%s besiegt!" % display_name,
 			"Du hast %s auf Ebene %d besiegt." % [display_name, level_index],
@@ -96,9 +93,15 @@ func register_generated_boss(level_index: int, generated_index: int, enemy: Enem
 			achievement_id
 		))
 		_generated_boss_achievement_ids.append(achievement_id)
-
-	enemy.set_meta(GENERATED_BOSS_ACHIEVEMENT_META, achievement_id)
 	return achievement_id
+
+
+func link_generated_boss(level_index: int, enemy: Enemy) -> void:
+	var achievement_id := "generated_boss_%d" % level_index
+	if achievement_id not in _generated_boss_achievement_ids:
+		push_error("No planned boss quest for floor %d." % level_index)
+		return
+	enemy.set_meta(GENERATED_BOSS_ACHIEVEMENT_META, achievement_id)
 
 
 func register_locations(enemies: Array) -> void:

@@ -7,36 +7,26 @@ enum Status {
 }
 
 
-const PROCEDURAL_FLOOR_CLEAR_QUEST_ID := "procedural_floor_clear"
-
 var quests: Array[Quest] = []
-var _procedural_enemy_count: int = 0
-var _procedural_level_index: int = 0
+var _floor_indices: Dictionary[String, int] = {}
+var _dungeon: Dungeon
 
 
-func _init(procedural_enemy_count: int = 0, procedural_level_index: int = -1) -> void:
+func _init() -> void:
 	if GameSession.run_type == GameSession.RunType.PROCEDURAL:
-		_initialize_procedural_quests(
-			procedural_enemy_count,
-			procedural_level_index
-		)
+		_initialize_procedural_quests()
 	else:
 		_initialize_classic_quests()
 
 
-func _initialize_procedural_quests(
-	procedural_enemy_count: int,
-	procedural_level_index: int
-) -> void:
-	_procedural_enemy_count = procedural_enemy_count
-	_procedural_level_index = procedural_level_index
-	if _procedural_level_index < 1:
-		_procedural_level_index = GameSession.get_procedural_level()
-	quests.append(Quest.new(
-		PROCEDURAL_FLOOR_CLEAR_QUEST_ID,
-		"Ebene säubern",
-		"Besiege alle Gegner dieser Ebene."
-	))
+func _initialize_procedural_quests() -> void:
+	_dungeon = GameSession.procedural_game_session.dungeon
+	if _dungeon == null:
+		push_error("Procedural quest log requires an active dungeon.")
+		return
+	quests = _dungeon.get_floor_quests()
+	for index in quests.size():
+		_floor_indices[quests[index].id] = index + 1
 
 
 func _initialize_classic_quests() -> void:
@@ -53,7 +43,8 @@ func _initialize_classic_quests() -> void:
 
 func get_quests() -> Array[Quest]:
 	var all_quests := quests.duplicate()
-	all_quests.append_array(AchievementManager.generated_boss_quests)
+	if _dungeon != null:
+		all_quests.append_array(AchievementManager.generated_boss_quests)
 	return all_quests
 
 
@@ -64,6 +55,8 @@ func get_status(quest: Quest) -> Status:
 		return Status.OPEN
 
 	var progress := get_progress(quest)
+	if progress.y < 0:
+		return Status.OPEN
 	if progress.y == 0 or progress.x >= progress.y:
 		return Status.COMPLETED
 	return Status.OPEN
@@ -88,12 +81,16 @@ func has_progress_bar(quest: Quest) -> bool:
 
 
 func _get_procedural_progress(quest_id: String) -> Vector2i:
-	if quest_id == PROCEDURAL_FLOOR_CLEAR_QUEST_ID:
+	if _floor_indices.has(quest_id):
+		var floor_index := _floor_indices[quest_id]
+		var enemy_count := _dungeon.get_floor_enemy_count(floor_index)
+		if enemy_count == Dungeon.UNKNOWN_FLOOR_ENEMY_COUNT:
+			return Vector2i(0, Dungeon.UNKNOWN_FLOOR_ENEMY_COUNT)
 		var defeated_count := 0
-		for enemy_index in range(_procedural_enemy_count):
-			if GameSession.is_procedural_enemy_cleared(_procedural_level_index, enemy_index):
+		for enemy_index in range(enemy_count):
+			if _dungeon.is_enemy_cleared(floor_index, enemy_index):
 				defeated_count += 1
-		return Vector2i(defeated_count, _procedural_enemy_count)
+		return Vector2i(defeated_count, enemy_count)
 
 	push_error("Unknown procedural quest id: %s" % quest_id)
-	return Vector2i.ZERO
+	return Vector2i(0, -1)

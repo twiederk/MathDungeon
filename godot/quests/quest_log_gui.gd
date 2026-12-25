@@ -4,9 +4,9 @@ extends Control
 const QUEST_ROW_SCENE := preload("res://quests/quest_row.tscn")
 
 
-@onready var quest_list: VBoxContainer = $PanelContainer/MarginContainer/VBoxContainer/QuestList
+@onready var quest_list: VBoxContainer = $PanelContainer/MarginContainer/VBoxContainer/ScrollContainer/QuestList
 
-var quest_log: QuestLog = QuestLog.new()
+var quest_log: QuestLog
 
 
 func _ready() -> void:
@@ -65,10 +65,7 @@ func _create_quest_log(dungeon: DungeonFloor = null) -> QuestLog:
 		push_error("Procedural quest log requires an active generated dungeon.")
 		return null
 
-	return QuestLog.new(
-		dungeon.enemies.size(),
-		GameSession.get_procedural_level()
-	)
+	return QuestLog.new()
 
 
 func _hide_menu() -> void:

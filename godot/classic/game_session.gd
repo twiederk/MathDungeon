@@ -114,7 +114,19 @@ func get_or_create_world_seed() -> int:
 func start_procedural_run() -> FloorConfig:
 	run_type = RunType.PROCEDURAL
 	AchievementManager.reset()
-	return procedural_game_session.start_procedural_run()
+	var floor_config := procedural_game_session.start_procedural_run()
+	if floor_config == null:
+		return null
+	_register_planned_bosses()
+	return floor_config
+
+
+func _register_planned_bosses() -> void:
+	var dungeon := procedural_game_session.dungeon
+	for floor_index in range(1, dungeon.get_floor_count() + 1):
+		var boss_stats := dungeon.get_boss_stats(floor_index)
+		if boss_stats != null:
+			AchievementManager.register_planned_boss(floor_index, boss_stats)
 
 
 func get_procedural_floor_config(level_index: int) -> FloorConfig:

@@ -141,15 +141,35 @@ func test_start_procedural_run_creates_the_first_level_configuration():
 func test_start_procedural_run_clears_generated_boss_achievements():
 	# arrange
 	var boss := _create_boss()
-	AchievementManager.register_generated_boss(3, 5, boss)
+	AchievementManager.register_planned_boss(3, boss.stats)
+	AchievementManager.link_generated_boss(3, boss)
 	AchievementManager.track_enemy_defeat(boss)
 
 	# act
 	GameSession.start_procedural_run()
 
 	# assert
-	assert_true(AchievementManager.generated_boss_quests.is_empty())
+	assert_eq(AchievementManager.generated_boss_quests.size(), 3)
+	assert_eq(AchievementManager.ACHIEVEMENTS["generated_boss_3"].bonus, 700)
 	assert_true(AchievementManager.unlocked_achievements.is_empty())
+
+
+func test_procedural_run_registers_all_planned_boss_quests():
+	# arrange
+
+	# act
+	GameSession.start_procedural_run()
+
+	# assert
+	var quests := QuestLog.new().get_quests()
+	var boss_ids: Array[String] = []
+	for quest in quests:
+		if quest.achievement_id.begins_with("generated_boss_"):
+			boss_ids.append(quest.achievement_id)
+	assert_eq(boss_ids, ["generated_boss_3", "generated_boss_5", "generated_boss_7"])
+	for floor_index in [3, 5, 7]:
+		var achievement_id := "generated_boss_%d" % floor_index
+		assert_eq(AchievementManager.ACHIEVEMENTS[achievement_id].bonus, 400 + 100 * floor_index)
 
 
 func test_started_run_uses_the_planned_floor_configs():
@@ -164,18 +184,6 @@ func test_started_run_uses_the_planned_floor_configs():
 	# assert
 	assert_eq(requested.seed_value, planned.seed_value)
 	assert_eq(requested.level, 5)
-
-
-func test_floor_config_requires_an_active_dungeon():
-	# arrange
-	GameSession.procedural_game_session.reset_procedural_progression()
-
-	# act
-	var config := GameSession.get_procedural_floor_config(1)
-
-	# assert
-	assert_null(config)
-	assert_push_error("A procedural dungeon must be active to request a floor config.")
 
 
 func test_started_run_does_not_expose_its_stored_config():
@@ -400,28 +408,6 @@ func test_floor_progress_is_isolated_between_dungeons():
 	assert_false(session.is_item_picked_up(1, 3))
 	assert_true(first.is_enemy_cleared(1, 2))
 	assert_true(first.is_item_picked_up(1, 3))
-
-
-func test_marking_progress_requires_an_active_dungeon():
-	# arrange
-	var session := ProceduralGameSession.new()
-
-	# act
-	session.mark_enemy_cleared(1, 2)
-
-	# assert
-	assert_engine_error("Nonexistent function 'mark_enemy_cleared' in base 'Nil'")
-
-
-func test_reading_progress_requires_an_active_dungeon():
-	# arrange
-	var session := ProceduralGameSession.new()
-
-	# act
-	session.is_item_picked_up(1, 3)
-
-	# assert
-	assert_engine_error("Nonexistent function 'is_item_picked_up' in base 'Nil'")
 
 
 func test_procedural_clear_bonus_uses_bounded_split_tiers(parameters = use_parameters([

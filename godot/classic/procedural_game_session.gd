@@ -17,8 +17,6 @@ var procedural_spawn_at_end: bool = false
 func start_procedural_run() -> FloorConfig:
 	reset_procedural_progression()
 	dungeon = dungeon_generator.generate_dungeon()
-	if dungeon == null:
-		return null
 	return get_procedural_floor_config(FIRST_PROCEDURAL_LEVEL)
 
 
@@ -45,9 +43,6 @@ func is_item_picked_up(level_index: int, generated_index: int) -> bool:
 
 
 func get_procedural_floor_config(level_index: int) -> FloorConfig:
-	if dungeon == null:
-		push_error("A procedural dungeon must be active to request a floor config.")
-		return null
 	return dungeon.get_floor_config(level_index)
 
 
