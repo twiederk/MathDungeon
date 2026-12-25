@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dfd7vfp6fbt7h"
-path="res://.godot/imported/slime.png-d6d886c6816e503b7648ff134a62cf62.ctex"
+uid="uid://dmymowflqkyqd"
+path="res://.godot/imported/slime_boss.png-23d3c744e5c5f864d51f3c53cad85f30.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://procedural/enemies/slime.png"
-dest_files=["res://.godot/imported/slime.png-d6d886c6816e503b7648ff134a62cf62.ctex"]
+source_file="res://procedural/enemies/slimes/slime_boss.png"
+dest_files=["res://.godot/imported/slime_boss.png-23d3c744e5c5f864d51f3c53cad85f30.ctex"]
 
 [params]
 

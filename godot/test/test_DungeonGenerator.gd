@@ -1,11 +1,11 @@
 extends GutTest
 
-var dungeon_generator: DungeonGenerator = null
+var dungeon_generator: DungeonFloorGenerator = null
 var dungeon = null
 
 
 func before_each():
-	dungeon_generator = DungeonGenerator.new()
+	dungeon_generator = DungeonFloorGenerator.new()
 
 
 func test_room_type_defaults_to_normal():
@@ -21,23 +21,23 @@ func test_room_type_defaults_to_normal():
 
 func test_dungeon_without_assigned_down_stairs_uses_sentinel():
 	# arrange
-	var dungeon := Dungeon.new(null, Vector2i.ZERO, Vector2i.ONE, [], [], [], [])
+	var dungeon_instance := DungeonFloor.new(null, Vector2i.ZERO, Vector2i.ONE, [], [], [], [])
 
 	# act
-	var has_stairs := dungeon.has_stairs_down()
+	var has_stairs := dungeon_instance.has_stairs_down()
 
 	# assert
-	assert_eq(dungeon.stairs_down_position, Dungeon.NO_STAIRS)
+	assert_eq(dungeon_instance.stairs_down_position, DungeonFloor.NO_STAIRS)
 	assert_false(has_stairs)
 
 
 func test_dungeon_with_assigned_down_stairs_reports_presence():
 	# arrange
-	var dungeon := Dungeon.new(null, Vector2i.ZERO, Vector2i.ONE, [], [], [], [])
-	dungeon.stairs_down_position = Vector2i(12, 8)
+	var dungeon_instance := DungeonFloor.new(null, Vector2i.ZERO, Vector2i.ONE, [], [], [], [])
+	dungeon_instance.stairs_down_position = Vector2i(12, 8)
 
 	# act
-	var has_stairs := dungeon.has_stairs_down()
+	var has_stairs := dungeon_instance.has_stairs_down()
 
 	# assert
 	assert_true(has_stairs)
@@ -103,10 +103,10 @@ func test_king_is_placed_at_center_even_when_center_is_an_entrance():
 
 func test_floor_three_reserves_room_for_one_king():
 	# arrange
-	var config := LevelConfig.new(4711, Vector2i(44, 27), 3, 3)
+	var config := FloorConfig.new(4711, Vector2i(44, 27), 3, 3)
 
 	# act
-	var generated := dungeon_generator.generate_dungeon(config)
+	var generated := dungeon_generator.generate_floor(config)
 
 	# assert
 	var rooms := generated.root_node.get_leaves()
@@ -142,10 +142,10 @@ func test_boss_is_placed_in_its_reserved_room_on_each_boss_floor(parameters = us
 	var dungeon_level: int = parameters[0]
 	var expected_scene_name: String = parameters[1]
 	var is_final_floor: bool = parameters[2]
-	var config := LevelConfig.new(4711, Vector2i(44, 27), 3, dungeon_level)
+	var config := FloorConfig.new(4711, Vector2i(44, 27), 3, dungeon_level)
 
 	# act
-	var generated := dungeon_generator.generate_dungeon(config)
+	var generated := dungeon_generator.generate_floor(config)
 
 	# assert
 	var rooms := generated.root_node.get_leaves()
@@ -171,15 +171,15 @@ func test_boss_is_placed_in_its_reserved_room_on_each_boss_floor(parameters = us
 
 func test_final_boss_floor_has_no_down_stairs():
 	# arrange
-	var config := LevelConfig.new(4711, Vector2i(44, 27), 3, 7)
+	var config := FloorConfig.new(4711, Vector2i(44, 27), 3, 7)
 
 	# act
-	var generated := dungeon_generator.generate_dungeon(config)
+	var generated := dungeon_generator.generate_floor(config)
 
 	# assert
 	var rooms := generated.root_node.get_leaves()
 	var final_room := rooms[rooms.size() - 1]
-	assert_eq(generated.stairs_down_position, Dungeon.NO_STAIRS)
+	assert_eq(generated.stairs_down_position, DungeonFloor.NO_STAIRS)
 	assert_false(generated.has_stairs_down())
 	assert_eq(final_room.type, Room.Type.BOSS)
 	var final_boss := generated.enemies[generated.enemies.size() - 1]
@@ -187,6 +187,46 @@ func test_final_boss_floor_has_no_down_stairs():
 	assert_eq(final_boss.scene_file_path, EnemyGenerator.GOBLIN_BOSS_7_SCENE.resource_path)
 	assert_eq(final_boss.position, Vector2(generated.end_position))
 	_free_generated_content(generated)
+
+
+func test_generated_floors_use_the_selected_catalog(parameters = use_parameters([
+	[EnemyGenerator.ENEMY_CATALOG, "goblins", 1],
+	[EnemyGenerator.ENEMY_CATALOG, "goblins", 3],
+	[EnemyGenerator.ENEMY_CATALOG, "goblins", 7],
+	[EnemyGenerator.SLIME_CATALOG, "slimes", 1],
+	[EnemyGenerator.SLIME_CATALOG, "slimes", 2],
+	[EnemyGenerator.SLIME_CATALOG, "slimes", 3]
+])):
+	# arrange
+	var catalog: Array[PackedScene] = parameters[0]
+	var folder: String = parameters[1]
+	var config := FloorConfig.new(4711, Vector2i(44, 27), 3, parameters[2])
+
+	# act
+	var generated := dungeon_generator.generate_floor(config, catalog)
+
+	# assert
+	assert_gt(generated.enemies.size(), 0)
+	for enemy in generated.enemies:
+		assert_true(enemy.scene_file_path.begins_with("res://procedural/enemies/%s/" % folder))
+	if folder == "slimes" and config.level == 3:
+		var boss: Enemy = generated.enemies.back()
+		assert_eq(boss.stats.category, EnemyStats.Category.BOSS)
+		assert_eq(boss.scene_file_path.get_file(), "slime_boss_3.tscn")
+		assert_eq(boss.position, Vector2(generated.end_position))
+		assert_false(generated.has_stairs_down())
+	_free_generated_content(generated)
+
+
+func test_ordinary_pool_clamps_to_selected_catalog_maximum():
+	# arrange
+	var catalog := EnemyGenerator.SLIME_CATALOG
+
+	# act
+	var pool := dungeon_generator.enemy_generator._get_enemy_pool(7, Generator.Tier.MEDIUM, catalog)
+
+	# assert
+	assert_eq(_scene_names(pool), ["slime_red"])
 
 
 func test_special_room_types_are_excluded_from_both_random_generators():
@@ -237,10 +277,10 @@ func test_special_room_types_are_excluded_from_both_random_generators():
 
 func test_no_boss_is_generated_on_non_boss_floors(parameters = use_parameters([2, 4, 6])):
 	# arrange
-	var config := LevelConfig.new(4711, Vector2i(44, 27), 3, parameters)
+	var config := FloorConfig.new(4711, Vector2i(44, 27), 3, parameters)
 
 	# act
-	var generated := dungeon_generator.generate_dungeon(config)
+	var generated := dungeon_generator.generate_floor(config)
 
 	# assert
 	for enemy in generated.enemies:
@@ -251,10 +291,10 @@ func test_no_boss_is_generated_on_non_boss_floors(parameters = use_parameters([2
 func test_generate():
 	
 	# act
-	dungeon = dungeon_generator.generate_dungeon(_make_level_config(Vector2i(20, 20), 3, 0))
+	dungeon = dungeon_generator.generate_floor(_make_level_config(Vector2i(20, 20), 3, 0))
 	
 	# assert
-	assert_not_null(dungeon.root_node, "Dungeon root node should not be null")
+	assert_not_null(dungeon.root_node, "DungeonFloor root node should not be null")
 	
 	# tear down
 	for item in dungeon.items:
@@ -266,7 +306,7 @@ func test_generate():
 
 func test_generate_configures_stairs_at_dungeon_endpoints():
 	# act
-	var generated_dungeon = dungeon_generator.generate_dungeon(_make_level_config(Vector2i(20, 20), 3, 0))
+	var generated_dungeon = dungeon_generator.generate_floor(_make_level_config(Vector2i(20, 20), 3, 0))
 
 	# assert
 	assert_eq(generated_dungeon.stairs_up_position, generated_dungeon.start_position)
@@ -293,7 +333,7 @@ func test_progression_sizes_generate_usable_stairs(parameters = use_parameters([
 	var expected_leaf_count = int(pow(2, splits + 1))
 
 	# act
-	var generated_dungeon = dungeon_generator.generate_dungeon(_make_level_config(level_size, splits, 4711))
+	var generated_dungeon = dungeon_generator.generate_floor(_make_level_config(level_size, splits, 4711))
 
 	# assert
 	var leaves = generated_dungeon.root_node.get_leaves()
@@ -313,11 +353,11 @@ func test_progression_sizes_generate_usable_stairs(parameters = use_parameters([
 
 func test_progression_regeneration_is_deterministic(parameters = use_parameters([1, 3, 5, 7])):
 	# arrange
-	var config := LevelConfig.new(4711, Vector2i(40, 23), 3, parameters)
-	var first_dungeon = dungeon_generator.generate_dungeon(config)
+	var config := FloorConfig.new(4711, Vector2i(40, 23), 3, parameters)
+	var first_dungeon = dungeon_generator.generate_floor(config)
 
 	# act
-	var revisited_dungeon = dungeon_generator.generate_dungeon(config)
+	var revisited_dungeon = dungeon_generator.generate_floor(config)
 
 	# assert
 	assert_eq(revisited_dungeon.floor_arr, first_dungeon.floor_arr)
@@ -332,18 +372,26 @@ func test_progression_regeneration_is_deterministic(parameters = use_parameters(
 	_free_generated_content(revisited_dungeon)
 
 
-func test_boss_floor_regeneration_preserves_generated_content_order(parameters = use_parameters([3, 5, 7])):
+func test_boss_floor_regeneration_preserves_generated_content_order(parameters = use_parameters([
+	[EnemyGenerator.ENEMY_CATALOG, 3],
+	[EnemyGenerator.ENEMY_CATALOG, 5],
+	[EnemyGenerator.ENEMY_CATALOG, 7],
+	[EnemyGenerator.SLIME_CATALOG, 3]
+])):
 	# arrange
-	var config := LevelConfig.new(4711, Vector2i(44, 27), 3, parameters)
-	var first := dungeon_generator.generate_dungeon(config)
+	var catalog: Array[PackedScene] = parameters[0]
+	var config := FloorConfig.new(4711, Vector2i(44, 27), 3, parameters[1])
+	var first := dungeon_generator.generate_floor(config, catalog)
 
 	# act
-	var revisited := dungeon_generator.generate_dungeon(config)
+	var revisited := dungeon_generator.generate_floor(config, catalog)
 
 	# assert
 	assert_eq(revisited.floor_arr, first.floor_arr)
 	assert_eq(_content_signature(revisited.enemies), _content_signature(first.enemies))
 	assert_eq(_content_signature(revisited.items), _content_signature(first.items))
+	assert_eq(revisited.enemies.back().stats.category, EnemyStats.Category.BOSS)
+	assert_eq(revisited.enemies.back().position, first.enemies.back().position)
 	_free_generated_content(first)
 	_free_generated_content(revisited)
 
@@ -355,11 +403,11 @@ func _content_signature(nodes: Array) -> Array:
 	return signature
 
 
-func _make_level_config(size: Vector2i, splits: int, seed_value: int) -> LevelConfig:
-	return LevelConfig.new(seed_value, size, splits)
+func _make_level_config(size: Vector2i, splits: int, seed_value: int) -> FloorConfig:
+	return FloorConfig.new(seed_value, size, splits)
 
 
-func _free_generated_content(generated_dungeon: Dungeon) -> void:
+func _free_generated_content(generated_dungeon: DungeonFloor) -> void:
 	for item in generated_dungeon.items:
 		item.free()
 	for enemy in generated_dungeon.enemies:
@@ -445,6 +493,36 @@ func test_room_tier_boundaries(parameters = use_parameters([
 
 	# assert
 	assert_eq(tier, expected_tier)
+
+
+func test_dungeon_catalogs_contain_their_existing_rosters(parameters = use_parameters([
+	[EnemyGenerator.ENEMY_CATALOG, "goblins", [
+		"goblin_knife", "goblin_dagger", "goblin_spear", "goblin_sword_plate_shield",
+		"goblin_sword_chain_mail", "goblin_ice_sword_chain_mail", "goblin_boss_3",
+		"goblin_boss_5", "goblin_boss_7", "goblin_mace_leather_shield"
+	], [3, 5, 7]],
+	[EnemyGenerator.SLIME_CATALOG, "slimes", [
+		"slime_yellow", "slime_cyan", "slime_magenta", "slime_green", "slime",
+		"slime_red", "slime_boss_3"
+	], [3]]
+])):
+	# arrange
+	var catalog: Array[PackedScene] = parameters[0]
+	var folder: String = parameters[1]
+	var boss_levels: Array[int] = []
+
+	# act
+	var scenes := catalog.duplicate()
+
+	# assert
+	for scene in scenes:
+		assert_true(scene.resource_path.begins_with("res://procedural/enemies/%s/" % folder))
+		var enemy := scene.instantiate() as Enemy
+		if enemy.stats.category == EnemyStats.Category.BOSS:
+			boss_levels.append(enemy.get_level())
+		enemy.free()
+	assert_eq(_scene_names(scenes), parameters[2])
+	assert_eq(boss_levels, parameters[3])
 
 
 func test_highest_boss_level_uses_boss_catalog_stats():

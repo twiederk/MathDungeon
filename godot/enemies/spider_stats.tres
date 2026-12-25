@@ -16,7 +16,7 @@ probability = 0.2
 
 [resource]
 script = ExtResource("1_06bmf")
-name = "Spider"
+name = "Spinne"
 max_hit_points = 5
 arithmetic = Array[int]([0, 1])
 time_limit = 30

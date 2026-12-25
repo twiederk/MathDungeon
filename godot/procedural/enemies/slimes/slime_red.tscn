@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://bcvdxmxr5fy1o"]
 
-[ext_resource type="PackedScene" uid="uid://cxsujo1wv250i" path="res://procedural/enemies/slime.tscn" id="1"]
-[ext_resource type="Resource" uid="uid://cgu1cl2dxluys" path="res://procedural/enemies/slime_red_stats.tres" id="2"]
-[ext_resource type="Shader" uid="uid://c1p36drg1hitv" path="res://procedural/enemies/slime_color.gdshader" id="3"]
+[ext_resource type="PackedScene" uid="uid://cxsujo1wv250i" path="res://procedural/enemies/slimes/slime.tscn" id="1"]
+[ext_resource type="Resource" uid="uid://cgu1cl2dxluys" path="res://procedural/enemies/slimes/slime_red_stats.tres" id="2"]
+[ext_resource type="Shader" uid="uid://c1p36drg1hitv" path="res://procedural/enemies/slimes/slime_color.gdshader" id="3"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_red"]
 shader = ExtResource("3")

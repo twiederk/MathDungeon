@@ -22,7 +22,7 @@ probability = 0.15
 
 [resource]
 script = ExtResource("1_ltatt")
-name = "Drowned"
+name = "Ertrunkener"
 max_hit_points = 3
 loot_drops = Array[ExtResource("1_34u1b")]([SubResource("LootDropDefinition_DrownedPotion"), SubResource("LootDropDefinition_DrownedHelmet")])
 hurt_sounds = Array[AudioStream]([ExtResource("hurt_1"), ExtResource("hurt_2"), ExtResource("hurt_3")])

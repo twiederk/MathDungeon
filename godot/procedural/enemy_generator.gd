@@ -27,21 +27,35 @@ const ENEMY_CATALOG: Array[PackedScene] = [
 	GOBLIN_BOSS_7_SCENE,
 	GOBLIN_FIGHTER_SCENE,
 ]
+const SLIME_CATALOG: Array[PackedScene] = [
+	preload("res://procedural/enemies/slimes/slime_yellow.tscn"),
+	preload("res://procedural/enemies/slimes/slime_cyan.tscn"),
+	preload("res://procedural/enemies/slimes/slime_magenta.tscn"),
+	preload("res://procedural/enemies/slimes/slime_green.tscn"),
+	preload("res://procedural/enemies/slimes/slime.tscn"),
+	preload("res://procedural/enemies/slimes/slime_red.tscn"),
+	preload("res://procedural/enemies/slimes/slime_boss_3.tscn"),
+]
 
 
-func generate_enemies(root_node: Branch, dungeon_level: int, highest_boss_level: int = -1) -> Array[Enemy]:
+func generate_enemies(
+	root_node: Branch,
+	dungeon_level: int,
+	highest_boss_level: int = -1,
+	boss_catalog: Array[PackedScene] = ENEMY_CATALOG
+) -> Array[Enemy]:
 	var enemies: Array[Enemy] = []
 	var rooms := root_node.get_leaves()
-	var boss_scene := _get_boss_scene_for_level(dungeon_level)
-	var boss_room := _select_boss_room(rooms, dungeon_level, highest_boss_level)
+	var boss_scene := _get_boss_scene_for_level(dungeon_level, boss_catalog)
+	var boss_room := _select_boss_room(rooms, dungeon_level, highest_boss_level, boss_catalog)
 	if boss_scene != null and boss_room == null:
 		return enemies
 	if boss_room != null:
 		boss_room.type = Room.Type.BOSS
 
-	var easy_enemies := _get_enemy_pool(dungeon_level, Generator.Tier.EASY)
-	var medium_enemies := _get_enemy_pool(dungeon_level, Generator.Tier.MEDIUM)
-	var hard_enemies := _get_enemy_pool(dungeon_level, Generator.Tier.HARD)
+	var easy_enemies := _get_enemy_pool(dungeon_level, Generator.Tier.EASY, boss_catalog)
+	var medium_enemies := _get_enemy_pool(dungeon_level, Generator.Tier.MEDIUM, boss_catalog)
+	var hard_enemies := _get_enemy_pool(dungeon_level, Generator.Tier.HARD, boss_catalog)
 
 	var number_of_rooms = rooms.size()
 
@@ -80,12 +94,12 @@ func generate_enemies(root_node: Branch, dungeon_level: int, highest_boss_level:
 	return enemies
 
 
-func _get_enemy_pool(dungeon_level: int, tier: int) -> Array[PackedScene]:
-	var max_level := _get_max_enemy_level()
+func _get_enemy_pool(dungeon_level: int, tier: int, catalog: Array[PackedScene] = ENEMY_CATALOG) -> Array[PackedScene]:
+	var max_level := _get_max_enemy_level(catalog)
 	var effective_level := clampi(dungeon_level, 1, max_level)
 	var eligible_levels := _get_eligible_content_levels(effective_level, tier)
 	var enemy_pool: Array[PackedScene] = []
-	for enemy_scene in ENEMY_CATALOG:
+	for enemy_scene in catalog:
 		var enemy := enemy_scene.instantiate() as Enemy
 		var enemy_level := enemy.get_level()
 		var is_normal := enemy.stats.category == EnemyStats.Category.NORMAL
@@ -121,8 +135,8 @@ func get_highest_boss_level(catalog: Array[PackedScene] = ENEMY_CATALOG) -> int:
 	return max_level
 
 
-func _get_boss_scene_for_level(dungeon_level: int) -> PackedScene:
-	for enemy_scene in ENEMY_CATALOG:
+func _get_boss_scene_for_level(dungeon_level: int, catalog: Array[PackedScene] = ENEMY_CATALOG) -> PackedScene:
+	for enemy_scene in catalog:
 		var enemy := enemy_scene.instantiate() as Enemy
 		var matches_level := enemy.get_level() == dungeon_level
 		var is_boss := enemy.stats.category == EnemyStats.Category.BOSS
@@ -135,20 +149,21 @@ func _get_boss_scene_for_level(dungeon_level: int) -> PackedScene:
 func _select_boss_room(
 	rooms: Array[Room],
 	dungeon_level: int,
-	highest_boss_level: int
+	highest_boss_level: int,
+	boss_catalog: Array[PackedScene] = ENEMY_CATALOG
 ) -> Room:
-	if _get_boss_scene_for_level(dungeon_level) == null:
+	if _get_boss_scene_for_level(dungeon_level, boss_catalog) == null:
 		return null
 	if dungeon_level == highest_boss_level:
 		if rooms.is_empty():
 			push_error("No room available for the final boss on dungeon floor %d." % dungeon_level)
 			return null
 		return rooms[rooms.size() - 1]
-	return _select_prepared_room(rooms, dungeon_level)
+	return _select_prepared_room(rooms, dungeon_level, boss_catalog)
 
 
-func _select_prepared_room(rooms: Array[Room], dungeon_level: int) -> Room:
-	var boss_scene := _get_boss_scene_for_level(dungeon_level)
+func _select_prepared_room(rooms: Array[Room], dungeon_level: int, boss_catalog: Array[PackedScene] = ENEMY_CATALOG) -> Room:
+	var boss_scene := _get_boss_scene_for_level(dungeon_level, boss_catalog)
 	if boss_scene == null:
 		return null
 	var selected: Room = null

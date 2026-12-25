@@ -14,7 +14,7 @@ probability = 0.2
 
 [resource]
 script = ExtResource("1_fqpqn")
-name = "Baby Zombie"
+name = "Zombiebaby"
 max_number = 10
 loot_drops = Array[ExtResource("1_kogld")]([SubResource("LootDropDefinition_BabyZombiePotion")])
 hurt_sounds = Array[AudioStream]([ExtResource("hurt_1"), ExtResource("hurt_2")])

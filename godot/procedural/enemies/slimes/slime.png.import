@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://drkaa4ixsjs4n"
-path="res://.godot/imported/skeleton_swordless.png-fe381b3922399feb6c120f947bf119b3.ctex"
+uid="uid://dfd7vfp6fbt7h"
+path="res://.godot/imported/slime.png-0dd4e06670d75db566427e78624ce777.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://procedural/enemies/skeleton_swordless.png"
-dest_files=["res://.godot/imported/skeleton_swordless.png-fe381b3922399feb6c120f947bf119b3.ctex"]
+source_file="res://procedural/enemies/slimes/slime.png"
+dest_files=["res://.godot/imported/slime.png-0dd4e06670d75db566427e78624ce777.ctex"]
 
 [params]
 

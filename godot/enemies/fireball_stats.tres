@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("1_dthg2")
+name = "Feuerkugel"
 max_hit_points = 2
 damage = 2
 arithmetic = Array[int]([0, 1, 3])

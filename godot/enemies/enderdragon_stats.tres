@@ -15,7 +15,7 @@ item_scene = ExtResource("2_eye_of_ender")
 
 [resource]
 script = ExtResource("1_yey48")
-name = "Ender Dragon"
+name = "Enderdrache"
 max_hit_points = 20
 damage = 3
 arithmetic = Array[int]([0, 1, 2, 3])

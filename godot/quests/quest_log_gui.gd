@@ -4,9 +4,9 @@ extends Control
 const QUEST_ROW_SCENE := preload("res://quests/quest_row.tscn")
 
 
-@onready var quest_list: VBoxContainer = $PanelContainer/MarginContainer/VBoxContainer/QuestList
+@onready var quest_list: VBoxContainer = $PanelContainer/MarginContainer/VBoxContainer/ScrollContainer/QuestList
 
-var quest_log: QuestLog = QuestLog.new()
+var quest_log: QuestLog
 
 
 func _ready() -> void:
@@ -32,16 +32,16 @@ func _on_display_state_changed(state: int) -> void:
 		_hide_menu()
 
 
-func _get_current_dungeon() -> Dungeon:
-	var dungeon: Dungeon = null
+func _get_current_dungeon() -> DungeonFloor:
+	var dungeon: DungeonFloor = null
 	if GameSession.run_type == GameSession.RunType.PROCEDURAL:
 		var procedural_world := get_tree().current_scene as ProcGenWorld
 		if procedural_world != null:
-			dungeon = procedural_world.dungeon
+			dungeon = procedural_world.dungeon_floor
 	return dungeon
 
 
-func _show_menu(dungeon: Dungeon = null) -> void:
+func _show_menu(dungeon: DungeonFloor = null) -> void:
 	var selected_quest_log := _create_quest_log(dungeon)
 	if selected_quest_log == null:
 		return
@@ -57,7 +57,7 @@ func _show_menu(dungeon: Dungeon = null) -> void:
 	visible = true
 
 
-func _create_quest_log(dungeon: Dungeon = null) -> QuestLog:
+func _create_quest_log(dungeon: DungeonFloor = null) -> QuestLog:
 	if GameSession.run_type == GameSession.RunType.CLASSIC:
 		return QuestLog.new()
 
@@ -65,10 +65,7 @@ func _create_quest_log(dungeon: Dungeon = null) -> QuestLog:
 		push_error("Procedural quest log requires an active generated dungeon.")
 		return null
 
-	return QuestLog.new(
-		dungeon.enemies.size(),
-		GameSession.get_procedural_level()
-	)
+	return QuestLog.new()
 
 
 func _hide_menu() -> void:

@@ -16,7 +16,7 @@ probability = 0.25
 
 [resource]
 script = ExtResource("1_2bk54")
-name = "Pilligar"
+name = "Plünderer"
 max_hit_points = 5
 armor = 1
 arithmetic = Array[int]([0, 1, 2, 3])

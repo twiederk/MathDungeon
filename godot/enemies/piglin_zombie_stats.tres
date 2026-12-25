@@ -20,7 +20,7 @@ probability = 0.2
 
 [resource]
 script = ExtResource("1_3l6qx")
-name = "Zombified Piglin"
+name = "Zombifizierter Piglin"
 max_hit_points = 7
 arithmetic = Array[int]([5, 3])
 loot_drops = Array[ExtResource("1_doxnd")]([SubResource("LootDropDefinition_ZPiglinPotion"), SubResource("LootDropDefinition_ZPiglinSword")])

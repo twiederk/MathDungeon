@@ -20,8 +20,8 @@ const GENERATED_INDEX_META := "generated_index"
 @warning_ignore("integer_division")
 const TILE_SIZE_HALF: Vector2 = Vector2(TILE_SIZE / 2, TILE_SIZE / 2)
 
-var dungeon_generator: DungeonGenerator = DungeonGenerator.new()
-var dungeon: Dungeon
+var floor_generator: DungeonFloorGenerator = DungeonFloorGenerator.new()
+var dungeon_floor: DungeonFloor
 var stairs_up: ProceduralStairs
 var stairs_down: ProceduralStairs
 var _clear_bonus: int = 0
@@ -30,7 +30,10 @@ var _clear_bonus: int = 0
 
 
 func _ready() -> void:
-	generate_world(_resolve_level_config())
+	var level_config := _resolve_level_config()
+	if level_config == null:
+		return
+	generate_world(level_config)
 	super._ready()
 
 
@@ -38,31 +41,34 @@ func _get_world_title() -> String:
 	return "Ebene %d" % GameSession.get_procedural_level()
 
 
-func _resolve_level_config() -> LevelConfig:
-	var level_config := GameSession.get_or_create_procedural_level_config(GameSession.get_procedural_level())
+func _resolve_level_config() -> FloorConfig:
+	var level_config := GameSession.get_procedural_floor_config(GameSession.get_procedural_level())
+	if level_config == null:
+		return null
 	if seed_value != GameSession.NO_SEED:
 		level_config.seed_value = seed_value
 	return level_config
 
 
-func generate_world(level_config: LevelConfig) -> void:
+func generate_world(level_config: FloorConfig) -> void:
 	seed_value = level_config.seed_value
 	_clear_bonus = GameSession.get_procedural_clear_bonus(level_config.splits)
-	dungeon = dungeon_generator.generate_dungeon(level_config)
-	dungeon.id = "dungeon_procedural"
-	_place_dungeon(dungeon)
-	_place_stairs(dungeon)
+	dungeon_floor = floor_generator.generate_floor(level_config, GameSession.procedural_game_session.dungeon.get_boss_catalog())
+	GameSession.procedural_game_session.dungeon.record_floor_enemy_count(level_config.level, dungeon_floor.enemies.size())
+	dungeon_floor.id = "dungeon_procedural"
+	_place_dungeon(dungeon_floor)
+	_place_stairs(dungeon_floor)
 	_place_player()
-	_place_enemies(dungeon)
-	_place_items(dungeon)
+	_place_enemies(dungeon_floor)
+	_place_items(dungeon_floor)
 
 
 func _setup_locations() -> void:
 	super._setup_locations()
-	AchievementManager.register_location_bonus(dungeon.id, _clear_bonus)
+	AchievementManager.register_location_bonus(dungeon_floor.id, _clear_bonus)
 
 
-func _place_dungeon(generated_dungeon: Dungeon) -> void:
+func _place_dungeon(generated_dungeon: DungeonFloor) -> void:
 	var floor_terrain_id := SAND_TERRAIN_ID
 	if GameSession.get_procedural_level() >= HARDER_DUNGEON_START_LEVEL:
 		floor_terrain_id = DIRT_TERRAIN_ID
@@ -70,7 +76,7 @@ func _place_dungeon(generated_dungeon: Dungeon) -> void:
 	tile_map_layer.set_cells_terrain_connect(generated_dungeon.floor_arr, DUNGEON_ATLAS_ID, floor_terrain_id)
 
 
-func _place_stairs(generated_dungeon: Dungeon) -> void:
+func _place_stairs(generated_dungeon: DungeonFloor) -> void:
 	stairs_up = _add_stairs(STAIRS_UP_SCENE, generated_dungeon.stairs_up_position)
 	stairs_down = null
 	if generated_dungeon.has_stairs_down():
@@ -92,12 +98,12 @@ func _place_player() -> void:
 	spawn_stairs.place_player(player)
 
 
-func _place_enemies(generated_dungeon: Dungeon) -> void:
+func _place_enemies(generated_dungeon: DungeonFloor) -> void:
 	var level_index := GameSession.get_procedural_level()
 	for index in generated_dungeon.enemies.size():
 		var enemy := generated_dungeon.enemies[index]
 		if enemy.stats.category == EnemyStats.Category.BOSS:
-			AchievementManager.register_generated_boss(level_index, index, enemy)
+			AchievementManager.link_generated_boss(level_index, enemy)
 		if GameSession.is_procedural_enemy_cleared(level_index, index):
 			enemy.free()
 			continue
@@ -108,7 +114,7 @@ func _place_enemies(generated_dungeon: Dungeon) -> void:
 		enemies_root.add_child(enemy)
 
 
-func _place_items(generated_dungeon: Dungeon) -> void:
+func _place_items(generated_dungeon: DungeonFloor) -> void:
 	var level_index := GameSession.get_procedural_level()
 	for index in generated_dungeon.items.size():
 		var item := generated_dungeon.items[index]
@@ -136,9 +142,12 @@ func _world_position(local_position: Vector2) -> Vector2:
 
 
 func _resolve_seed() -> int:
+	var level_config := GameSession.get_procedural_floor_config(GameSession.get_procedural_level())
+	if level_config == null:
+		return GameSession.NO_SEED
 	if seed_value != GameSession.NO_SEED:
 		return seed_value
-	return GameSession.get_or_create_procedural_level_config(GameSession.get_procedural_level()).seed_value
+	return level_config.seed_value
 
 
 func get_start_position() -> Vector2:
@@ -146,16 +155,22 @@ func get_start_position() -> Vector2:
 
 
 func _on_stairs_activated(goes_down: bool) -> void:
+	var previous_level := GameSession.get_procedural_level()
 	if _handle_stair_transition(goes_down):
 		_leave_dungeon()
+		return
+	if GameSession.get_procedural_level() == previous_level:
 		return
 	get_tree().call_deferred("change_scene_to_file", PROCEDURAL_WORLD_SCENE_PATH)
 
 
 func _handle_stair_transition(goes_down: bool) -> bool:
+	var current_level := GameSession.get_procedural_level()
+	if GameSession.get_procedural_floor_config(current_level) == null:
+		return false
 	if goes_down:
-		var next_level_index := GameSession.get_procedural_level() + 1
-		var next_level_config := GameSession.get_or_create_procedural_level_config(next_level_index)
+		var next_level_index := current_level + 1
+		var next_level_config := GameSession.get_procedural_floor_config(next_level_index)
 		if next_level_config == null:
 			return false
 		GameSession.set_procedural_level(next_level_index)

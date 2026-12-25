@@ -16,7 +16,7 @@ probability = 0.15
 
 [resource]
 script = ExtResource("1_gn084")
-name = "Villager"
+name = "Dorfbewohner"
 max_hit_points = 2
 arithmetic = Array[int]([7, 11, 11])
 loot_drops = Array[ExtResource("1_loot")]([SubResource("LootDropDefinition_VillagerPotion")])

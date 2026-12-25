@@ -10,10 +10,37 @@ class WorldWithoutAutoGeneration:
 		pass
 
 
+class SingleBossDungeonGenerator:
+	extends DungeonGenerator
+
+	func generate_dungeon(_catalog: Array[PackedScene] = EnemyGenerator.ENEMY_CATALOG) -> Dungeon:
+		var catalog: Array[PackedScene] = [EnemyGenerator.GOBLIN_BOSS_5_SCENE]
+		return super.generate_dungeon(catalog)
+
+
+class GoblinProceduralSession:
+	extends ProceduralGameSession
+
+	var selected_index := 0
+
+	func _select_dungeon() -> Dungeon:
+		return dungeons[selected_index]
+
+
+var original_procedural_session: ProceduralGameSession
+
+
+func before_each():
+	original_procedural_session = GameSession.procedural_game_session
+	GameSession.procedural_game_session = GoblinProceduralSession.new()
+	GameSession.start_procedural_run()
+
+
 func after_each():
 	GameSession.world_seed = GameSession.NO_SEED
 	GameSession.run_type = GameSession.RunType.CLASSIC
 	GameSession.procedural_game_session.reset_procedural_progression()
+	GameSession.procedural_game_session = original_procedural_session
 	AchievementManager.reset()
 
 
@@ -86,7 +113,7 @@ func test_resolve_seed_uses_the_session_seed():
 	# arrange
 	var world = autofree(ProcGenWorld.new())
 	world.seed_value = GameSession.NO_SEED
-	GameSession.procedural_game_session.procedural_level_configs[1] = LevelConfig.new(1234, Vector2i(80, 80), 3)
+	_set_floor_config(1, FloorConfig.new(1234, Vector2i(80, 80), 3))
 	
 	# act
 	var resolved_seed = world._resolve_seed()
@@ -99,7 +126,7 @@ func test_resolve_level_config_uses_the_session_level_size():
 	# arrange
 	var world = autofree(ProcGenWorld.new())
 	var size := Vector2i(60, 60)
-	GameSession.procedural_game_session.procedural_level_configs[1] = LevelConfig.new(1234, size, 3)
+	_set_floor_config(1, FloorConfig.new(1234, size, 3))
 
 	# act
 	var level_config = world._resolve_level_config()
@@ -111,14 +138,17 @@ func test_resolve_level_config_uses_the_session_level_size():
 
 
 func test_resolve_level_config_seed_override_does_not_change_the_session_configuration():
+	# arrange
 	var world = autofree(ProcGenWorld.new())
 	world.seed_value = 4711
-	GameSession.procedural_game_session.procedural_level_configs[1] = LevelConfig.new(1234, Vector2i(60, 60), 3)
+	_set_floor_config(1, FloorConfig.new(1234, Vector2i(60, 60), 3))
 
+	# act
 	var level_config = world._resolve_level_config()
 
+	# assert
 	assert_eq(level_config.seed_value, 4711)
-	assert_eq(GameSession.procedural_game_session.procedural_level_configs[1].seed_value, 1234)
+	assert_eq(GameSession.get_procedural_floor_config(1).seed_value, 1234)
 
 
 func test_resolve_seed_is_stable_across_worlds():
@@ -137,7 +167,7 @@ func test_resolve_seed_is_stable_across_worlds():
 func test_world_generation_uses_the_session_level_size():
 	# arrange
 	var size := Vector2i(60, 60)
-	GameSession.procedural_game_session.procedural_level_configs[1] = LevelConfig.new(1234, size, 4)
+	_set_floor_config(1, FloorConfig.new(1234, size, 4))
 	var world = _create_world_for_generation()
 	var level_config = world._resolve_level_config()
 
@@ -145,13 +175,13 @@ func test_world_generation_uses_the_session_level_size():
 	world.generate_world(level_config)
 
 	# assert
-	assert_eq(world.dungeon.root_node.size, size)
-	assert_eq(_branch_depth(world.dungeon.root_node), 5)
+	assert_eq(world.dungeon_floor.root_node.size, size)
+	assert_eq(_branch_depth(world.dungeon_floor.root_node), 5)
 
 
 func test_world_places_stairs_at_dungeon_endpoints():
 	# arrange
-	GameSession.procedural_game_session.procedural_level_configs[1] = LevelConfig.new(1234, Vector2i(60, 60), 3)
+	_set_floor_config(1, FloorConfig.new(1234, Vector2i(60, 60), 3))
 	var world = _create_world_for_generation()
 	var level_config = world._resolve_level_config()
 
@@ -161,8 +191,8 @@ func test_world_places_stairs_at_dungeon_endpoints():
 	# assert
 	var stairs_up = world.get_node("Locations/StairsUp")
 	var stairs_down = world.get_node("Locations/StairsDown")
-	var expected_up_position = world.tile_map_layer.to_global(world.tile_map_layer.map_to_local(world.dungeon.start_position))
-	var expected_down_position = world.tile_map_layer.to_global(world.tile_map_layer.map_to_local(world.dungeon.end_position))
+	var expected_up_position = world.tile_map_layer.to_global(world.tile_map_layer.map_to_local(world.dungeon_floor.start_position))
+	var expected_down_position = world.tile_map_layer.to_global(world.tile_map_layer.map_to_local(world.dungeon_floor.end_position))
 	assert_eq(stairs_up.global_position, expected_up_position)
 	assert_eq(stairs_down.global_position, expected_down_position)
 
@@ -172,7 +202,7 @@ func test_final_floor_has_no_down_stair_node_and_spawns_at_up_stairs():
 	GameSession.set_procedural_level(7)
 	GameSession.set_procedural_spawn_at_end(true)
 	var world = _create_world_for_generation()
-	var level_config := LevelConfig.new(4711, Vector2i(44, 27), 3, 7)
+	var level_config := FloorConfig.new(4711, Vector2i(44, 27), 3, 7)
 
 	# act
 	world.generate_world(level_config)
@@ -180,19 +210,19 @@ func test_final_floor_has_no_down_stair_node_and_spawns_at_up_stairs():
 	# assert
 	assert_null(world.get_node_or_null("Locations/StairsDown"))
 	assert_null(world.stairs_down)
-	assert_false(world.dungeon.has_stairs_down())
+	assert_false(world.dungeon_floor.has_stairs_down())
 	assert_eq(world.player.global_position, world.stairs_up.global_position)
 	var final_boss := _find_boss(world, EnemyGenerator.GOBLIN_BOSS_7_SCENE)
 	assert_not_null(final_boss)
 	if final_boss != null:
-		assert_eq(final_boss.position, world._world_position(Vector2(world.dungeon.end_position)))
+		assert_eq(final_boss.position, world._world_position(Vector2(world.dungeon_floor.end_position)))
 
 
 func test_intermediate_boss_floor_can_be_left_without_defeating_boss():
 	# arrange
 	GameSession.set_procedural_level(5)
 	var world = _create_world_for_generation()
-	world.generate_world(LevelConfig.new(4711, Vector2i(44, 27), 3, 5))
+	world.generate_world(FloorConfig.new(4711, Vector2i(44, 27), 3, 5))
 	var boss := _find_boss(world, EnemyGenerator.GOBLIN_BOSS_5_SCENE)
 
 	# act
@@ -211,15 +241,15 @@ func test_generated_boss_floor_registers_its_boss_quest():
 	var world := _create_world_for_generation()
 
 	# act
-	world.generate_world(LevelConfig.new(4711, Vector2i(44, 27), 3, 3))
+	world.generate_world(FloorConfig.new(4711, Vector2i(44, 27), 3, 3))
 
 	# assert
 	var boss := _find_chief(world)
 	assert_not_null(boss)
-	assert_eq(1, AchievementManager.generated_boss_quests.size())
+	assert_eq(3, AchievementManager.generated_boss_quests.size())
 	if boss != null:
 		assert_eq(
-			"generated_boss_3_%d" % boss.get_meta(ProcGenWorld.GENERATED_INDEX_META),
+			"generated_boss_3",
 			boss.get_meta(AchievementManager.GENERATED_BOSS_ACHIEVEMENT_META)
 		)
 
@@ -230,28 +260,28 @@ func test_generated_floor_without_boss_does_not_add_boss_quest():
 	var world := _create_world_for_generation()
 
 	# act
-	world.generate_world(LevelConfig.new(4711, Vector2i(44, 27), 3, 2))
+	world.generate_world(FloorConfig.new(4711, Vector2i(44, 27), 3, 2))
 
 	# assert
-	assert_true(AchievementManager.generated_boss_quests.is_empty())
+	assert_eq(3, AchievementManager.generated_boss_quests.size())
 
 
 func test_revisiting_floor_registers_a_cleared_boss_quest_once():
 	# arrange
 	GameSession.set_procedural_level(3)
 	var first := _create_world_for_generation()
-	first.generate_world(LevelConfig.new(4711, Vector2i(44, 27), 3, 3))
+	first.generate_world(FloorConfig.new(4711, Vector2i(44, 27), 3, 3))
 	var boss := _find_chief(first)
 	var boss_index: int = boss.get_meta(ProcGenWorld.GENERATED_INDEX_META)
 	GameSession.mark_procedural_enemy_cleared(3, boss_index)
 	var revisited := _create_world_for_generation()
 
 	# act
-	revisited.generate_world(LevelConfig.new(4711, Vector2i(44, 27), 3, 3))
+	revisited.generate_world(FloorConfig.new(4711, Vector2i(44, 27), 3, 3))
 
 	# assert
 	assert_null(_find_chief(revisited))
-	assert_eq(1, AchievementManager.generated_boss_quests.size())
+	assert_eq(3, AchievementManager.generated_boss_quests.size())
 
 
 func test_world_uses_progression_size_and_splits(parameters = use_parameters([
@@ -271,26 +301,26 @@ func test_world_uses_progression_size_and_splits(parameters = use_parameters([
 	world.generate_world(level_config)
 
 	# assert
-	assert_eq(world.dungeon.root_node.size, expected_size)
-	assert_eq(_branch_depth(world.dungeon.root_node), expected_depth)
+	assert_eq(world.dungeon_floor.root_node.size, expected_size)
+	assert_eq(_branch_depth(world.dungeon_floor.root_node), expected_depth)
 	assert_ne(world.stairs_up.global_position, world.stairs_down.global_position)
 	assert_eq(world.player.global_position, world.stairs_up.global_position)
-	assert_has(world.dungeon.floor_arr, world.dungeon.stairs_up_position)
-	assert_has(world.dungeon.floor_arr, world.dungeon.stairs_down_position)
-	var floor_tile_data = world.tile_map_layer.get_cell_tile_data(world.dungeon.stairs_up_position)
+	assert_has(world.dungeon_floor.floor_arr, world.dungeon_floor.stairs_up_position)
+	assert_has(world.dungeon_floor.floor_arr, world.dungeon_floor.stairs_down_position)
+	var floor_tile_data = world.tile_map_layer.get_cell_tile_data(world.dungeon_floor.stairs_up_position)
 	assert_not_null(floor_tile_data)
 	if floor_tile_data != null:
 		assert_eq(floor_tile_data.terrain, parameters[3])
-	assert_eq(world.dungeon.id, "dungeon_procedural")
-	assert_gt(world.dungeon.enemies.size(), 0)
-	for enemy in world.dungeon.enemies:
-		assert_eq(enemy.location, world.dungeon.id)
+	assert_eq(world.dungeon_floor.id, "dungeon_procedural")
+	assert_gt(world.dungeon_floor.enemies.size(), 0)
+	for enemy in world.dungeon_floor.enemies:
+		assert_eq(enemy.location, world.dungeon_floor.id)
 		assert_true(enemy.scene_file_path in _enemy_pool_paths(level_config) or (
 			level_config.level == 3 and enemy.scene_file_path == EnemyGenerator.GOBLIN_BOSS_3_SCENE.resource_path
 		))
 
 
-func _enemy_pool_paths(level_config: LevelConfig) -> Array[String]:
+func _enemy_pool_paths(level_config: FloorConfig) -> Array[String]:
 	var paths: Array[String] = []
 	var generator := EnemyGenerator.new()
 	for tier in [Generator.Tier.EASY, Generator.Tier.MEDIUM, Generator.Tier.HARD]:
@@ -302,7 +332,7 @@ func _enemy_pool_paths(level_config: LevelConfig) -> Array[String]:
 func test_location_setup_uses_the_generated_visit_bonus():
 	# arrange
 	var world = _create_world_for_generation()
-	var level_config = LevelConfig.new(4711, Vector2i(40, 23), 4)
+	var level_config = FloorConfig.new(4711, Vector2i(40, 23), 4)
 	world.generate_world(level_config)
 	GameSession.set_procedural_level(41)
 
@@ -310,14 +340,14 @@ func test_location_setup_uses_the_generated_visit_bonus():
 	world._setup_locations()
 
 	# assert
-	assert_eq(world.dungeon.id, "dungeon_procedural")
-	assert_eq(AchievementManager._locations[world.dungeon.id].remaining_enemies.size(), world.dungeon.enemies.size())
-	assert_eq(AchievementManager._locations[world.dungeon.id].bonus, 1000)
+	assert_eq(world.dungeon_floor.id, "dungeon_procedural")
+	assert_eq(AchievementManager._locations[world.dungeon_floor.id].remaining_enemies.size(), world.dungeon_floor.enemies.size())
+	assert_eq(AchievementManager._locations[world.dungeon_floor.id].bonus, 1000)
 
 
 func test_remembered_enemy_and_item_are_not_placed():
 	# arrange
-	GameSession.procedural_game_session.procedural_level_configs[1] = LevelConfig.new(1234, Vector2i(60, 60), 3)
+	_set_floor_config(1, FloorConfig.new(1234, Vector2i(60, 60), 3))
 	var reference = _create_world_for_generation()
 	reference.generate_world(reference._resolve_level_config())
 	var enemy_count = reference.enemies_root.get_child_count()
@@ -338,10 +368,120 @@ func test_remembered_enemy_and_item_are_not_placed():
 		assert_ne(item.get_meta("generated_index"), 0)
 
 
+func test_planned_floor_revisit_preserves_layout_content_and_boss_quest():
+	# arrange
+	seed(4711)
+	GameSession.start_procedural_run()
+	GameSession.set_procedural_level(3)
+	var planned := GameSession.procedural_game_session.dungeon.get_floor_config(3)
+	var first := _create_world_for_generation()
+	first.generate_world(first._resolve_level_config())
+	var chief := _find_chief(first)
+	var chief_index: int = chief.get_meta(ProcGenWorld.GENERATED_INDEX_META)
+	var enemy_signatures := _generated_signatures(first.enemies_root)
+	var item_signatures := _generated_signatures(first.items_root)
+	var item_index: int = item_signatures.keys()[0]
+	AchievementManager.track_enemy_defeat(chief)
+	chief.defeated.emit(chief)
+	GameSession.mark_procedural_item_picked_up(3, item_index)
+	enemy_signatures.erase(chief_index)
+	item_signatures.erase(item_index)
+	first._handle_stair_transition(true)
+	first._handle_stair_transition(false)
+	var revisited := _create_world_for_generation()
+
+	# act
+	revisited.generate_world(revisited._resolve_level_config())
+
+	# assert
+	assert_eq(first.seed_value, planned.seed_value)
+	assert_eq(revisited.seed_value, planned.seed_value)
+	assert_eq(revisited.dungeon_floor.floor_arr, first.dungeon_floor.floor_arr)
+	assert_eq(_generated_signatures(revisited.enemies_root), enemy_signatures)
+	assert_eq(_generated_signatures(revisited.items_root), item_signatures)
+	assert_null(_find_chief(revisited))
+	assert_eq(AchievementManager.generated_boss_quests.size(), 3)
+	assert_eq(AchievementManager.unlocked_achievements.size(), 1)
+	var quest_log := QuestLog.new()
+	assert_eq(quest_log.get_progress(quest_log.quests[2]), Vector2i(1, first.dungeon_floor.enemies.size()))
+	assert_eq(GameSession.get_procedural_level(), 3)
+	assert_eq(revisited.player.global_position, revisited.stairs_down.global_position)
+
+
+func test_generated_floor_records_enemy_count_for_its_quest():
+	# arrange
+	var world := _create_world_for_generation()
+
+	# act
+	world.generate_world(world._resolve_level_config())
+
+	# assert
+	var quest_log := QuestLog.new()
+	var floor_quest := quest_log.quests[0]
+	assert_eq(quest_log.get_progress(floor_quest), Vector2i(0, world.dungeon_floor.enemies.size()))
+	assert_eq(quest_log.get_status(quest_log.quests[1]), QuestLog.Status.OPEN)
+	assert_eq(quest_log.get_progress(quest_log.quests[1]), Vector2i(0, -1))
+
+
+func test_world_uses_selected_dungeon_catalog_and_planned_boss(selection = use_parameters([0, 1])):
+	# arrange
+	var session: GoblinProceduralSession = GameSession.procedural_game_session
+	session.selected_index = selection
+	GameSession.start_procedural_run()
+	GameSession.set_procedural_level(3)
+	var world := _create_world_for_generation()
+	world.seed_value = 4711
+	var expected_folder := "goblins" if selection == 0 else "slimes"
+	var boss_scene: PackedScene = EnemyGenerator.GOBLIN_BOSS_3_SCENE if selection == 0 else EnemyGenerator.SLIME_CATALOG.back()
+
+	# act
+	world.generate_world(world._resolve_level_config())
+
+	# assert
+	var boss := _find_boss(world, boss_scene)
+	assert_not_null(boss)
+	assert_eq(boss.get_meta(AchievementManager.GENERATED_BOSS_ACHIEVEMENT_META), "generated_boss_3")
+	assert_eq(world.stairs_down == null, selection == 1)
+	for enemy in world.enemies_root.get_children():
+		assert_true(enemy.scene_file_path.begins_with("res://procedural/enemies/%s/" % expected_folder))
+	assert_eq(session.dungeon.get_floor_enemy_count(3), world.dungeon_floor.enemies.size())
+
+
+func test_custom_dungeon_catalog_does_not_spawn_unplanned_boss():
+	# arrange
+	_start_single_boss_dungeon()
+	GameSession.set_procedural_level(3)
+	var world := _create_world_for_generation()
+
+	# act
+	world.generate_world(world._resolve_level_config())
+
+	# assert
+	assert_true(world.dungeon_floor.boss_enemy_indices.is_empty())
+	assert_eq(AchievementManager.generated_boss_quests.size(), 1)
+	assert_eq(AchievementManager.generated_boss_quests[0].id, "generated_boss_5")
+
+
+func test_custom_dungeon_catalog_spawns_and_links_planned_final_boss():
+	# arrange
+	_start_single_boss_dungeon()
+	GameSession.set_procedural_level(5)
+	var world := _create_world_for_generation()
+
+	# act
+	world.generate_world(world._resolve_level_config())
+
+	# assert
+	var boss := _find_boss(world, EnemyGenerator.GOBLIN_BOSS_5_SCENE)
+	assert_not_null(boss)
+	assert_eq(boss.get_meta(AchievementManager.GENERATED_BOSS_ACHIEVEMENT_META), "generated_boss_5")
+	assert_null(world.stairs_down)
+
+
 func test_undefeated_chief_returns_after_floor_transition():
 	# arrange
 	GameSession.set_procedural_level(3)
-	GameSession.procedural_game_session.procedural_level_configs[3] = LevelConfig.new(4711, Vector2i(44, 27), 3, 3)
+	_set_floor_config(3, FloorConfig.new(4711, Vector2i(44, 27), 3, 3))
 	var first := _create_world_for_generation()
 	first.generate_world(first._resolve_level_config())
 	var chief := _find_chief(first)
@@ -365,7 +505,7 @@ func test_undefeated_chief_returns_after_floor_transition():
 func test_defeated_chief_stays_gone_and_other_content_keeps_its_state():
 	# arrange
 	GameSession.set_procedural_level(3)
-	GameSession.procedural_game_session.procedural_level_configs[3] = LevelConfig.new(4711, Vector2i(44, 27), 3, 3)
+	_set_floor_config(3, FloorConfig.new(4711, Vector2i(44, 27), 3, 3))
 	var first := _create_world_for_generation()
 	first.generate_world(first._resolve_level_config())
 	var chief := _find_chief(first)
@@ -401,18 +541,18 @@ func test_defeated_chief_stays_gone_and_other_content_keeps_its_state():
 func test_undefeated_final_boss_returns_after_floor_transition():
 	# arrange
 	GameSession.set_procedural_level(7)
-	GameSession.procedural_game_session.procedural_level_configs[7] = LevelConfig.new(
+	_set_floor_config(7, FloorConfig.new(
 		4711,
 		Vector2i(44, 27),
 		3,
 		7
-	)
-	GameSession.procedural_game_session.procedural_level_configs[6] = LevelConfig.new(
+	))
+	_set_floor_config(6, FloorConfig.new(
 		4711,
 		Vector2i(44, 27),
 		3,
 		6
-	)
+	))
 	var first := _create_world_for_generation()
 	first.generate_world(first._resolve_level_config())
 	var boss := _find_boss(first, EnemyGenerator.GOBLIN_BOSS_7_SCENE)
@@ -438,18 +578,18 @@ func test_undefeated_final_boss_returns_after_floor_transition():
 func test_defeated_final_boss_stays_gone_and_other_content_keeps_its_state():
 	# arrange
 	GameSession.set_procedural_level(7)
-	GameSession.procedural_game_session.procedural_level_configs[7] = LevelConfig.new(
+	_set_floor_config(7, FloorConfig.new(
 		4711,
 		Vector2i(44, 27),
 		3,
 		7
-	)
-	GameSession.procedural_game_session.procedural_level_configs[6] = LevelConfig.new(
+	))
+	_set_floor_config(6, FloorConfig.new(
 		4711,
 		Vector2i(44, 27),
 		3,
 		6
-	)
+	))
 	var first := _create_world_for_generation()
 	first.generate_world(first._resolve_level_config())
 	var boss := _find_boss(first, EnemyGenerator.GOBLIN_BOSS_7_SCENE)
@@ -488,21 +628,21 @@ func test_revisited_floor_has_only_the_generated_boss_quest():
 	# arrange
 	GameSession.run_type = GameSession.RunType.PROCEDURAL
 	GameSession.set_procedural_level(3)
-	GameSession.procedural_game_session.procedural_level_configs[3] = LevelConfig.new(
+	_set_floor_config(3, FloorConfig.new(
 		4711,
 		Vector2i(44, 27),
 		3,
 		3
-	)
-	GameSession.procedural_game_session.procedural_level_configs[2] = LevelConfig.new(
+	))
+	_set_floor_config(2, FloorConfig.new(
 		4711,
 		Vector2i(44, 27),
 		3,
 		2
-	)
+	))
 	var first := _create_world_for_generation()
 	first.generate_world(first._resolve_level_config())
-	var boss_index: int = first.dungeon.boss_enemy_indices[0]
+	var boss_index: int = first.dungeon_floor.boss_enemy_indices[0]
 	GameSession.mark_procedural_enemy_cleared(3, boss_index)
 	first._handle_stair_transition(false)
 	var intermediate := _create_world_for_generation()
@@ -514,16 +654,15 @@ func test_revisited_floor_has_only_the_generated_boss_quest():
 	revisited.generate_world(revisited._resolve_level_config())
 
 	# assert
-	assert_has(revisited.dungeon.boss_enemy_indices, boss_index)
+	assert_has(revisited.dungeon_floor.boss_enemy_indices, boss_index)
 	assert_null(_find_boss(revisited, EnemyGenerator.GOBLIN_BOSS_3_SCENE))
-	var quest_log := QuestLog.new(revisited.dungeon.enemies.size(), 3)
+	var quest_log := QuestLog.new()
 	var boss_quests: Array[Quest] = []
 	for quest in quest_log.get_quests():
 		if quest.achievement_id.begins_with("generated_boss_"):
 			boss_quests.append(quest)
-	assert_eq(1, boss_quests.size())
-	if boss_quests.size() == 1:
-		assert_eq("generated_boss_3_%d" % boss_index, boss_quests[0].achievement_id)
+	assert_eq(3, boss_quests.size())
+	assert_eq("generated_boss_3", boss_quests[0].achievement_id)
 
 
 func _find_chief(world: ProcGenWorld) -> Enemy:
@@ -533,8 +672,8 @@ func _find_chief(world: ProcGenWorld) -> Enemy:
 	return null
 
 
-func _quest_in_log(log: QuestLog, id: String) -> Quest:
-	for quest in log.quests:
+func _quest_in_log(quest_log: QuestLog, id: String) -> Quest:
+	for quest in quest_log.quests:
 		if quest.id == id:
 			return quest
 	fail_test("No quest with id '%s'" % id)
@@ -550,7 +689,7 @@ func _generated_signatures(root: Node) -> Dictionary:
 
 func test_defeated_generated_enemy_is_remembered():
 	# arrange
-	GameSession.procedural_game_session.procedural_level_configs[1] = LevelConfig.new(1234, Vector2i(60, 60), 3)
+	_set_floor_config(1, FloorConfig.new(1234, Vector2i(60, 60), 3))
 	var world = _create_world_for_generation()
 	world.generate_world(world._resolve_level_config())
 	var enemy = world.enemies_root.get_child(0)
@@ -572,7 +711,7 @@ func test_defeated_enemy_without_index_is_ignored():
 	world._on_generated_enemy_defeated(loot_enemy)
 
 	# assert
-	assert_false(GameSession.procedural_game_session.cleared_enemies.has(1))
+	assert_false(GameSession.is_procedural_enemy_cleared(1, 0))
 
 
 func test_picked_up_item_that_is_freed_is_remembered():
@@ -611,13 +750,28 @@ func test_picked_up_item_without_index_is_ignored():
 	world._on_item_picked_up(item)
 
 	# assert
-	assert_false(GameSession.procedural_game_session.picked_up_items.has(1))
+	assert_false(GameSession.is_procedural_item_picked_up(1, 0))
 
 
 func _create_world_for_generation() -> ProcGenWorld:
 	var world = PROC_GEN_WORLD_SCENE.instantiate()
 	world.set_script(WorldWithoutAutoGeneration)
 	return add_child_autofree(world)
+
+
+func _set_floor_config(index: int, config: FloorConfig) -> void:
+	var dungeon := GameSession.procedural_game_session.dungeon
+	var configs: Array[FloorConfig] = []
+	for floor_index in range(1, dungeon.get_floor_count() + 1):
+		configs.append(config if floor_index == index else dungeon.get_floor_config(floor_index))
+	GameSession.procedural_game_session.dungeon = Dungeon.new(configs)
+
+
+func _start_single_boss_dungeon() -> void:
+	var original_generator := GameSession.procedural_game_session.dungeon_generator
+	GameSession.procedural_game_session.dungeon_generator = SingleBossDungeonGenerator.new()
+	GameSession.start_procedural_run()
+	GameSession.procedural_game_session.dungeon_generator = original_generator
 
 
 func _activate_stairs_and_wait(world: ProcGenWorld, goes_down: bool) -> void:
@@ -632,7 +786,7 @@ func _find_boss(world: ProcGenWorld, boss_scene: PackedScene) -> Enemy:
 	return null
 
 
-func test_descending_creates_and_enters_next_level():
+func test_descending_enters_the_next_planned_level():
 	# arrange
 	var world = autofree(ProcGenWorld.new())
 
@@ -643,19 +797,34 @@ func test_descending_creates_and_enters_next_level():
 	assert_false(should_end_run)
 	assert_eq(GameSession.procedural_game_session.procedural_level, 2)
 	assert_false(GameSession.procedural_game_session.procedural_spawn_at_end)
-	assert_true(GameSession.procedural_game_session.procedural_level_configs.has(2))
+	assert_not_null(GameSession.get_procedural_floor_config(2))
+
+
+func test_descending_past_the_final_floor_does_not_change_level():
+	# arrange
+	GameSession.set_procedural_level(7)
+	var world: ProcGenWorld = autofree(ProcGenWorld.new())
+	var original_scene := get_tree().current_scene
+
+	# act
+	await _activate_stairs_and_wait(world, true)
+
+	# assert
+	assert_eq(GameSession.get_procedural_level(), 7)
+	assert_eq(get_tree().current_scene, original_scene)
+	assert_push_error("Dungeon floor index is outside the dungeon plan.")
 
 
 func test_ascending_returns_to_previous_level_at_down_stairs():
 	# arrange
 	var world = autofree(ProcGenWorld.new())
 	GameSession.set_procedural_level(7)
-	GameSession.procedural_game_session.procedural_level_configs[6] = LevelConfig.new(
+	_set_floor_config(6, FloorConfig.new(
 		4711,
 		Vector2i(44, 27),
 		3,
 		6
-	)
+	))
 
 	# act
 	var should_end_run = world._handle_stair_transition(false)
@@ -673,7 +842,7 @@ func test_ascending_returns_to_previous_level_at_down_stairs():
 func test_arriving_from_below_spawns_at_last_room():
 	# arrange
 	GameSession.procedural_game_session.procedural_spawn_at_end = true
-	GameSession.procedural_game_session.procedural_level_configs[1] = LevelConfig.new(1234, Vector2i(60, 60), 3)
+	_set_floor_config(1, FloorConfig.new(1234, Vector2i(60, 60), 3))
 	var world = add_child_autofree(PROC_GEN_WORLD_SCENE.instantiate())
 	world.player.global_position = Vector2.ZERO
 
@@ -687,7 +856,7 @@ func test_arriving_from_below_spawns_at_last_room():
 func test_arriving_from_above_spawns_at_first_room():
 	# arrange
 	GameSession.procedural_game_session.procedural_spawn_at_end = false
-	GameSession.procedural_game_session.procedural_level_configs[1] = LevelConfig.new(1234, Vector2i(60, 60), 3)
+	_set_floor_config(1, FloorConfig.new(1234, Vector2i(60, 60), 3))
 	var world = add_child_autofree(PROC_GEN_WORLD_SCENE.instantiate())
 	world.player.global_position = Vector2.ZERO
 

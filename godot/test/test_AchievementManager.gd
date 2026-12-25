@@ -29,7 +29,7 @@ func test_generated_boss_registration_is_idempotent_for_a_floor_enemy_identity()
 	var achievement_id := _register_generated_boss_twice(5, 3, first_boss, revisited_boss)
 
 	# assert
-	assert_eq("generated_boss_5_3", achievement_id)
+	assert_eq("generated_boss_5", achievement_id)
 	assert_eq(1, AchievementManager.generated_boss_quests.size())
 	assert_eq(achievement_id, revisited_boss.get_meta(AchievementManager.GENERATED_BOSS_ACHIEVEMENT_META))
 
@@ -41,7 +41,8 @@ func test_defeating_a_generated_boss_awards_its_bonus_once(parameters = use_para
 ])):
 	# arrange
 	var boss := _create_boss("Goblin-Hauptmann", parameters[0])
-	var achievement_id := AchievementManager.register_generated_boss(5, 3, boss)
+	var achievement_id := AchievementManager.register_planned_boss(5, boss.stats)
+	AchievementManager.link_generated_boss(5, boss)
 	var expected_score: int = boss.stats.get_score() + int(parameters[1])
 
 	# act
@@ -56,7 +57,7 @@ func test_defeating_a_generated_boss_awards_its_bonus_once(parameters = use_para
 func test_reset_clears_generated_boss_quests_and_achievement_records():
 	# arrange
 	var boss := _create_boss("Goblin-Hauptmann", 5)
-	var achievement_id := AchievementManager.register_generated_boss(5, 3, boss)
+	var achievement_id := AchievementManager.register_planned_boss(5, boss.stats)
 
 	# act
 	AchievementManager.reset()
@@ -540,9 +541,10 @@ func _create_boss(display_name: String, level: int) -> Enemy:
 	return enemy
 
 
-func _register_generated_boss_twice(level: int, index: int, first: Enemy, second: Enemy) -> String:
-	var achievement_id := AchievementManager.register_generated_boss(level, index, first)
-	AchievementManager.register_generated_boss(level, index, second)
+func _register_generated_boss_twice(level: int, _index: int, first: Enemy, second: Enemy) -> String:
+	var achievement_id := AchievementManager.register_planned_boss(level, first.stats)
+	AchievementManager.link_generated_boss(level, first)
+	AchievementManager.link_generated_boss(level, second)
 	return achievement_id
 
 

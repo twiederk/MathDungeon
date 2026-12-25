@@ -22,7 +22,7 @@ probability = 0.2
 
 [resource]
 script = ExtResource("1_638kb")
-name = "Skeleton"
+name = "Skelett"
 max_hit_points = 3
 arithmetic = Array[int]([0, 1])
 loot_drops = Array[ExtResource("1_loot")]([SubResource("LootDropDefinition_SkeletonSword"), SubResource("LootDropDefinition_SkeletonHelmet")])
