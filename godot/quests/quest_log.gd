@@ -12,8 +12,8 @@ var _floor_indices: Dictionary[String, int] = {}
 var _dungeon: Dungeon
 
 
-func _init() -> void:
-	if GameSession.run_type == GameSession.RunType.PROCEDURAL:
+func _init(include_procedural_quests: bool = true) -> void:
+	if GameSession.run_type == GameSession.RunType.PROCEDURAL and include_procedural_quests:
 		_initialize_procedural_quests()
 
 
@@ -30,7 +30,10 @@ func _initialize_procedural_quests() -> void:
 func get_quests() -> Array[Quest]:
 	var all_quests := quests.duplicate()
 	if _dungeon != null:
-		all_quests.append_array(AchievementManager.generated_boss_quests)
+		var boss_achievement_prefix := "generated_boss_%s_" % _dungeon.dungeon_id
+		for quest in AchievementManager.generated_boss_quests:
+			if quest.achievement_id.begins_with(boss_achievement_prefix):
+				all_quests.append(quest)
 	return all_quests
 
 

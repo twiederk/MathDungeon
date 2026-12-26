@@ -4,6 +4,8 @@ class_name ProceduralGameSession
 const FIRST_PROCEDURAL_LEVEL := DungeonGenerator.FIRST_PROCEDURAL_LEVEL
 const FIRST_PROCEDURAL_LEVEL_SIZE := DungeonGenerator.FIRST_PROCEDURAL_LEVEL_SIZE
 const FIRST_PROCEDURAL_LEVEL_SPLITS := DungeonGenerator.FIRST_PROCEDURAL_LEVEL_SPLITS
+const GOBLIN_DUNGEON_ID := "goblin"
+const SLIME_DUNGEON_ID := "slime"
 const PROCEDURAL_CLEAR_BONUSES := {3: 500, 4: 1000, 5: 2000}
 const NO_SEED := 0
 
@@ -15,19 +17,32 @@ var dungeon: Dungeon
 var procedural_spawn_at_end: bool = false
 
 
-func start_procedural_run() -> FloorConfig:
+func start_procedural_run() -> bool:
 	reset_procedural_progression()
-	var goblin_dungeon := dungeon_generator.generate_dungeon(EnemyGenerator.ENEMY_CATALOG)
-	var slime_dungeon := dungeon_generator.generate_dungeon(EnemyGenerator.SLIME_CATALOG)
+	var goblin_dungeon := dungeon_generator.generate_dungeon(
+		EnemyGenerator.ENEMY_CATALOG,
+		GOBLIN_DUNGEON_ID
+	)
+	var slime_dungeon := dungeon_generator.generate_dungeon(
+		EnemyGenerator.SLIME_CATALOG,
+		SLIME_DUNGEON_ID
+	)
 	if goblin_dungeon == null or slime_dungeon == null:
-		return null
+		return false
 	dungeons.assign([goblin_dungeon, slime_dungeon])
-	dungeon = _select_dungeon()
-	return get_procedural_floor_config(FIRST_PROCEDURAL_LEVEL)
+	return true
 
 
-func _select_dungeon() -> Dungeon:
-	return dungeons.pick_random()
+func select_dungeon(dungeon_id: String) -> bool:
+	for planned_dungeon in dungeons:
+		if planned_dungeon.dungeon_id != dungeon_id:
+			continue
+		dungeon = planned_dungeon
+		procedural_level = FIRST_PROCEDURAL_LEVEL
+		procedural_spawn_at_end = false
+		return true
+	push_error("Unknown procedural dungeon identity: %s." % dungeon_id)
+	return false
 
 
 func reset_procedural_progression() -> void:
@@ -54,6 +69,9 @@ func is_item_picked_up(level_index: int, generated_index: int) -> bool:
 
 
 func get_procedural_floor_config(level_index: int) -> FloorConfig:
+	if dungeon == null:
+		push_error("No procedural dungeon is active.")
+		return null
 	return dungeon.get_floor_config(level_index)
 
 

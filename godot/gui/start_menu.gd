@@ -17,12 +17,11 @@ func _on_start_generic_button_pressed():
 	GameSession.difficulty_level = GameSession.DifficultyLevel.NORMAL
 	GameSession.game_mode = GameSession.GameMode.NORMAL
 	GameSession.reset()
-	var dungeon_generation_failed := GameSession.start_procedural_run() == null
-	if dungeon_generation_failed:
+	if not GameSession.start_procedural_run():
 		return
 	CharacterManager.start_rpg_character()
 	GameSession.start_run()
-	get_tree().change_scene_to_file("res://procedural/proc_gen_world.tscn")
+	get_tree().change_scene_to_file("res://locations/procedural_overworld.tscn")
 
 
 func _on_highscores_button_pressed():

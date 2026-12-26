@@ -6,8 +6,8 @@ const START_MENU_SCENE = preload("res://gui/start_menu.tscn")
 class FailingProceduralSession:
 	extends ProceduralGameSession
 
-	func start_procedural_run() -> FloorConfig:
-		return null
+	func start_procedural_run() -> bool:
+		return false
 
 
 var original_character: Character
@@ -82,12 +82,14 @@ func test_procedural_start_resets_settings_and_opens_world():
 	assert_eq(GameSession.score, 0)
 	assert_true(AchievementManager.unlocked_achievements.is_empty())
 	assert_false(GameSession.run_active)
+	assert_null(GameSession.procedural_game_session.dungeon)
+	assert_eq(GameSession.procedural_game_session.dungeons.size(), 2)
 	assert_eq(CharacterManager.current.id, CharacterManager.RPG_CHARACTER_ID)
 	assert_eq(CharacterManager.current.inventory.get_weapon_id(), "rpg_weapon_knife")
 	await wait_process_frames(2)
 	assert_not_null(get_tree().current_scene)
 	if get_tree().current_scene != null:
-		assert_eq(get_tree().current_scene.scene_file_path, "res://procedural/proc_gen_world.tscn")
+		assert_eq(get_tree().current_scene.scene_file_path, "res://locations/procedural_overworld.tscn")
 		get_tree().current_scene.queue_free()
 		await wait_process_frames(1)
 

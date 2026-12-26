@@ -1,0 +1,106 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://locations/procedural_overworld.gd" id="1_script"]
+[ext_resource type="TileSet" path="res://procedural/dungeon_tiles.tres" id="2_tiles"]
+[ext_resource type="PackedScene" path="res://procedural/rpg_player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://classic/map_borders.tscn" id="4_borders"]
+[ext_resource type="PackedScene" path="res://quiz/quiz_dialog.tscn" id="5_quiz"]
+[ext_resource type="PackedScene" path="res://gui/stats_sheet.tscn" id="6_stats"]
+[ext_resource type="PackedScene" path="res://gui/pause_gui.tscn" id="7_pause"]
+[ext_resource type="PackedScene" path="res://gui/score_widget.tscn" id="8_score"]
+[ext_resource type="PackedScene" path="res://gui/highscore_rank_widget.tscn" id="9_rank"]
+[ext_resource type="PackedScene" path="res://quests/achievement_popup.tscn" id="10_popup"]
+[ext_resource type="PackedScene" path="res://quests/achievement_badges.tscn" id="11_badges"]
+[ext_resource type="PackedScene" path="res://gui/fireworks_effect.tscn" id="12_fireworks"]
+[ext_resource type="PackedScene" path="res://quests/quest_log_gui.tscn" id="13_quest_log"]
+[ext_resource type="PackedScene" path="res://gui/character_sheet_gui.tscn" id="14_character_sheet"]
+[ext_resource type="PackedScene" path="res://gui/countdown_timer_widget.tscn" id="15_countdown"]
+[ext_resource type="PackedScene" path="res://gui/world_level_title.tscn" id="16_title"]
+[ext_resource type="PackedScene" path="res://locations/dungeon_entrance.tscn" id="17_entrance"]
+
+[node name="ProceduralOverworld" type="Node2D"]
+script = ExtResource("1_script")
+world_title = "Weltkarte"
+
+[node name="TileMapLayer" type="TileMapLayer" parent="."]
+tile_set = ExtResource("2_tiles")
+
+[node name="Locations" type="Node2D" parent="."]
+
+[node name="GoblinEntrance" parent="Locations" instance=ExtResource("17_entrance")]
+position = Vector2(168, 136)
+dungeon_id = "goblin"
+entrance_label = "Goblin-Höhle"
+
+[node name="SlimeEntrance" parent="Locations" instance=ExtResource("17_entrance")]
+position = Vector2(472, 136)
+dungeon_id = "slime"
+entrance_label = "Schleim-Höhle"
+
+[node name="Items" type="Node2D" parent="."]
+
+[node name="Companions" type="Node2D" parent="."]
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+SPEED = 120.0
+
+[node name="MapBorders" parent="." instance=ExtResource("4_borders")]
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="WorldLevelTitle" parent="UI" instance=ExtResource("16_title")]
+
+[node name="QuizDialog" parent="UI" instance=ExtResource("5_quiz")]
+
+[node name="PlayerStatsSheet" parent="UI" instance=ExtResource("6_stats")]
+offset_left = 3.0
+offset_top = 3.0
+offset_right = 3.0
+offset_bottom = 3.0
+
+[node name="PauseGui" parent="UI" instance=ExtResource("7_pause")]
+process_mode = 3
+
+[node name="ScoreWidget" parent="UI" instance=ExtResource("8_score")]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_bottom = 0.0
+offset_left = -40.0
+grow_horizontal = 0
+grow_vertical = 1
+
+[node name="HighscoreRankWidget" parent="UI" instance=ExtResource("9_rank")]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_bottom = 0.0
+offset_left = -40.0
+offset_top = 25.0
+offset_bottom = 25.0
+grow_horizontal = 0
+grow_vertical = 1
+
+[node name="CountdownTimerWidget" parent="UI" instance=ExtResource("15_countdown")]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_bottom = 0.0
+offset_left = -160.0
+offset_right = -120.0
+grow_horizontal = 0
+grow_vertical = 1
+
+[node name="AchievementPopup" parent="UI" instance=ExtResource("10_popup")]
+
+[node name="FireworksEffect" parent="UI" instance=ExtResource("12_fireworks")]
+
+[node name="AchievementBadges" parent="UI" instance=ExtResource("11_badges")]
+offset_left = 455.0
+offset_top = 50.0
+offset_right = 625.0
+offset_bottom = 90.0
+
+[node name="QuestLogGui" parent="UI" instance=ExtResource("13_quest_log")]
+
+[node name="CharacterSheetGui" parent="UI" instance=ExtResource("14_character_sheet")]
+visible = false

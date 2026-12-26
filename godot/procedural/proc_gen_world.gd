@@ -6,7 +6,7 @@ extends WorldLevel
 
 
 const PROCEDURAL_WORLD_SCENE_PATH := "res://procedural/proc_gen_world.tscn"
-const START_MENU_SCENE_PATH := "res://gui/start_gui.tscn"
+const PROCEDURAL_OVERWORLD_SCENE_PATH := "res://locations/procedural_overworld.tscn"
 const STAIRS_UP_SCENE: PackedScene = preload("res://procedural/stairs_up.tscn")
 const STAIRS_DOWN_SCENE: PackedScene = preload("res://procedural/stairs_down.tscn")
 
@@ -103,7 +103,11 @@ func _place_enemies(generated_dungeon: DungeonFloor) -> void:
 	for index in generated_dungeon.enemies.size():
 		var enemy := generated_dungeon.enemies[index]
 		if enemy.stats.category == EnemyStats.Category.BOSS:
-			AchievementManager.link_generated_boss(level_index, enemy)
+			AchievementManager.link_generated_boss(
+				GameSession.procedural_game_session.dungeon.dungeon_id,
+				level_index,
+				enemy
+			)
 		if GameSession.is_procedural_enemy_cleared(level_index, index):
 			enemy.free()
 			continue
@@ -157,7 +161,7 @@ func get_start_position() -> Vector2:
 func _on_stairs_activated(goes_down: bool) -> void:
 	var previous_level := GameSession.get_procedural_level()
 	if _handle_stair_transition(goes_down):
-		_leave_dungeon()
+		_return_to_overworld()
 		return
 	if GameSession.get_procedural_level() == previous_level:
 		return
@@ -185,15 +189,7 @@ func _handle_stair_transition(goes_down: bool) -> bool:
 	return false
 
 
-func _leave_dungeon() -> void:
+func _return_to_overworld() -> void:
 	GameSession.display_state = GameSession.DisplayState.NONE
-	GameSession.stop_run()
-	var has_highscore := HighscoreManager.is_highscore(GameSession.score)
-	var destination := _resolve_procedural_run_end_scene(has_highscore)
-	get_tree().call_deferred("change_scene_to_file", destination)
-
-
-func _resolve_procedural_run_end_scene(has_highscore: bool) -> String:
-	if has_highscore:
-		return NAME_ENTRY_DIALOG_PATH
-	return START_MENU_SCENE_PATH
+	GameSession.set_procedural_spawn_at_end(false)
+	get_tree().call_deferred("change_scene_to_file", PROCEDURAL_OVERWORLD_SCENE_PATH)

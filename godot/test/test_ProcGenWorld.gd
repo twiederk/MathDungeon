@@ -13,18 +13,12 @@ class WorldWithoutAutoGeneration:
 class SingleBossDungeonGenerator:
 	extends DungeonGenerator
 
-	func generate_dungeon(_catalog: Array[PackedScene] = EnemyGenerator.ENEMY_CATALOG) -> Dungeon:
+	func generate_dungeon(
+		_catalog: Array[PackedScene] = EnemyGenerator.ENEMY_CATALOG,
+		dungeon_id: String = ""
+	) -> Dungeon:
 		var catalog: Array[PackedScene] = [EnemyGenerator.GOBLIN_BOSS_5_SCENE]
-		return super.generate_dungeon(catalog)
-
-
-class GoblinProceduralSession:
-	extends ProceduralGameSession
-
-	var selected_index := 0
-
-	func _select_dungeon() -> Dungeon:
-		return dungeons[selected_index]
+		return super.generate_dungeon(catalog, dungeon_id)
 
 
 var original_procedural_session: ProceduralGameSession
@@ -32,13 +26,16 @@ var original_procedural_session: ProceduralGameSession
 
 func before_each():
 	original_procedural_session = GameSession.procedural_game_session
-	GameSession.procedural_game_session = GoblinProceduralSession.new()
+	GameSession.procedural_game_session = ProceduralGameSession.new()
 	GameSession.start_procedural_run()
+	GameSession.select_procedural_dungeon(ProceduralGameSession.GOBLIN_DUNGEON_ID)
 
 
 func after_each():
 	GameSession.world_seed = GameSession.NO_SEED
 	GameSession.run_type = GameSession.RunType.CLASSIC
+	GameSession.game_mode = GameSession.GameMode.NORMAL
+	GameSession.stop_run()
 	GameSession.procedural_game_session.reset_procedural_progression()
 	GameSession.procedural_game_session = original_procedural_session
 	AchievementManager.reset()
@@ -246,10 +243,10 @@ func test_generated_boss_floor_registers_its_boss_quest():
 	# assert
 	var boss := _find_chief(world)
 	assert_not_null(boss)
-	assert_eq(3, AchievementManager.generated_boss_quests.size())
+	assert_eq(4, AchievementManager.generated_boss_quests.size())
 	if boss != null:
 		assert_eq(
-			"generated_boss_3",
+			"generated_boss_goblin_3",
 			boss.get_meta(AchievementManager.GENERATED_BOSS_ACHIEVEMENT_META)
 		)
 
@@ -263,7 +260,7 @@ func test_generated_floor_without_boss_does_not_add_boss_quest():
 	world.generate_world(FloorConfig.new(4711, Vector2i(44, 27), 3, 2))
 
 	# assert
-	assert_eq(3, AchievementManager.generated_boss_quests.size())
+	assert_eq(4, AchievementManager.generated_boss_quests.size())
 
 
 func test_revisiting_floor_registers_a_cleared_boss_quest_once():
@@ -281,7 +278,7 @@ func test_revisiting_floor_registers_a_cleared_boss_quest_once():
 
 	# assert
 	assert_null(_find_chief(revisited))
-	assert_eq(3, AchievementManager.generated_boss_quests.size())
+	assert_eq(4, AchievementManager.generated_boss_quests.size())
 
 
 func test_world_uses_progression_size_and_splits(parameters = use_parameters([
@@ -372,6 +369,7 @@ func test_planned_floor_revisit_preserves_layout_content_and_boss_quest():
 	# arrange
 	seed(4711)
 	GameSession.start_procedural_run()
+	GameSession.select_procedural_dungeon(ProceduralGameSession.GOBLIN_DUNGEON_ID)
 	GameSession.set_procedural_level(3)
 	var planned := GameSession.procedural_game_session.dungeon.get_floor_config(3)
 	var first := _create_world_for_generation()
@@ -400,7 +398,7 @@ func test_planned_floor_revisit_preserves_layout_content_and_boss_quest():
 	assert_eq(_generated_signatures(revisited.enemies_root), enemy_signatures)
 	assert_eq(_generated_signatures(revisited.items_root), item_signatures)
 	assert_null(_find_chief(revisited))
-	assert_eq(AchievementManager.generated_boss_quests.size(), 3)
+	assert_eq(AchievementManager.generated_boss_quests.size(), 4)
 	assert_eq(AchievementManager.unlocked_achievements.size(), 1)
 	var quest_log := QuestLog.new()
 	assert_eq(quest_log.get_progress(quest_log.quests[2]), Vector2i(1, first.dungeon_floor.enemies.size()))
@@ -425,14 +423,16 @@ func test_generated_floor_records_enemy_count_for_its_quest():
 
 func test_world_uses_selected_dungeon_catalog_and_planned_boss(selection = use_parameters([0, 1])):
 	# arrange
-	var session: GoblinProceduralSession = GameSession.procedural_game_session
-	session.selected_index = selection
+	var session: ProceduralGameSession = GameSession.procedural_game_session
 	GameSession.start_procedural_run()
+	var dungeon_id := ProceduralGameSession.GOBLIN_DUNGEON_ID if selection == 0 else ProceduralGameSession.SLIME_DUNGEON_ID
+	GameSession.select_procedural_dungeon(dungeon_id)
 	GameSession.set_procedural_level(3)
 	var world := _create_world_for_generation()
 	world.seed_value = 4711
 	var expected_folder := "goblins" if selection == 0 else "slimes"
 	var boss_scene: PackedScene = EnemyGenerator.GOBLIN_BOSS_3_SCENE if selection == 0 else EnemyGenerator.SLIME_CATALOG.back()
+	var expected_achievement_id := "generated_boss_%s_3" % session.dungeon.dungeon_id
 
 	# act
 	world.generate_world(world._resolve_level_config())
@@ -440,7 +440,10 @@ func test_world_uses_selected_dungeon_catalog_and_planned_boss(selection = use_p
 	# assert
 	var boss := _find_boss(world, boss_scene)
 	assert_not_null(boss)
-	assert_eq(boss.get_meta(AchievementManager.GENERATED_BOSS_ACHIEVEMENT_META), "generated_boss_3")
+	assert_eq(
+		boss.get_meta(AchievementManager.GENERATED_BOSS_ACHIEVEMENT_META),
+		expected_achievement_id
+	)
 	assert_eq(world.stairs_down == null, selection == 1)
 	for enemy in world.enemies_root.get_children():
 		assert_true(enemy.scene_file_path.begins_with("res://procedural/enemies/%s/" % expected_folder))
@@ -458,8 +461,9 @@ func test_custom_dungeon_catalog_does_not_spawn_unplanned_boss():
 
 	# assert
 	assert_true(world.dungeon_floor.boss_enemy_indices.is_empty())
-	assert_eq(AchievementManager.generated_boss_quests.size(), 1)
-	assert_eq(AchievementManager.generated_boss_quests[0].id, "generated_boss_5")
+	assert_eq(AchievementManager.generated_boss_quests.size(), 2)
+	assert_eq(AchievementManager.generated_boss_quests[0].id, "generated_boss_goblin_5")
+	assert_eq(AchievementManager.generated_boss_quests[1].id, "generated_boss_slime_5")
 
 
 func test_custom_dungeon_catalog_spawns_and_links_planned_final_boss():
@@ -474,7 +478,10 @@ func test_custom_dungeon_catalog_spawns_and_links_planned_final_boss():
 	# assert
 	var boss := _find_boss(world, EnemyGenerator.GOBLIN_BOSS_5_SCENE)
 	assert_not_null(boss)
-	assert_eq(boss.get_meta(AchievementManager.GENERATED_BOSS_ACHIEVEMENT_META), "generated_boss_5")
+	assert_eq(
+		boss.get_meta(AchievementManager.GENERATED_BOSS_ACHIEVEMENT_META),
+		"generated_boss_goblin_5"
+	)
 	assert_null(world.stairs_down)
 
 
@@ -662,7 +669,7 @@ func test_revisited_floor_has_only_the_generated_boss_quest():
 		if quest.achievement_id.begins_with("generated_boss_"):
 			boss_quests.append(quest)
 	assert_eq(3, boss_quests.size())
-	assert_eq("generated_boss_3", boss_quests[0].achievement_id)
+	assert_eq("generated_boss_goblin_3", boss_quests[0].achievement_id)
 
 
 func _find_chief(world: ProcGenWorld) -> Enemy:
@@ -764,13 +771,16 @@ func _set_floor_config(index: int, config: FloorConfig) -> void:
 	var configs: Array[FloorConfig] = []
 	for floor_index in range(1, dungeon.get_floor_count() + 1):
 		configs.append(config if floor_index == index else dungeon.get_floor_config(floor_index))
-	GameSession.procedural_game_session.dungeon = Dungeon.new(configs)
+	var updated_dungeon := Dungeon.new(configs)
+	updated_dungeon.dungeon_id = dungeon.dungeon_id
+	GameSession.procedural_game_session.dungeon = updated_dungeon
 
 
 func _start_single_boss_dungeon() -> void:
 	var original_generator := GameSession.procedural_game_session.dungeon_generator
 	GameSession.procedural_game_session.dungeon_generator = SingleBossDungeonGenerator.new()
 	GameSession.start_procedural_run()
+	GameSession.select_procedural_dungeon(ProceduralGameSession.GOBLIN_DUNGEON_ID)
 	GameSession.procedural_game_session.dungeon_generator = original_generator
 
 
@@ -899,35 +909,44 @@ func test_spawn_stair_activates_after_player_leaves_and_reenters():
 	assert_signal_emitted_with_parameters(stairs, "activated", [false])
 
 
-func test_first_level_up_stairs_end_the_run():
+func test_first_level_up_stairs_return_to_overworld_without_ending_the_run():
 	# arrange
-	var world = autofree(ProcGenWorld.new())
+	GameSession.game_mode = GameSession.GameMode.TIMED_RUN
+	GameSession.start_run()
+	var selected_dungeon := GameSession.procedural_game_session.dungeon
+	var world := _create_world_for_generation()
 
 	# act
-	var should_end_run = world._handle_stair_transition(false)
+	await _activate_stairs_and_wait(world, false)
 
 	# assert
-	assert_true(should_end_run)
+	assert_eq(get_tree().current_scene.scene_file_path, "res://locations/procedural_overworld.tscn")
+	assert_true(GameSession.run_active)
+	assert_same(GameSession.procedural_game_session.dungeon, selected_dungeon)
 	assert_eq(GameSession.procedural_game_session.procedural_level, ProceduralGameSession.FIRST_PROCEDURAL_LEVEL)
+	var overworld: Node2D = get_tree().current_scene as Node2D
+	var arrival: Node2D = overworld.get_node("Locations/GoblinEntrance") as Node2D
+	assert_true(arrival.get("_ignore_player_until_exit"))
+	overworld.queue_free()
+	await wait_process_frames(1)
 
 
-func test_procedural_run_end_routes_by_highscore_eligibility():
+func test_intermediate_up_stairs_still_load_the_previous_dungeon_floor():
 	# arrange
-	var world = autofree(ProcGenWorld.new())
+	GameSession.set_procedural_level(2)
+	var active_dungeon := GameSession.procedural_game_session.dungeon
+	var world := _create_world_for_generation()
 
 	# act
-	var destinations = _get_run_end_destinations(world)
+	await _activate_stairs_and_wait(world, false)
 
 	# assert
-	assert_eq(destinations["highscore"], world.NAME_ENTRY_DIALOG_PATH)
-	assert_eq(destinations["menu"], "res://gui/start_gui.tscn")
-
-
-func _get_run_end_destinations(world: ProcGenWorld) -> Dictionary:
-	return {
-		"highscore": world._resolve_procedural_run_end_scene(true),
-		"menu": world._resolve_procedural_run_end_scene(false)
-	}
+	assert_eq(get_tree().current_scene.scene_file_path, "res://procedural/proc_gen_world.tscn")
+	assert_eq(GameSession.get_procedural_level(), 1)
+	assert_true(GameSession.is_procedural_spawn_at_end())
+	assert_same(GameSession.procedural_game_session.dungeon, active_dungeon)
+	get_tree().current_scene.queue_free()
+	await wait_process_frames(1)
 
 
 func _branch_depth(branch: Branch) -> int:

@@ -2,6 +2,7 @@ class_name QuestLogGui
 extends Control
 
 const QUEST_ROW_SCENE := preload("res://quests/quest_row.tscn")
+const PROCEDURAL_OVERWORLD_SCENE_PATH := "res://locations/procedural_overworld.tscn"
 
 
 @onready var quest_list: VBoxContainer = $PanelContainer/MarginContainer/VBoxContainer/ScrollContainer/QuestList
@@ -62,6 +63,12 @@ func _create_quest_log(dungeon: DungeonFloor = null) -> QuestLog:
 		return QuestLog.new()
 
 	if dungeon == null:
+		var current_scene := get_tree().current_scene
+		if (
+			current_scene != null
+			and current_scene.scene_file_path == PROCEDURAL_OVERWORLD_SCENE_PATH
+		):
+			return QuestLog.new(false)
 		push_error("Procedural quest log requires an active generated dungeon.")
 		return null
 
