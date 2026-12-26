@@ -1,2 +1,0 @@
-class_name Nether
-extends ClassicWorld
