@@ -57,15 +57,15 @@ The system SHALL, at startup, create and save a default character (id "000", nam
 - **THEN** a character "Steve" is created and active
 
 ### Requirement: Character selection and reload
-The system SHALL reload the active character from its save file and restore it to full hit points when the start menu opens. "Character wechseln" SHALL load the next saved character in list order (wrapping around) and heal it. A character created in the creation dialog SHALL be saved with an unused 3-digit id and become active.
+The system SHALL reload the active character from its save file and restore it to full hit points when the start menu opens. A character created in the creation dialog SHALL be saved with an unused 3-digit id and become active. The start menu SHALL NOT offer character switching.
 
 #### Scenario: Returning to the menu
 - **WHEN** the start menu opens
 - **THEN** the character is reloaded from disk and has full hit points
 
 #### Scenario: Switching
-- **WHEN** the last character in the list is active and the switch button is pressed
-- **THEN** the first character becomes active
+- **WHEN** the start menu opens
+- **THEN** there is no control to switch the active saved character
 
 ### Requirement: Generic mode character
 The system SHALL start a generic (procedural) game with a freshly created character named "Steve" with id "rpg_default" and a starting knife, saved to its own file, leaving other characters unchanged.
