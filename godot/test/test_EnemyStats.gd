@@ -1,22 +1,5 @@
 extends GutTest
 
-var zombie_stats: EnemyStats
-var skeleton_stats: EnemyStats
-var piglin_stats: EnemyStats
-var spider_stats: EnemyStats
-var enderman_stats: EnemyStats
-var enderdragon_stats: EnemyStats
-
-
-func before_each():
-	zombie_stats = load("res://enemies/zombie_stats.tres")
-	skeleton_stats = load("res://enemies/skeleton_stats.tres")
-	piglin_stats = load("res://enemies/piglin_stats.tres")
-	spider_stats = load("res://enemies/spider_stats.tres")
-	enderman_stats = load("res://enemies/enderman_stats.tres")
-	enderdragon_stats = load("res://enemies/enderdragon_stats.tres")
-
-
 func test_enemy_level_defaults_to_one():
 	# arrange
 	var stats := EnemyStats.new()
@@ -71,117 +54,6 @@ func test_healing_potion_uses_all_levels_sentinel():
 
 func after_each():
 	GameSession.difficulty_level = GameSession.DifficultyLevel.NORMAL
-	zombie_stats = null
-	skeleton_stats = null
-	piglin_stats = null
-	spider_stats = null
-	enderman_stats = null
-	enderdragon_stats = null
-
-
-func test_zombie_stats_score():
-	# act
-	var actual_score = zombie_stats.get_score()
-	
-	# assert
-	assert_eq(actual_score, 8)
-
-
-func test_skeleton_stats_score():
-	# act
-	var actual_score = skeleton_stats.get_score()
-	
-	# assert
-	assert_eq(actual_score, 12)
-
-
-func test_piglin_stats_score():
-	# act
-	var actual_score = piglin_stats.get_score()
-	
-	# assert
-	assert_eq(actual_score, 28)
-
-
-func test_spider_stats_score():
-	# act
-	var actual_score = spider_stats.get_score()
-	
-	# assert
-	assert_eq(actual_score, 136)
-
-
-func test_enderman_stats_score():
-	# act
-	var actual_score = enderman_stats.get_score()
-	
-	# assert
-	assert_eq(actual_score, 212)
-
-
-func _get_slime_stats_snapshot(stats: EnemyStats) -> Dictionary:
-	return {
-		"max_hit_points": stats.get_max_hit_points(),
-		"damage": stats.get_damage(),
-		"max_number": stats.get_max_number(),
-		"arithmetic": stats.get_arithmetic(),
-		"time_limit": stats.get_time_limit(),
-		"armor": stats.get_armor()
-	}
-
-
-func test_enderdragon_stats_score():
-	# act
-	var actual_score = enderdragon_stats.get_score()
-	
-	# assert
-	assert_eq(actual_score, 254)
-
-
-func test_zombie_stats_score_hard():
-	# arrange
-	GameSession.difficulty_level = GameSession.DifficultyLevel.HARD
-	
-	# act
-	var actual_score = zombie_stats.get_score()
-	
-	# assert
-	assert_eq(actual_score, 130)
-
-
-func test_spider_stats_score_hard():
-	# arrange
-	GameSession.difficulty_level = GameSession.DifficultyLevel.HARD
-	
-	# act
-	var actual_score = spider_stats.get_score()
-	
-	# assert
-	assert_eq(actual_score, 184)
-
-
-func test_enderdragon_stats_score_hard():
-	# arrange
-	GameSession.difficulty_level = GameSession.DifficultyLevel.HARD
-	
-	# act
-	var actual_score = enderdragon_stats.get_score()
-	
-	# assert
-	assert_eq(actual_score, 284)
-
-
-func test_zombie_stats_hard_values():
-	# arrange
-	GameSession.difficulty_level = GameSession.DifficultyLevel.HARD
-	
-	# assert
-	assert_eq(zombie_stats.get_max_hit_points(), 3)
-	assert_eq(zombie_stats.get_max_number(), 40)
-	assert_eq(zombie_stats.get_time_limit(), 30)
-	assert_true(zombie_stats.has_time_limit())
-	assert_eq(zombie_stats.get_damage(), 1)
-	assert_eq(zombie_stats.get_armor(), 0)
 
 
 func test_unset_hard_values_fall_back_to_normal():
@@ -255,27 +127,6 @@ func test_get_hurt_sound_returns_one_of_the_configured_sounds():
 	
 	# assert
 	assert_has(stats.hurt_sounds, actual_sound)
-
-
-func test_all_non_projectile_stats_define_hurt_sounds():
-	# arrange
-	var projectiles := ["arrow_stats", "fireball_stats", "blaze_fireball_stats"]
-	var dir := DirAccess.open("res://enemies")
-	var without_sounds: Array[String] = []
-	for file_name in dir.get_files():
-		if not file_name.ends_with("_stats.tres"):
-			continue
-		if file_name.get_basename() in projectiles:
-			continue
-		var stats: EnemyStats = load("res://enemies/" + file_name)
-		if stats.hurt_sounds.is_empty():
-			without_sounds.append(file_name)
-	
-	# act
-	var actual_count = without_sounds.size()
-	
-	# assert
-	assert_eq(actual_count, 0, "stats without hurt_sounds: %s" % [without_sounds])
 
 
 func test_get_death_sound_falls_back_to_default_when_empty():

@@ -4,8 +4,6 @@ class_name Character
 const PORTRAIT_CATALOG: PortraitCatalog = preload("res://characters/portrait_catalog.tres")
 const HIT_EFFECT_SCENE: PackedScene = preload("res://enemies/hit_effect.tscn")
 const WOLF_DAMAGE: int = 1
-const EYE_OF_ENDER_ID: String = "eye_of_ender"
-const LIGHTER_ID: String = "lighter"
 
 signal damage_changed
 signal armor_changed
@@ -78,21 +76,6 @@ func get_companion_count(companion_type: String) -> int:
 
 func get_armor() -> int:
 	return _base_armor + inventory.get_armor_value()
-
-
-func get_eyes_of_ender_count() -> int:
-	var count := 0
-	for good in inventory.goods:
-		if good.id == EYE_OF_ENDER_ID:
-			count += 1
-	return count
-
-
-func has_lighter() -> bool:
-	for good in inventory.goods:
-		if good.id == LIGHTER_ID:
-			return true
-	return false
 
 
 func equip_good(resource: GoodResource) -> void:

@@ -30,17 +30,6 @@ func test_reset():
 	assert_eq(0, GameSession.score)
 
 
-func test_reset_restores_the_start_spawn_point():
-	# arrange
-	GameSession.spawn_point = GameSession.SpawnPoint.NETHER_PORTAL
-	
-	# act
-	GameSession.reset()
-	
-	# assert
-	assert_eq(GameSession.spawn_point, GameSession.SpawnPoint.START)
-
-
 func test_reset_restores_classic_run_type():
 	# arrange
 	GameSession.run_type = GameSession.RunType.PROCEDURAL

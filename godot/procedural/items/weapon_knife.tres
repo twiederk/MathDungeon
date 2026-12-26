@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="WeaponResource" format=3 uid="uid://bajcvdtmx1271"]
 
 [ext_resource type="Texture2D" path="res://procedural/items/weapon_knife_atlas_texture.tres" id="1_rxi6j"]
-[ext_resource type="Script" uid="uid://cga2gx46clmmh" path="res://items/weapon_resource.gd" id="2_hexni"]
+[ext_resource type="Script" uid="uid://cga2gx46clmmh" path="res://procedural/items/weapon_resource.gd" id="2_hexni"]
 
 [resource]
 script = ExtResource("2_hexni")

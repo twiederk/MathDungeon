@@ -14,12 +14,6 @@ enum DisplayState {
 	CHARACTER_SHEET
 }
 
-enum SpawnPoint {
-	START,
-	NETHER_PORTAL,
-	CAVE_ENTRANCE
-}
-
 enum GameMode {
 	NORMAL,
 	TIMED_RUN
@@ -43,7 +37,6 @@ signal run_time_expired
 
 
 var difficulty_level: DifficultyLevel = DifficultyLevel.NORMAL
-var spawn_point: SpawnPoint = SpawnPoint.START
 var world_seed: int = NO_SEED
 var procedural_game_session := ProceduralGameSession.new()
 var highscore_rank: int = HighscoreManager.NO_RANK
@@ -93,7 +86,6 @@ func reset() -> void:
 	correct_answers = 0
 	highscore_rank = HighscoreManager.NO_RANK
 	display_state = DisplayState.NONE
-	spawn_point = SpawnPoint.START
 	world_seed = NO_SEED
 	run_type = RunType.CLASSIC
 	procedural_game_session.reset_procedural_progression()
@@ -175,14 +167,6 @@ func is_hard() -> bool:
 
 func is_simulation_running() -> bool:
 	return display_state == DisplayState.NONE
-
-
-func spawns_at_nether_portal() -> bool:
-	return spawn_point == SpawnPoint.NETHER_PORTAL
-
-
-func spawns_at_cave_entrance() -> bool:
-	return spawn_point == SpawnPoint.CAVE_ENTRANCE
 
 
 func toggle_difficulty_level() -> void:

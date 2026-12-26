@@ -143,47 +143,6 @@ func test_get_damage_ignores_unknown_companion_types():
 	assert_eq(1, result, "Unknown companion types contribute no damage")
 
 
-func test_get_eyes_of_ender_count_counts_matching_goods():
-	# act
-	character.equip_good(_good("eye_of_ender"))
-
-	# assert
-	assert_eq(1, character.get_eyes_of_ender_count())
-
-
-func test_equipping_a_second_eye_notifies_inventory_change():
-	# arrange
-	character.equip_good(_good("eye_of_ender"))
-	watch_signals(character.inventory)
-
-	# act
-	character.equip_good(_good("eye_of_ender"))
-
-	# assert
-	assert_eq(character.get_eyes_of_ender_count(), 2)
-	assert_signal_emitted(character.inventory, "changed")
-
-
-func test_has_lighter_false_without_pickup():
-	# act
-	var result = character.has_lighter()
-
-	# assert
-	assert_false(result)
-
-
-func test_equip_good_grants_lighter_and_notifies_inventory_change():
-	# arrange
-	watch_signals(character.inventory)
-
-	# act
-	character.equip_good(_good("lighter"))
-
-	# assert
-	assert_true(character.has_lighter())
-	assert_signal_emitted(character.inventory, "changed")
-
-
 func _weapon(id: String, damage: int) -> WeaponResource:
 	var resource := WeaponResource.new()
 	resource.id = id

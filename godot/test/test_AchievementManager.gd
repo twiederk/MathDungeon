@@ -54,48 +54,6 @@ func test_reset_clears_generated_boss_quests_and_achievement_records():
 	assert_false(AchievementManager.ACHIEVEMENTS.has(achievement_id))
 
 
-func test_classic_goods_do_not_unlock_achievements(parameters = use_parameters([
-	["eye_of_ender", 4],
-	["eye_of_ender", 8],
-	["eye_of_ender", 12],
-	["lighter", 1]
-])):
-	# arrange
-	var good := _create_good(parameters[0])
-	for i in range(parameters[1] - 1):
-		CharacterManager.current.equip_good(good)
-
-	# act
-	CharacterManager.current.equip_good(good)
-
-	# assert
-	assert_true(AchievementManager.unlocked_achievements.is_empty())
-
-
-func test_dragon_defeat_does_not_unlock_a_classic_achievement():
-	# arrange
-	var enemy := _create_enemy("")
-	enemy.stats.name = "Ender Dragon"
-
-	# act
-	AchievementManager.track_enemy_defeat(enemy)
-
-	# assert
-	assert_true(AchievementManager.unlocked_achievements.is_empty())
-
-
-func test_nether_scene_loads_without_an_achievement():
-	# arrange
-	var scene := load("res://classic/nether.tscn") as PackedScene
-	var nether := scene.instantiate()
-
-	# act
-	add_child_autofree(nether)
-
-	# assert
-	assert_true(AchievementManager.unlocked_achievements.is_empty())
-
-
 func test_register_locations_counts_enemies_per_location():
 	# arrange
 	var enemies = [_create_enemy("dungeon_0"), _create_enemy("dungeon_0"), _create_enemy("dungeon_1")]
@@ -173,19 +131,6 @@ func test_clearing_the_same_dungeon_again_awards_the_bonus_again():
 	
 	# assert
 	assert_eq(1000, GameSession.score)
-
-
-func test_clearing_a_classic_location_does_not_award_a_bonus():
-	# arrange
-	var enemy = _create_enemy("woodland_mansion")
-	AchievementManager.register_locations([enemy])
-	
-	# act
-	AchievementManager.track_enemy_defeat(enemy)
-	
-	# assert
-	assert_eq(0, GameSession.score)
-	assert_true(AchievementManager.unlocked_achievements.is_empty())
 
 
 func test_defeat_before_last_does_not_unlock():
@@ -524,10 +469,3 @@ func _defeat_generated_boss_with_duplicate_tracking(boss: Enemy) -> void:
 	GameSession.add_score(boss.stats.get_score())
 	AchievementManager.track_enemy_defeat(boss)
 	AchievementManager.track_enemy_defeat(boss)
-
-
-func _create_good(id: String) -> GoodResource:
-	var resource := GoodResource.new()
-	resource.id = id
-	resource.name = id
-	return resource

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b2d8hpoppf5tu"]
 
-[ext_resource type="Script" uid="uid://5nfmr5l4hlxx" path="res://items/sword.gd" id="1_13vqd"]
+[ext_resource type="Script" uid="uid://5nfmr5l4hlxx" path="res://procedural/items/sword.gd" id="1_13vqd"]
 [ext_resource type="Resource" uid="uid://4jr4va2x27de" path="res://procedural/items/weapon_morning_star.tres" id="2_13vqd"]
 [ext_resource type="Texture2D" uid="uid://cf4iuxthgmri1" path="res://procedural/items/weapon_morning_star_atlas_texture.tres" id="3_13vqd"]
 

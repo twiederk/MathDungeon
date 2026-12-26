@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://4vggj7svrl5d"]
 
-[ext_resource type="Script" uid="uid://dn7kamtch0e63" path="res://items/healing_potion.gd" id="1_potion"]
+[ext_resource type="Script" uid="uid://dn7kamtch0e63" path="res://procedural/items/healing_potion.gd" id="1_potion"]
 [ext_resource type="Texture2D" path="res://procedural/items/healing_potion_atlas_texture.tres" id="2_items"]
 [ext_resource type="Resource" uid="uid://c42h82wid2d55" path="res://procedural/items/healing_potion_good.tres" id="3_good"]
 

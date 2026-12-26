@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c0a6ej4qy6kxb"]
 
-[ext_resource type="Script" uid="uid://5nfmr5l4hlxx" path="res://items/sword.gd" id="1_s4n1b"]
+[ext_resource type="Script" uid="uid://5nfmr5l4hlxx" path="res://procedural/items/sword.gd" id="1_s4n1b"]
 [ext_resource type="Resource" uid="uid://bajcvdtmx1271" path="res://procedural/items/weapon_knife.tres" id="2_s4n1b"]
 [ext_resource type="Texture2D" uid="uid://dl4g5lbcejdf3" path="res://procedural/items/weapon_knife_atlas_texture.tres" id="3_vskc0"]
 

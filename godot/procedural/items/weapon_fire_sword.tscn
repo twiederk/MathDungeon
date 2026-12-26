@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cambgr1t0lrsn"]
 
-[ext_resource type="Script" uid="uid://5nfmr5l4hlxx" path="res://items/sword.gd" id="1_sword"]
+[ext_resource type="Script" uid="uid://5nfmr5l4hlxx" path="res://procedural/items/sword.gd" id="1_sword"]
 [ext_resource type="Resource" path="res://procedural/items/weapon_fire_sword.tres" id="2_weapon"]
 [ext_resource type="Texture2D" uid="uid://cwxs3uwlbxdwj" path="res://procedural/items/weapon_fire_sword_atlas_texture.tres" id="3_icon"]
 

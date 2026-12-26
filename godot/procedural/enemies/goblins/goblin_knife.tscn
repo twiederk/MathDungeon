@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://enemies/enemy.gd" id="1"]
+[ext_resource type="Script" path="res://procedural/enemies/enemy.gd" id="1"]
 [ext_resource type="Resource" path="res://procedural/enemies/goblins/goblin_knife_stats.tres" id="2"]
 [ext_resource type="Texture2D" path="res://procedural/enemies/goblins/goblin_knife.png" id="3"]
 

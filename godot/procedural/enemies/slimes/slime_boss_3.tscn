@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cnimi770mique"]
 
-[ext_resource type="Script" uid="uid://b7x46e8sw1gka" path="res://enemies/enemy.gd" id="1_8xmly"]
+[ext_resource type="Script" uid="uid://b7x46e8sw1gka" path="res://procedural/enemies/enemy.gd" id="1_8xmly"]
 [ext_resource type="Resource" uid="uid://d4kht6c8b8i8x" path="res://procedural/enemies/slimes/slime_boss_3_stats.tres" id="2_v3a60"]
 [ext_resource type="Texture2D" uid="uid://dmymowflqkyqd" path="res://procedural/enemies/slimes/slime_boss.png" id="3_v3a60"]
 
