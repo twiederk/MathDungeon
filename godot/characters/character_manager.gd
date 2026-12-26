@@ -7,19 +7,7 @@ const RPG_CHARACTER_ID: String = "rpg_default"
 const RPG_CHARACTER_NAME: String = "Spieler"
 const RPG_STARTING_WEAPON: WeaponResource = preload("res://procedural/items/weapon_knife.tres")
 
-signal eyes_of_ender_changed
-signal has_lighter_changed
-
-
-var current: Character:
-	set(value):
-		if current != null:
-			current.eyes_of_ender_changed.disconnect(_on_eyes_of_ender_changed)
-			current.has_lighter_changed.disconnect(_on_has_lighter_changed)
-		current = value
-		if current != null:
-			current.eyes_of_ender_changed.connect(_on_eyes_of_ender_changed)
-			current.has_lighter_changed.connect(_on_has_lighter_changed)
+var current: Character
 
 
 func _ready() -> void:
@@ -50,11 +38,3 @@ func _create_rpg_character() -> Character:
 	character.inventory.equip_weapon(RPG_STARTING_WEAPON)
 	character.id = RPG_CHARACTER_ID
 	return character
-
-
-func _on_eyes_of_ender_changed() -> void:
-	eyes_of_ender_changed.emit()
-
-
-func _on_has_lighter_changed() -> void:
-	has_lighter_changed.emit()

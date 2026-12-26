@@ -24,55 +24,15 @@ func after_each():
 
 
 
-func test_unlocking_the_achievement_completes_the_quest():
+func test_classic_run_has_no_quests():
 	# arrange
-	var quest = _quest("lighter")
-	
+	GameSession.run_type = GameSession.RunType.CLASSIC
+
 	# act
-	CharacterManager.current.equip_good(_create_good("lighter"))
-	
+	var classic_quest_log := QuestLog.new()
+
 	# assert
-	assert_eq(QuestLog.Status.COMPLETED, quest_log.get_status(quest))
-	assert_true(quest_log.is_completed(quest))
-
-
-func test_reset_reopens_all_quests():
-	# arrange
-	CharacterManager.current.equip_good(_create_good("lighter"))
-	for i in 12:
-		CharacterManager.current.equip_good(_create_good("eye_of_ender"))
-	
-	# act
-	AchievementManager.reset()
-	
-	# assert
-	assert_eq(QuestLog.Status.OPEN, quest_log.get_status(_quest("lighter")))
-	assert_eq(QuestLog.Status.OPEN, quest_log.get_status(_quest("eyes_of_ender")))
-
-
-func test_progress_of_a_counting_quest():
-	# arrange
-	var quest = _quest("eyes_of_ender")
-	
-	# act
-	for i in 7:
-		CharacterManager.current.equip_good(_create_good("eye_of_ender"))
-	
-	# assert
-	assert_eq(Vector2i(7, 12), quest_log.get_progress(quest))
-	assert_true(quest_log.has_progress_bar(quest))
-
-
-func test_progress_is_capped_at_the_target():
-	# arrange
-	var quest = _quest("eyes_of_ender")
-	
-	# act
-	for i in 15:
-		CharacterManager.current.equip_good(_create_good("eye_of_ender"))
-	
-	# assert
-	assert_eq(Vector2i(12, 12), quest_log.get_progress(quest))
+	assert_true(classic_quest_log.get_quests().is_empty())
 
 
 func test_procedural_quest_log_excludes_classic_quests():
@@ -204,11 +164,6 @@ func test_new_run_does_not_inherit_floor_progress():
 	assert_eq(Vector2i(0, -1), procedural_quest_log.get_progress(floor_quest))
 
 
-func test_one_shot_quest_has_no_progress_bar():
-	# assert
-	assert_false(quest_log.has_progress_bar(_quest("lighter")))
-
-
 func test_generated_boss_quest_shows_german_name_hint_and_level_bonus():
 	# arrange
 	GameSession.start_procedural_run()
@@ -264,13 +219,6 @@ func _quest_in_log(target_log: QuestLog, id: String) -> Quest:
 			return quest
 	fail_test("No quest with id '%s'" % id)
 	return null
-
-
-func _create_good(id: String) -> GoodResource:
-	var resource := GoodResource.new()
-	resource.id = id
-	resource.name = id
-	return resource
 
 
 func _create_boss(display_name: String, level: int) -> Enemy:

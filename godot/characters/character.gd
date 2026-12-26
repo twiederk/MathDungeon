@@ -10,8 +10,6 @@ const LIGHTER_ID: String = "lighter"
 signal damage_changed
 signal armor_changed
 signal hit_points_changed
-signal eyes_of_ender_changed
-signal has_lighter_changed
 
 var id: String
 var display_name: String
@@ -104,10 +102,6 @@ func has_lighter() -> bool:
 
 func equip_good(resource: GoodResource) -> void:
 	inventory.equip_good(resource)
-	if resource.id == EYE_OF_ENDER_ID:
-		eyes_of_ender_changed.emit()
-	elif resource.id == LIGHTER_ID:
-		has_lighter_changed.emit()
 
 
 func hurt(damage: int) -> int:

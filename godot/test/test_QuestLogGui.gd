@@ -8,7 +8,7 @@ func after_each():
 	AchievementManager.reset()
 
 
-func test_classic_quest_log_keeps_the_seven_classic_rows():
+func test_classic_quest_log_has_no_rows():
 	# arrange
 	GameSession.run_type = GameSession.RunType.CLASSIC
 	var quest_log_gui: QuestLogGui = add_child_autofree(QUEST_LOG_GUI_SCENE.instantiate())
@@ -17,11 +17,7 @@ func test_classic_quest_log_keeps_the_seven_classic_rows():
 	quest_log_gui._show_menu()
 
 	# assert
-	assert_eq(7, quest_log_gui.quest_list.get_child_count())
-	assert_eq(
-		"Erobere 4 Dungeons (+2.000 Punkte)",
-		quest_log_gui.quest_list.get_child(0).get_node("TextBox/TitleLabel").text
-	)
+	assert_eq(0, quest_log_gui.quest_list.get_child_count())
 
 
 func test_procedural_quest_log_renders_all_dungeon_objectives():

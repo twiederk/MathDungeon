@@ -115,15 +115,17 @@ func test_get_eyes_of_ender_count_counts_matching_goods():
 	assert_eq(1, character.get_eyes_of_ender_count())
 
 
-func test_equip_good_emits_eyes_of_ender_changed():
+func test_equipping_a_second_eye_notifies_inventory_change():
 	# arrange
-	watch_signals(character)
+	character.equip_good(_good("eye_of_ender"))
+	watch_signals(character.inventory)
 
 	# act
 	character.equip_good(_good("eye_of_ender"))
 
 	# assert
-	assert_signal_emitted(character, "eyes_of_ender_changed")
+	assert_eq(character.get_eyes_of_ender_count(), 2)
+	assert_signal_emitted(character.inventory, "changed")
 
 
 func test_has_lighter_false_without_pickup():
@@ -134,16 +136,16 @@ func test_has_lighter_false_without_pickup():
 	assert_false(result)
 
 
-func test_equip_good_grants_lighter_and_emits_has_lighter_changed():
+func test_equip_good_grants_lighter_and_notifies_inventory_change():
 	# arrange
-	watch_signals(character)
+	watch_signals(character.inventory)
 
 	# act
 	character.equip_good(_good("lighter"))
 
 	# assert
 	assert_true(character.has_lighter())
-	assert_signal_emitted(character, "has_lighter_changed")
+	assert_signal_emitted(character.inventory, "changed")
 
 
 func _weapon(id: String, damage: int) -> WeaponResource:

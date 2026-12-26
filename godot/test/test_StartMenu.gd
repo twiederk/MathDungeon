@@ -81,7 +81,7 @@ func test_procedural_start_resets_settings_and_opens_world():
 	GameSession.difficulty_level = GameSession.DifficultyLevel.HARD
 	GameSession.game_mode = GameSession.GameMode.TIMED_RUN
 	GameSession.score = 123
-	AchievementManager.unlocked_achievements.append("nether")
+	AchievementManager.unlocked_achievements.append("dungeon")
 
 	# act
 	menu._on_start_generic_button_pressed()

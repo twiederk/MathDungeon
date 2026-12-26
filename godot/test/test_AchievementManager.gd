@@ -7,19 +7,6 @@ func after_each():
 	CharacterManager.current.inventory.goods.clear()
 
 
-func test_location_achievements_have_bonus_points():
-	# assert
-	assert_eq(500, AchievementManager.ACHIEVEMENTS["dungeon"].bonus)
-	assert_eq(1000, AchievementManager.ACHIEVEMENTS["woodland_mansion"].bonus)
-	assert_eq(1500, AchievementManager.ACHIEVEMENTS["nether_fortress"].bonus)
-
-
-func test_item_achievements_have_bonus_points():
-	# assert
-	assert_eq(250, AchievementManager.ACHIEVEMENTS["lighter"].bonus)
-	assert_eq(1000, AchievementManager.ACHIEVEMENTS["eyes_12"].bonus)
-
-
 func test_generated_boss_registration_is_idempotent_for_a_floor_enemy_identity():
 	# arrange
 	var first_boss := _create_boss("Goblin-Hauptmann", 5)
@@ -67,38 +54,46 @@ func test_reset_clears_generated_boss_quests_and_achievement_records():
 	assert_false(AchievementManager.ACHIEVEMENTS.has(achievement_id))
 
 
-func test_collecting_eyes_of_ender_unlocks_achievement():
+func test_classic_goods_do_not_unlock_achievements(parameters = use_parameters([
+	["eye_of_ender", 4],
+	["eye_of_ender", 8],
+	["eye_of_ender", 12],
+	["lighter", 1]
+])):
+	# arrange
+	var good := _create_good(parameters[0])
+	for i in range(parameters[1] - 1):
+		CharacterManager.current.equip_good(good)
+
 	# act
-	for i in 4:
-		CharacterManager.current.equip_good(_create_good("eye_of_ender"))
-	
+	CharacterManager.current.equip_good(good)
+
 	# assert
-	assert_true("eyes_4" in AchievementManager.unlocked_achievements)
-	assert_false("eyes_8" in AchievementManager.unlocked_achievements)
+	assert_true(AchievementManager.unlocked_achievements.is_empty())
 
 
-func test_twelve_eyes_of_ender_unlock_all_eye_achievements():
+func test_dragon_defeat_does_not_unlock_a_classic_achievement():
+	# arrange
+	var enemy := _create_enemy("")
+	enemy.stats.name = "Ender Dragon"
+
 	# act
-	for i in 12:
-		CharacterManager.current.equip_good(_create_good("eye_of_ender"))
-	
+	AchievementManager.track_enemy_defeat(enemy)
+
 	# assert
-	assert_true("eyes_4" in AchievementManager.unlocked_achievements)
-	assert_true("eyes_8" in AchievementManager.unlocked_achievements)
-	assert_true("eyes_12" in AchievementManager.unlocked_achievements)
+	assert_true(AchievementManager.unlocked_achievements.is_empty())
 
 
-func test_picking_up_lighter_unlocks_achievement():
+func test_nether_scene_loads_without_an_achievement():
+	# arrange
+	var scene := load("res://classic/nether.tscn") as PackedScene
+	var nether := scene.instantiate()
+
 	# act
-	CharacterManager.current.equip_good(_create_good("lighter"))
-	
-	# assert
-	assert_true("lighter" in AchievementManager.unlocked_achievements)
+	add_child_autofree(nether)
 
-
-func test_lighter_is_not_unlocked_without_pickup():
 	# assert
-	assert_false("lighter" in AchievementManager.unlocked_achievements)
+	assert_true(AchievementManager.unlocked_achievements.is_empty())
 
 
 func test_register_locations_counts_enemies_per_location():
@@ -180,18 +175,17 @@ func test_clearing_the_same_dungeon_again_awards_the_bonus_again():
 	assert_eq(1000, GameSession.score)
 
 
-func test_clearing_woodland_mansion_again_does_not_award_the_bonus_again():
+func test_clearing_a_classic_location_does_not_award_a_bonus():
 	# arrange
 	var enemy = _create_enemy("woodland_mansion")
 	AchievementManager.register_locations([enemy])
-	AchievementManager.track_enemy_defeat(enemy)
 	
 	# act
-	AchievementManager.register_locations([enemy])
 	AchievementManager.track_enemy_defeat(enemy)
 	
 	# assert
-	assert_eq(1000, GameSession.score)
+	assert_eq(0, GameSession.score)
+	assert_true(AchievementManager.unlocked_achievements.is_empty())
 
 
 func test_defeat_before_last_does_not_unlock():
@@ -231,30 +225,6 @@ func test_clearing_dungeon_awards_bonus_score():
 	
 	# assert
 	assert_eq(500, GameSession.score)
-
-
-func test_clearing_woodland_mansion_awards_bonus_score():
-	# arrange
-	var enemy = _create_enemy("woodland_mansion")
-	AchievementManager.register_locations([enemy])
-	
-	# act
-	AchievementManager.track_enemy_defeat(enemy)
-	
-	# assert
-	assert_eq(1000, GameSession.score)
-
-
-func test_clearing_nether_fortress_awards_bonus_score():
-	# arrange
-	var enemy = _create_enemy("nether_fortress")
-	AchievementManager.register_locations([enemy])
-	
-	# act
-	AchievementManager.track_enemy_defeat(enemy)
-	
-	# assert
-	assert_eq(1500, GameSession.score)
 
 
 func test_defeat_after_location_is_cleared_is_ignored():
@@ -461,10 +431,13 @@ func test_emitted_bonus_snapshot_does_not_change_after_another_clear():
 	assert_eq(AchievementManager.recent_unlocks, ["dungeon", "dungeon"])
 
 
-func test_fourth_clear_awards_the_separate_milestone_bonus():
+func test_fourth_clear_awards_only_its_floor_bonus():
 	# arrange
+	for floor_index in range(1, 4):
+		var cleared_enemy = _create_enemy("dungeon_procedural_%d" % floor_index)
+		AchievementManager.register_locations([cleared_enemy])
+		AchievementManager.track_enemy_defeat(cleared_enemy)
 	var enemy = _create_enemy("dungeon_procedural_4")
-	AchievementManager.progress["dungeon"] = 3
 	AchievementManager.register_locations([enemy])
 	AchievementManager.register_location_bonus(enemy.location, 1000)
 
@@ -472,17 +445,16 @@ func test_fourth_clear_awards_the_separate_milestone_bonus():
 	AchievementManager.track_enemy_defeat(enemy)
 
 	# assert
-	assert_eq(GameSession.score, 3000)
+	assert_eq(GameSession.score, 2500)
 	assert_eq(AchievementManager.progress["dungeon"], 4)
-	assert_has(AchievementManager.unlocked_achievements, "dungeon_4")
-	assert_eq(AchievementManager.ACHIEVEMENTS["dungeon_4"].bonus, 2000)
+	assert_false(AchievementManager.ACHIEVEMENTS.has("dungeon_4"))
+	assert_eq(AchievementManager.recent_unlocks, ["dungeon", "dungeon", "dungeon", "dungeon"])
 
 
-func test_later_clear_does_not_repeat_the_four_dungeon_milestone():
+func test_later_clear_still_awards_its_floor_bonus():
 	# arrange
 	var enemy = _create_enemy("dungeon_procedural_5")
 	AchievementManager.progress["dungeon"] = 4
-	AchievementManager.unlocked_achievements.append("dungeon_4")
 	AchievementManager.register_locations([enemy])
 	AchievementManager.register_location_bonus(enemy.location, 2000)
 

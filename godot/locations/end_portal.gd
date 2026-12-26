@@ -14,8 +14,8 @@ var active: bool = false
 
 
 func _ready() -> void:
-	CharacterManager.eyes_of_ender_changed.connect(_on_eyes_of_ender_changed)
-	_on_eyes_of_ender_changed()
+	CharacterManager.current.inventory.changed.connect(_on_inventory_changed)
+	_on_inventory_changed()
 
 
 func _on_inner_area_2d_body_entered(body: Node2D) -> void:
@@ -25,7 +25,7 @@ func _on_inner_area_2d_body_entered(body: Node2D) -> void:
 		get_tree().call_deferred("change_scene_to_file", dungeon_path)
 
 
-func _on_eyes_of_ender_changed() -> void:
+func _on_inventory_changed() -> void:
 	_display_eyes_of_ender()
 	_activate_portal()
 

@@ -15,8 +15,6 @@ var _dungeon: Dungeon
 func _init() -> void:
 	if GameSession.run_type == GameSession.RunType.PROCEDURAL:
 		_initialize_procedural_quests()
-	else:
-		_initialize_classic_quests()
 
 
 func _initialize_procedural_quests() -> void:
@@ -27,18 +25,6 @@ func _initialize_procedural_quests() -> void:
 	quests = _dungeon.get_floor_quests()
 	for index in quests.size():
 		_floor_indices[quests[index].id] = index + 1
-
-
-func _initialize_classic_quests() -> void:
-	quests = [
-		Quest.new("dungeon", "Erobere 4 Dungeons", "Besiege alle Bewohner von 4 Dungeons.", "dungeon_4"),
-		Quest.new("woodland_mansion", "Erobere das Waldanwesen", "Besiege alle Bewohner des Waldanwesens.", "woodland_mansion"),
-		Quest.new("lighter", "Aktivere das Nether-Portal", "Finde das Feuerzeug und aktiviere das Nether-Portal.", "lighter"),
-		Quest.new("nether", "Betritt den Nether", "Durchschreite das aktivierte Nether-Portal.", "nether"),
-		Quest.new("nether_fortress", "Erobere die Nether-Festung", "Besiege alle Bewohner der Nether-Festung.", "nether_fortress"),
-		Quest.new("eyes_of_ender", "Aktiviere das Endportal", "Sammle 12 Enderaugen, um das Endportal zu aktivieren.", "eyes_12"),
-		Quest.new("enderdragon", "Besiege den Enderdrachen", "Durchschreite das Endportal und besiege den Enderdrachen.", "enderdragon"),
-	]
 
 
 func get_quests() -> Array[Quest]:
