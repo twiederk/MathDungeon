@@ -6,37 +6,30 @@ Describes the player character: creation, portraits, stats (health, damage, armo
 ## Requirements
 
 ### Requirement: Character creation
-The system SHALL let the player create a character by entering a name and choosing a portrait from the portrait catalog. The name is trimmed and truncated to 16 characters. An empty name MUST be rejected with the message "Bitte einen Namen eingeben." and no character is created. A new character starts with the wooden sword equipped, is saved, becomes the current character and the start menu is shown.
+The system SHALL let the player create an in-memory character by entering a name and choosing a portrait from the portrait catalog. The name is trimmed and truncated to 16 characters. An empty name MUST be rejected with the message "Bitte einen Namen eingeben." and no character is created. A new character starts with the wooden sword equipped, becomes the current character and the start menu is shown.
 
 #### Scenario: Valid name
 - **WHEN** the player enters "  Anna  " and presses create
-- **THEN** a character named "Anna" with the selected portrait and the wooden sword is saved and made current
+- **THEN** a character named "Anna" with the selected portrait and the wooden sword is made current
 
 #### Scenario: Empty name
 - **WHEN** the player presses create with an empty or whitespace-only name
-- **THEN** the error "Bitte einen Namen eingeben." is shown and nothing is saved
+- **THEN** the error "Bitte einen Namen eingeben." is shown and no character is created
 
 #### Scenario: Long name
 - **WHEN** the name is longer than 16 characters
 - **THEN** only the first 16 characters (after trimming) are used
 
-### Requirement: Character identifiers
-The system SHALL assign each new character a zero-padded 3-digit id, starting the search at the number of existing characters and skipping ids that already exist. The default portrait "000" is preselected and highlighted in the dialog.
-
-#### Scenario: Id collision
-- **WHEN** the id derived from the character count is already taken
-- **THEN** the next free id is used
-
 ### Requirement: Default and RPG characters
-The system SHALL ensure on startup that a default character (id "000", name "Steve", portrait "000") exists and load it as the current character. For the procedural RPG mode it SHALL be able to start a fresh character (id "rpg_default", name "Steve") equipped with the RPG knife and make it current.
+The system SHALL initialize a usable default character in memory at startup. For procedural play it SHALL create a fresh character named "Spieler", equipped with the RPG knife, and make it current.
 
 #### Scenario: First start
-- **WHEN** the character manager is ready and no character "000" exists
-- **THEN** "Steve" is created and saved, then loaded as the current character
+- **WHEN** the character manager is ready
+- **THEN** a default character is available without reading or creating a save
 
 #### Scenario: RPG start
 - **WHEN** an RPG character is started
-- **THEN** the current character is a new "Steve" with the knife equipped
+- **THEN** the current character is a new "Spieler" with the knife equipped
 
 ### Requirement: Portraits
 The system SHALL resolve a character's portrait through the portrait catalog by id, providing a texture and an idle texture. Looking up an unknown id MUST yield no portrait (and no texture). The classic player sprite uses the portrait's idle texture.
@@ -46,7 +39,7 @@ The system SHALL resolve a character's portrait through the portrait catalog by 
 - **THEN** it returns null
 
 ### Requirement: Hit points and healing
-The system SHALL keep hit points within 0 and the maximum (default 5). Taking a hit SHALL reduce hit points by the damage minus the character's armor, but at least 1. A healing potion SHALL only be used if hit points are below maximum and a potion is in the inventory; using it consumes one potion and restores full health. The character state is saved on every change of hit points above 0.
+The system SHALL keep hit points within 0 and the maximum (default 5). Taking a hit SHALL reduce hit points by the damage minus the character's armor, but at least 1. A healing potion SHALL only be used if hit points are below maximum and a potion is in the inventory; using it consumes one potion and restores full health.
 
 #### Scenario: Armor reduces damage
 - **WHEN** a character with armor 2 is hurt for 3
@@ -65,7 +58,7 @@ The system SHALL keep hit points within 0 and the maximum (default 5). Taking a 
 - **THEN** one potion is removed and hit points become the maximum
 
 ### Requirement: Damage and armor stats
-The system SHALL compute damage as base damage plus equipped weapon damage plus 1 per Wolf companion, and armor as base armor plus equipped armor value. Changes to equipment or base values emit change signals and are saved.
+The system SHALL compute damage as base damage plus equipped weapon damage plus 1 per Wolf companion, and armor as base armor plus equipped armor value. Changes to equipment or base values emit change signals.
 
 #### Scenario: Damage with companions
 - **WHEN** a character has base damage 0, a weapon of damage 2 and two wolves
@@ -96,13 +89,6 @@ The system SHALL store goods in a list. Healing potions can be added only if the
 #### Scenario: Eye of Ender count
 - **WHEN** two Eyes of Ender are equipped
 - **THEN** the eye count is 2 and inventory change is notified
-
-### Requirement: Persistence of character state
-The system SHALL save the character whenever health, base damage, base armor, inventory or companions change, and restore name, portrait, hit points (clamped to the maximum), base values, weapon, armor and companions when loading.
-
-#### Scenario: Loading
-- **WHEN** a character is loaded with hit points above maximum
-- **THEN** hit points are clamped to the maximum
 
 ### Requirement: Character display
 The system SHALL display the character's name, health bar (width 10 px per hit point plus 2), "Schaden: N", "Rüstung: N", companion counts ("Wölfe", "Allays") and portrait in the character widget. The character sheet (toggled by the character_sheet action, also switching from the quest log) SHALL additionally show weapon and armor rows with icon and "Name (value)" (hidden if nothing is equipped), the goods with quantities ("xN") and companion icons.
