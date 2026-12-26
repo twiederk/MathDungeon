@@ -5,21 +5,6 @@ Describes the player character: creation, portraits, stats (health, damage, armo
 
 ## Requirements
 
-### Requirement: Character creation
-The system SHALL let the player create an in-memory character by entering a name and choosing a portrait from the portrait catalog. The name is trimmed and truncated to 16 characters. An empty name MUST be rejected with the message "Bitte einen Namen eingeben." and no character is created. A new character starts with the wooden sword equipped, becomes the current character and the start menu is shown.
-
-#### Scenario: Valid name
-- **WHEN** the player enters "  Anna  " and presses create
-- **THEN** a character named "Anna" with the selected portrait and the wooden sword is made current
-
-#### Scenario: Empty name
-- **WHEN** the player presses create with an empty or whitespace-only name
-- **THEN** the error "Bitte einen Namen eingeben." is shown and no character is created
-
-#### Scenario: Long name
-- **WHEN** the name is longer than 16 characters
-- **THEN** only the first 16 characters (after trimming) are used
-
 ### Requirement: Default and RPG characters
 The system SHALL initialize a usable default character in memory at startup. For procedural play it SHALL create a fresh character named "Spieler", equipped with the RPG knife, and make it current.
 
@@ -32,7 +17,7 @@ The system SHALL initialize a usable default character in memory at startup. For
 - **THEN** the current character is a new "Spieler" with the knife equipped
 
 ### Requirement: Portraits
-The system SHALL resolve a character's portrait through the portrait catalog by id, providing a texture and an idle texture. Looking up an unknown id MUST yield no portrait (and no texture). The classic player sprite uses the portrait's idle texture.
+The system SHALL resolve a character's portrait through the portrait catalog by id, providing a texture and an idle texture. Looking up an unknown id MUST yield no portrait (and no texture).
 
 #### Scenario: Unknown portrait
 - **WHEN** the catalog is asked for an id it does not contain
@@ -102,7 +87,7 @@ The system SHALL display the character's name, health bar (width 10 px per hit p
 - **THEN** the weapon row is hidden
 
 ### Requirement: Player movement
-The system SHALL move the player with the move_left/right/up/down input vector at speed 200, multiplied by 1.4 while sprint is held. The use_potion action uses a healing potion. Movement animation switches between moving and idle; the classic player flips its sprite horizontally when moving right, the RPG player when moving left and blends the animation by direction. The camera limits can be set per level.
+The system SHALL move the player with the move_left/right/up/down input vector at speed 200, multiplied by 1.4 while sprint is held. The use_potion action uses a healing potion. Movement animation switches between moving and idle; the RPG player flips its sprite horizontally when moving left and blends the animation by direction. The camera limits can be set per level.
 
 #### Scenario: Sprinting
 - **WHEN** sprint is held while moving

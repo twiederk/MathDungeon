@@ -30,13 +30,6 @@ The system SHALL open the quiz dialog when an enemy emits an encounter, drop loo
 - **WHEN** an enemy in group "villagers" is defeated
 - **THEN** enemies with an on_villager_defeated method are told the villager's position and the player
 
-### Requirement: Level title banner
-The system SHALL show a dungeon title banner once when the player first enters its trigger area, fade it out, then remove it, and SHALL not trigger again.
-
-#### Scenario: First entry
-- **WHEN** the body named "Player" enters the trigger area for the first time
-- **THEN** the title label becomes visible, the "fade_out" animation plays, monitoring stops, and the node is freed after the animation
-
 ### Requirement: Timed run
 The system SHALL, in TIMED_RUN game mode, count down from 600 seconds (default) only while a run is active and the simulation is running, emit time updates, and on reaching zero end the run, reset the display state to NONE, and switch to the name-entry dialog if the score is a highscore, otherwise to the highscore screen. In NORMAL mode no timer runs.
 
