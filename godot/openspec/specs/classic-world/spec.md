@@ -5,52 +5,8 @@ Describes the hand-built classic world levels (overworld, nether), their shared 
 
 ## Requirements
 
-### Requirement: Spawn position depends on the entered location
-The system SHALL place the player at the spawn marker of the nether portal when the session spawn point is NETHER_PORTAL and the level has a nether portal, at the spawn marker of the cave entrance when the spawn point is CAVE_ENTRANCE and the level has a cave entrance, and otherwise at the player's position as authored in the scene.
-
-#### Scenario: Returning from the nether
-- **WHEN** a world level loads with spawn point NETHER_PORTAL and contains a nether portal
-- **THEN** the player starts at the portal's spawn marker
-
-#### Scenario: Spawn target missing
-- **WHEN** the spawn point is CAVE_ENTRANCE but the level has no cave entrance
-- **THEN** the player stays at its authored position
-
-### Requirement: Cave entrance transition
-The system SHALL, when the node named "Player" enters a cave entrance's area, set the session spawn point to CAVE_ENTRANCE and switch (deferred) to the entrance's configured dungeon scene. Other bodies SHALL be ignored.
-
-#### Scenario: Player enters cave
-- **WHEN** the player walks into the cave entrance area
-- **THEN** the spawn point becomes CAVE_ENTRANCE and the dungeon scene is loaded
-
-#### Scenario: Non-player body enters
-- **WHEN** a body not named "Player" enters the area
-- **THEN** nothing happens
-
-### Requirement: Nether portal needs a lighter
-The system SHALL activate a nether portal (show its inner sprite) when the player enters its outer area while the current character has a lighter, and SHALL only transition to the configured scene, setting spawn point NETHER_PORTAL, when the player enters the inner area of an active portal.
-
-#### Scenario: Player without lighter
-- **WHEN** the player enters the outer area without a lighter
-- **THEN** the portal stays inactive and entering the inner area does nothing
-
-#### Scenario: Player with lighter
-- **WHEN** the player with a lighter enters the outer area and then the inner area
-- **THEN** the portal is shown active and the nether scene is loaded with spawn point NETHER_PORTAL
-
-### Requirement: End portal needs twelve eyes of ender
-The system SHALL display as many eyes of ender on the end portal as the current character owns (one per eye slot, extra eyes not shown), and SHALL activate the portal and show its inner sprite once the character has at least 12 eyes of ender. The system SHALL load the configured scene when the player enters the inner area of an active portal. The display is refreshed whenever the eye count changes.
-
-#### Scenario: Not enough eyes
-- **WHEN** the character has fewer than 12 eyes and the player enters the inner area
-- **THEN** no scene change happens
-
-#### Scenario: Twelfth eye collected
-- **WHEN** the character's eye count reaches 12
-- **THEN** the portal becomes active and entering the inner area loads the configured scene
-
 ### Requirement: World level setup
-The system SHALL, on load of a world level, apply the start position, connect enemy/item/companion signals, restrict camera and map borders to the used rectangle of the tile map, show the player stats sheet with hit points, damage and armor, set up companions, show the countdown timer widget only in timed-run mode, and display the level title. Classic worlds SHALL additionally apply the current character's portrait to the player.
+The system SHALL, on load of a world level, apply the start position, connect enemy/item/companion signals, restrict camera and map borders to the used rectangle of the tile map, show the player stats sheet with hit points, damage and armor, set up companions, show the countdown timer widget only in timed-run mode, and display the level title.
 
 #### Scenario: Map limits
 - **WHEN** a level loads
