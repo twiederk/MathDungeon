@@ -6,12 +6,12 @@ Describes the procedurally generated multi-level dungeon: level configuration an
 ## Requirements
 
 ### Requirement: Procedural dungeon selection
-At the start of a procedural run, the system SHALL create one goblin dungeon plan and one slime dungeon plan, store both in `dungeons[]`, and randomly select one as the active dungeon for the entire run. Floor layouts and content SHALL be generated on demand only for the active dungeon.
+At the start of a procedural run, the system SHALL create one goblin dungeon plan and one slime dungeon plan, store both in `dungeons[]`, and select the active dungeon when the player enters its overworld entrance. Floor layouts and content SHALL be generated on demand only for the active dungeon.
 
 #### Scenario: Start a run
 - **WHEN** a procedural run starts
 - **THEN** `dungeons[]` contains one goblin and one slime dungeon plan
-- **AND** one of those plans is selected as the active dungeon
+- **AND** no dungeon is active until an entrance is entered
 - **AND** no floor layout or content has been generated merely to create the plans
 
 #### Scenario: Navigate between floors
@@ -19,10 +19,15 @@ At the start of a procedural run, the system SHALL create one goblin dungeon pla
 - **THEN** the selected dungeon remains active
 - **AND** its floor progress and quests remain associated with that dungeon
 
+#### Scenario: Switch dungeons
+- **WHEN** the player leaves one dungeon and enters the other dungeon's entrance
+- **THEN** the other dungeon becomes active
+- **AND** the first dungeon retains its own progress for the run
+
 #### Scenario: Start another run
 - **WHEN** a new procedural run starts
 - **THEN** both old dungeon plans and their remembered progress are discarded
-- **AND** two new plans are created and one is randomly selected
+- **AND** two new plans are created
 
 ### Requirement: Slime dungeon enemy roster
 The slime dungeon SHALL use existing slime enemies for ordinary encounters and its level-3 slime boss as the final boss. No goblin SHALL be generated in the slime dungeon.
@@ -59,7 +64,7 @@ The system SHALL generate a non-zero random seed once per dungeon floor and retu
 
 #### Scenario: New run
 - **WHEN** a procedural run starts
-- **THEN** progression is reset and the selected dungeon's level 1 config is returned
+- **THEN** progression is reset, both dungeon plans are created, and no dungeon is selected
 
 #### Scenario: Complete plan at run start
 - **WHEN** a procedural run starts with the current boss catalogs
@@ -222,11 +227,12 @@ The system SHALL place an up staircase at the start and, except on the final flo
 - **THEN** the player remains on the floor and can leave through the existing stairs up
 
 ### Requirement: Leaving the dungeon
-The system SHALL, when the up stairs on level 1 are activated, set the display state to NONE, stop the run, and load the name-entry dialog if the score is a highscore, otherwise the start menu.
+When the up stairs on level 1 are activated, the system SHALL return the player to the corresponding overworld entrance without ending the run.
 
 #### Scenario: Exit without highscore
 - **WHEN** up stairs on level 1 are used and the score is not a highscore
-- **THEN** the start menu scene is loaded
+- **THEN** the overworld is loaded at that dungeon's entrance
+- **AND** the score and run remain active
 
 ### Requirement: Cleared enemies stay gone
 The system SHALL remember, for each procedural level of the current run, which of the level's generated enemies were defeated. When that level is entered again, the remembered enemies SHALL NOT be placed. Enemies that were not defeated SHALL be placed again as generated.

@@ -12,4 +12,4 @@
 - [x] 2.2 Route procedural startup to the overworld, select the matching existing dungeon on entry, and return from first-floor up stairs to that entrance with ignore-until-exit protection; add GUT tests for both entrances, invalid identity, return, re-entry, and unchanged intermediate stairs.
 - [x] 2.3 Make the overworld quest log open without dungeon quests or errors and retain the existing player UI, pause-menu ending, and timed-run expiry; test the empty log, pause exit, and timer behavior with focused GUT cases.
 - [x] 2.4 Add GUT coverage for a complete goblin-to-overworld-to-slime-to-goblin round trip, asserting independent floor seeds, enemy/item progress, boss quests, character state, score, and timer; use Arrange-Act-Assert with a single statement in each act section.
-- [ ] 2.5 Run the affected GUT tests and manually verify both labeled entrances, movement, return spawn, and pause-menu ending in normal and timed procedural runs.
+- [x] 2.5 Run the affected GUT tests and manually verify both labeled entrances, movement, return spawn, and pause-menu ending in normal and timed procedural runs.

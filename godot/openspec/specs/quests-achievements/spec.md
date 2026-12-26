@@ -91,24 +91,29 @@ The system SHALL keep the five most recently unlocked achievement ids (oldest dr
 - **THEN** generated boss quests and their achievement state from the previous run are cleared
 
 ### Requirement: Quest log
-Procedural gameplay SHALL show one clear quest for each planned floor and all planned boss quests from run start, with no classic quests. Boss quests SHALL complete when linked achievements unlock; each floor-clear quest SHALL use its own floor's status and progress. Progress SHALL be capped at target, with bars and counts only for targets above 1.
+Classic gameplay SHALL create no quests. Inside a procedural dungeon the log SHALL show one clear quest for each of that dungeon's planned floors and only its planned boss quests, with no classic or other-dungeon quests. On the procedural overworld it SHALL show no dungeon quests. Boss quests SHALL complete when linked achievements unlock; each floor-clear quest SHALL use its own floor's status and progress. Progress SHALL be capped at target, with bars and counts only for targets above 1.
 
 #### Scenario: Classic quests in classic gameplay
-- **WHEN** the quest log is initialized in the remaining classic run state
-- **THEN** no classic quests are created
+- **WHEN** the quest log is initialized during classic gameplay
+- **THEN** no quests are created
 
 #### Scenario: Procedural floor objective
-- **WHEN** the quest log is opened during procedural gameplay
-- **THEN** it shows a clear objective for each planned floor and no classic quests
+- **WHEN** the quest log is opened inside a procedural dungeon
+- **THEN** it shows a clear objective for each of that dungeon's planned floors and only that dungeon's boss quests
+- **AND** it shows no classic or other-dungeon quests
 - **AND** each floor objective remains open until its floor is generated and all enemies on that floor are defeated
 
+#### Scenario: Overworld quest log
+- **WHEN** the quest log is opened on the procedural overworld
+- **THEN** it opens without showing dungeon quests or reporting a missing active dungeon error
+
 #### Scenario: All current dungeon objectives
-- **WHEN** the player enters the current seven-floor dungeon with bosses on floors 3, 5, and 7
+- **WHEN** the player enters the goblin dungeon with seven planned floors and bosses on floors 3, 5, and 7
 - **THEN** the quest log contains seven floor-clear quests and three boss quests
 
 #### Scenario: Dungeon depth varies
 - **WHEN** a procedural dungeon has a different number of planned floors or bosses
-- **THEN** the log contains one clear quest per planned floor and one boss quest per planned boss
+- **THEN** the log contains one clear quest per planned floor and one boss quest per planned boss in that dungeon
 
 #### Scenario: Unvisited floor
 - **WHEN** the quest log shows a floor that has not been generated
@@ -132,7 +137,7 @@ Procedural gameplay SHALL show one clear quest for each planned floor and all pl
 - **THEN** its floor quests reflect the new dungeon plan and no progress from the previous run
 
 #### Scenario: Generated boss quest visibility
-- **WHEN** a procedural run starts with a plan containing BOSS-category enemies
+- **WHEN** the player enters a procedural dungeon with a plan containing BOSS-category enemies
 - **THEN** a name-specific generated quest is shown for each planned boss before its floor is generated
 - **AND** each quest is linked to that boss's achievement instead of a generic per-floor boss objective
 
@@ -141,19 +146,24 @@ Procedural gameplay SHALL show one clear quest for each planned floor and all pl
 - **THEN** its generated quest remains listed as completed without creating a duplicate quest or reward
 
 #### Scenario: Floor without a boss
-- **WHEN** a procedural run starts with a planned floor without a BOSS-category enemy
+- **WHEN** the player enters a procedural dungeon with a planned floor without a BOSS-category enemy
 - **THEN** no boss quest is shown for that floor
 
+#### Scenario: Switching dungeons
+- **WHEN** the player visits one dungeon, then enters the other dungeon
+- **THEN** the quest log shows only the current dungeon's objectives
+- **AND** returning to the first dungeon restores its own quest progress
+
 #### Scenario: Capped progress
-- **WHEN** all enemies on a generated floor are defeated
-- **THEN** the floor-clear quest reports no more defeated enemies than its recorded total
+- **WHEN** the defeated-enemy count for a generated floor exceeds its recorded total
+- **THEN** the floor-clear quest reports progress capped at that total
 
 #### Scenario: Quest completion
 - **WHEN** a generated boss achievement is unlocked during procedural gameplay
 - **THEN** its linked boss quest is completed
 
 ### Requirement: Generated boss quests and achievements
-For each BOSS-category enemy planned for a procedural floor, the system SHALL create one quest when the procedural dungeon is created and link it to a unique achievement with a stable identity for that boss floor. When the floor is generated, its boss SHALL use the pre-created achievement. The system SHALL award a bonus of 400 + (100 × the boss's level) when it is defeated and retain the quest and its completion state for the current run.
+For each BOSS-category enemy planned for a procedural floor, the system SHALL create one quest when the procedural dungeon is created and link it to a unique achievement with a stable identity for that dungeon and boss floor. When the floor is generated, its boss SHALL use the pre-created achievement. The system SHALL award a bonus of 400 + (100 × the boss's level) when it is defeated and retain the quest and its completion state for the current run.
 
 #### Scenario: Boss floor generated
 - **WHEN** a procedural run starts with a BOSS-category enemy planned for a floor
@@ -166,6 +176,10 @@ For each BOSS-category enemy planned for a procedural floor, the system SHALL cr
 #### Scenario: Defeated boss floor revisited
 - **WHEN** the player revisits a floor after defeating its boss during the current run
 - **THEN** the original boss quest remains completed and no duplicate quest or reward is created
+
+#### Scenario: Same floor in different dungeons
+- **WHEN** the player defeats the floor-3 boss in one dungeon and then visits the other dungeon's floor-3 boss
+- **THEN** the other boss's quest is still open and its reward remains available
 
 #### Scenario: Floor without a boss
 - **WHEN** a procedural floor is planned without a BOSS-category enemy

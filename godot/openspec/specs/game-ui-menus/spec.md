@@ -29,7 +29,7 @@ The system SHALL start a procedural run with a new generic character when "Gener
 
 #### Scenario: Procedural start
 - **WHEN** "Generisches Spiel starten" is pressed and dungeon generation succeeds
-- **THEN** score and achievements are reset, a new generic character is active and the procedural world loads with normal difficulty and normal game mode
+- **THEN** score and achievements are reset, a new generic character is active and the procedural overworld loads with normal difficulty and normal game mode
 
 #### Scenario: Dungeon generation fails
 - **WHEN** "Generisches Spiel starten" is pressed and dungeon generation fails
