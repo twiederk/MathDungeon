@@ -81,13 +81,6 @@ The system SHALL show a dungeon title banner once when the player first enters i
 - **WHEN** the body named "Player" enters the trigger area for the first time
 - **THEN** the title label becomes visible, the "fade_out" animation plays, monitoring stops, and the node is freed after the animation
 
-### Requirement: Nether visit is tracked
-The system SHALL record a nether visit with the achievement manager when the nether level loads.
-
-#### Scenario: Entering nether
-- **WHEN** the nether level is ready
-- **THEN** a nether visit is tracked
-
 ### Requirement: Timed run
 The system SHALL, in TIMED_RUN game mode, count down from 600 seconds (default) only while a run is active and the simulation is running, emit time updates, and on reaching zero end the run, reset the display state to NONE, and switch to the name-entry dialog if the score is a highscore, otherwise to the highscore screen. In NORMAL mode no timer runs.
 

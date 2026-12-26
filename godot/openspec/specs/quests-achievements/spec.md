@@ -6,48 +6,52 @@ Tracks player progress toward fixed achievements (items collected, locations con
 ## Requirements
 
 ### Requirement: Achievement catalogue
-The system SHALL define a baseline set of achievements, each with a title, description, target count, progress type, badge graphic and bonus points: "eyes_4" (4 Enderaugen, 250), "eyes_8" (8, 500), "eyes_12" (12, 1000), "lighter" (250), "enderdragon" (1000), "nether" (1000), "woodland_mansion" (1000), "nether_fortress" (1500), "dungeon" (1 dungeon, 500, repeatable) and "dungeon_4" (4 dungeons, 2000).
+The system SHALL retain the repeatable "dungeon" achievement for clearing a procedural floor, with its default 500-point bonus, and generated boss achievements. It SHALL NOT include classic Eyes of Ender, lighter, Ender Dragon, Nether, woodland mansion, Nether fortress or "dungeon_4" achievements.
 
 #### Scenario: Achievement lookup
-- **WHEN** the achievement "eyes_12" is looked up
-- **THEN** it has target 12, progress type "eyes_of_ender" and bonus 1000
+- **WHEN** the "dungeon" achievement is looked up
+- **THEN** it is repeatable and has a default bonus of 500 points
+
+#### Scenario: Classic achievements are absent
+- **WHEN** the achievement catalogue is inspected
+- **THEN** none of the removed classic achievement ids, including "dungeon_4", is present
 
 ### Requirement: Progress tracking
-The system SHALL maintain a progress counter per type (score, eyes_of_ender, lighter, enderdragon, nether, dungeon) and SHALL unlock every achievement of that type whose target is reached whenever the counter changes.
+The system SHALL track score and procedural dungeon-clear progress and unlock the repeatable dungeon achievement when a registered procedural dungeon is cleared. Classic item, Ender Dragon and Nether events SHALL NOT unlock classic achievements.
 
 #### Scenario: Eyes of Ender collected
-- **WHEN** the current character's number of Eyes of Ender changes to 4
-- **THEN** the progress "eyes_of_ender" is set to 4 and "eyes_4" is unlocked
+- **WHEN** the current character collects Eyes of Ender
+- **THEN** no Eyes of Ender achievement is unlocked
 
 #### Scenario: Lighter found
-- **WHEN** the current character acquires the lighter
-- **THEN** the progress "lighter" becomes 1 and the "lighter" achievement is unlocked
+- **WHEN** the current character acquires a lighter
+- **THEN** no lighter achievement is unlocked
 
 #### Scenario: Ender Dragon defeated
 - **WHEN** an enemy named "Ender Dragon" is defeated
-- **THEN** the progress "enderdragon" is increased by 1 and the "enderdragon" achievement is unlocked
+- **THEN** no Ender Dragon achievement is unlocked
 
 #### Scenario: Nether visited
 - **WHEN** the Nether is entered
-- **THEN** the progress "nether" is increased by 1 and the "nether" achievement is unlocked on the first visit
+- **THEN** no Nether achievement is unlocked
 
 ### Requirement: One-time and repeatable unlocking
-The system SHALL unlock a non-repeatable achievement only once per game start, and SHALL allow repeatable achievements (the single-dungeon achievement) to unlock again each time their condition is met.
+The system SHALL unlock a non-repeatable generated boss achievement only once per game start, and SHALL allow the repeatable single-dungeon achievement to unlock again each time its condition is met.
 
 #### Scenario: Non-repeatable achievement
-- **WHEN** the progress changes again after "nether" was already unlocked
-- **THEN** "nether" is not unlocked a second time
+- **WHEN** a generated boss already rewarded in the current run is tracked as defeated again
+- **THEN** its achievement and bonus are not awarded a second time
 
 #### Scenario: Repeatable dungeon achievement
 - **WHEN** a second dungeon is cleared
 - **THEN** "dungeon" is unlocked again and its bonus is awarded again
 
 ### Requirement: Location conquest
-The system SHALL register all enemies that belong to a named location when a level is set up, and SHALL count the location as conquered when the last registered enemy of that location is defeated. All locations whose name begins with "dungeon" SHALL count toward the shared "dungeon" progress.
+The system SHALL register enemies that belong to a named location when a level is set up, and SHALL count a dungeon location as conquered when its last registered enemy is defeated. Locations whose name begins with "dungeon" SHALL count toward the shared "dungeon" progress; classic location achievements SHALL NOT be awarded.
 
 #### Scenario: Last enemy of a location defeated
-- **WHEN** the last remaining registered enemy of "woodland_mansion" is defeated
-- **THEN** the "woodland_mansion" achievement is unlocked
+- **WHEN** the last remaining registered enemy of a dungeon is defeated
+- **THEN** the repeatable "dungeon" achievement is unlocked
 
 #### Scenario: Enemies remain
 - **WHEN** an enemy of a location is defeated while other registered enemies of that location are still alive
@@ -55,7 +59,7 @@ The system SHALL register all enemies that belong to a named location when a lev
 
 #### Scenario: Four dungeons
 - **WHEN** the fourth dungeon is cleared
-- **THEN** "dungeon_4" is unlocked
+- **THEN** the usual floor-clear reward is awarded without unlocking "dungeon_4" or awarding its additional 2,000 points
 
 ### Requirement: Dungeon clear bonus override
 The system SHALL allow a bonus value to be registered for a location, and when that location is cleared the unlocked "dungeon" achievement SHALL carry the registered bonus instead of its default 500 points. If no bonus was registered, the default bonus applies.
@@ -68,8 +72,8 @@ The system SHALL allow a bonus value to be registered for a location, and when t
 The system SHALL add an unlocked achievement's bonus to the game score when the bonus is greater than 0, and SHALL feed the current score into the "score" progress after every score change.
 
 #### Scenario: Bonus awarded
-- **WHEN** the "lighter" achievement is unlocked
-- **THEN** 250 points are added to the game score
+- **WHEN** a dungeon achievement with a 500-point bonus is unlocked
+- **THEN** 500 points are added to the game score
 
 ### Requirement: Achievement reset and recent unlocks
 The system SHALL keep the five most recently unlocked achievement ids (oldest dropped first, repeatable ones included each time), and SHALL clear unlocked achievements, progress, recent unlocks, registered locations and generated boss quests when a new game is started from the start menu. Achievements and generated boss quests are not persisted between game starts.
@@ -79,7 +83,7 @@ The system SHALL keep the five most recently unlocked achievement ids (oldest dr
 - **THEN** only the five most recent ids are retained
 
 #### Scenario: New game
-- **WHEN** the player starts a classic or generic game
+- **WHEN** the player starts a procedural game
 - **THEN** all achievements and progress are reset
 
 #### Scenario: New procedural run
@@ -87,11 +91,11 @@ The system SHALL keep the five most recently unlocked achievement ids (oldest dr
 - **THEN** generated boss quests and their achievement state from the previous run are cleared
 
 ### Requirement: Quest log
-Classic gameplay SHALL show only the seven standard quests. Procedural gameplay SHALL show one clear quest for each planned floor and all planned boss quests from run start, with no classic quests. Classic quests SHALL use linked achievement status and progress; boss quests SHALL complete when linked achievements unlock; each floor-clear quest SHALL use its own floor's status and progress. Progress SHALL be capped at target, with bars and counts only for targets above 1.
+Procedural gameplay SHALL show one clear quest for each planned floor and all planned boss quests from run start, with no classic quests. Boss quests SHALL complete when linked achievements unlock; each floor-clear quest SHALL use its own floor's status and progress. Progress SHALL be capped at target, with bars and counts only for targets above 1.
 
 #### Scenario: Classic quests in classic gameplay
-- **WHEN** the quest log is opened during classic gameplay
-- **THEN** it shows the seven classic quests and no procedural objectives
+- **WHEN** the quest log is initialized in the remaining classic run state
+- **THEN** no classic quests are created
 
 #### Scenario: Procedural floor objective
 - **WHEN** the quest log is opened during procedural gameplay
@@ -141,12 +145,12 @@ Classic gameplay SHALL show only the seven standard quests. Procedural gameplay 
 - **THEN** no boss quest is shown for that floor
 
 #### Scenario: Capped progress
-- **WHEN** the player has collected 15 Eyes of Ender during classic gameplay
-- **THEN** the "Aktiviere das Endportal" quest (target 12) reports progress 12 of 12
+- **WHEN** all enemies on a generated floor are defeated
+- **THEN** the floor-clear quest reports no more defeated enemies than its recorded total
 
 #### Scenario: Quest completion
-- **WHEN** the "nether" achievement is unlocked during classic gameplay
-- **THEN** the "Betritt den Nether" quest is completed
+- **WHEN** a generated boss achievement is unlocked during procedural gameplay
+- **THEN** its linked boss quest is completed
 
 ### Requirement: Generated boss quests and achievements
 For each BOSS-category enemy planned for a procedural floor, the system SHALL create one quest when the procedural dungeon is created and link it to a unique achievement with a stable identity for that boss floor. When the floor is generated, its boss SHALL use the pre-created achievement. The system SHALL award a bonus of 400 + (100 × the boss's level) when it is defeated and retain the quest and its completion state for the current run.
@@ -171,8 +175,8 @@ For each BOSS-category enemy planned for a procedural floor, the system SHALL cr
 The system SHALL show the quest log as an overlay when the quest-log action is pressed while no other overlay is open, hide it when pressed again, and switch to it from the character sheet. Each row SHALL show a mark ("•" open, "✔" completed), the title with its bonus ("(+N Punkte)") when applicable, the hint only while open, and "x / y" progress only while open and the known target exceeds 1. Completed rows SHALL be coloured green. All quest rows SHALL remain accessible when the list exceeds the available panel space.
 
 #### Scenario: Open quest with progress
-- **WHEN** the log is shown and 2 of 4 dungeons are cleared
-- **THEN** the dungeon row shows its hint and "2 / 4"
+- **WHEN** the log is shown and 2 of 4 enemies on a generated floor are defeated
+- **THEN** the floor's row shows its hint and "2 / 4"
 
 #### Scenario: Completed quest
 - **WHEN** a quest is completed

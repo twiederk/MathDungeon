@@ -87,7 +87,7 @@ The system SHALL equip a weapon or armor only if it is better (strictly greater 
 - **THEN** the equipped weapon stays and equipping returns false
 
 ### Requirement: Goods inventory
-The system SHALL store goods in a list. Healing potions can be added only if the resource is of healing-potion type and are counted and consumed one at a time. Other goods (Enderauge, Feuerzeug) are added through equip_good; the character counts Eyes of Ender by id "eye_of_ender" and has a lighter if a good with id "lighter" exists, emitting dedicated signals when those are picked up.
+The system SHALL store goods in a list. Healing potions can be added only if the resource is of healing-potion type and are counted and consumed one at a time. Other goods (Enderauge, Feuerzeug) are added through equip_good; the character counts Eyes of Ender by id "eye_of_ender" and has a lighter if a good with id "lighter" exists. Inventory changes SHALL still be notified without dedicated Eye of Ender or lighter signals.
 
 #### Scenario: Add non-potion as potion
 - **WHEN** a non-potion good is passed to add_potion
@@ -95,7 +95,7 @@ The system SHALL store goods in a list. Healing potions can be added only if the
 
 #### Scenario: Eye of Ender count
 - **WHEN** two Eyes of Ender are equipped
-- **THEN** the eye count is 2 and eyes_of_ender_changed was emitted
+- **THEN** the eye count is 2 and inventory change is notified
 
 ### Requirement: Persistence of character state
 The system SHALL save the character whenever health, base damage, base armor, inventory or companions change, and restore name, portrait, hit points (clamped to the maximum), base values, weapon, armor and companions when loading.
