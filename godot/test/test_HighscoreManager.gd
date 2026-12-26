@@ -38,6 +38,23 @@ func test_add_score_in_timed_run_does_not_appear_in_normal_list():
 	assert_true(HighscoreManager.get_highscores(GameSession.GameMode.NORMAL).is_empty())
 
 
+func test_score_is_restored_from_its_file():
+	# arrange
+	HighscoreManager.add_score("Player", 123, GameSession.DifficultyLevel.NORMAL, 0, GameSession.GameMode.NORMAL)
+	HighscoreManager.highscores_by_mode[GameSession.GameMode.NORMAL] = []
+
+	# act
+	HighscoreManager._load_highscores(GameSession.GameMode.NORMAL)
+
+	# assert
+	var entries := HighscoreManager.get_highscores(GameSession.GameMode.NORMAL)
+	assert_eq(entries.size(), 1)
+	if entries.size() != 1:
+		return
+	assert_eq(entries[0].name, "Player")
+	assert_eq(entries[0].score, 123)
+
+
 func test_add_score_in_normal_mode_does_not_appear_in_timed_run_list():
 	# act
 	HighscoreManager.add_score("Player", 10, GameSession.DifficultyLevel.NORMAL, 0, GameSession.GameMode.NORMAL)

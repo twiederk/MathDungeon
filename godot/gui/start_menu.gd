@@ -5,7 +5,6 @@ extends Control
 
 
 func _ready():
-	SaveManager.load_and_activate_character(CharacterManager.current.id)
 	_heal_current_character()
 	start_button.grab_focus()
 

@@ -5,7 +5,9 @@ var character: Character = null
 
 func before_each():
 	character = Character.new()
-	character.load_state("Steve", "steve", 5, 5, 1, null, 0, null, [])
+	character.display_name = "Steve"
+	character.portrait_id = "steve"
+	character.base_damage = 1
 
 
 func after_each():
@@ -51,6 +53,40 @@ func test_hurt_is_reduced_by_armor():
 
 	# assert
 	assert_eq(3, result)
+
+
+func test_hit_point_change_notifies_listeners():
+	# arrange
+	watch_signals(character)
+
+	# act
+	character.hit_points = 4
+
+	# assert
+	assert_signal_emitted(character, "hit_points_changed")
+
+
+func test_equipment_change_notifies_stat_listeners():
+	# arrange
+	watch_signals(character)
+
+	# act
+	character.inventory.equip_weapon(_weapon("sword_iron", 3))
+
+	# assert
+	assert_signal_emitted(character, "damage_changed")
+	assert_signal_emitted(character, "armor_changed")
+
+
+func test_companion_change_notifies_damage_listeners():
+	# arrange
+	watch_signals(character)
+
+	# act
+	character.add_companion("Wolf")
+
+	# assert
+	assert_signal_emitted(character, "damage_changed")
 
 
 func test_get_armor_adds_base_armor_and_equipped_armor():

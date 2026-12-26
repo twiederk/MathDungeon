@@ -6,8 +6,6 @@ const PORTRAIT_CATALOG: PortraitCatalog = preload("res://characters/portrait_cat
 const PORTRAIT_BUTTON_SCENE = preload("res://gui/portrait_button.tscn")
 const STARTING_WEAPON: WeaponResource = preload("res://items/sword_wood.tres")
 const MAX_NAME_LENGTH: int = 16
-const MAX_CHARACTER_ID: int = 1000
-const CHARACTER_ID_PADDING: int = 3
 
 @onready var name_input: LineEdit = $VBoxContainer/NameContainer/NameInput
 @onready var portrait_grid: GridContainer = $VBoxContainer/PortraitGrid
@@ -61,8 +59,6 @@ func _on_create_pressed() -> void:
 		return
 	
 	var character = _create_character(sanitized_name)
-	SaveManager.save_character(character)
-	
 	CharacterManager.current = character
 	get_tree().change_scene_to_file("res://gui/start_menu.tscn")
 
@@ -73,7 +69,7 @@ func _on_cancel_pressed() -> void:
 
 func _create_character(character_name: String) -> Character:
 	var character := Character.new()
-	character.id = _generate_unique_id()
+	character.id = CharacterManager.DEFAULT_CHARACTER_ID
 	character.display_name = character_name
 	character.portrait_id = selected_portrait_id
 	character.inventory.equip_weapon(STARTING_WEAPON)
@@ -91,15 +87,3 @@ func _validate_name(character_name: String) -> String:
 	if character_name.is_empty():
 		return "Bitte einen Namen eingeben."
 	return ""
-
-
-func _generate_unique_id() -> String:
-	var next_id = SaveManager.list_character_ids().size()
-	
-	while next_id < MAX_CHARACTER_ID:
-		var id_string = str(next_id).pad_zeros(CHARACTER_ID_PADDING)
-		if not SaveManager.character_exists(id_string):
-			return id_string
-		next_id += 1
-	
-	return str(MAX_CHARACTER_ID - 1).pad_zeros(CHARACTER_ID_PADDING)

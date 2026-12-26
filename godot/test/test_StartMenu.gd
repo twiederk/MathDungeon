@@ -12,7 +12,6 @@ class FailingProceduralSession:
 
 var original_character: Character
 var original_procedural_session: ProceduralGameSession
-var created_save_path := ""
 
 
 func before_each():
@@ -27,9 +26,6 @@ func after_each():
 	GameSession.game_mode = GameSession.GameMode.NORMAL
 	GameSession.reset()
 	AchievementManager.reset()
-	if not created_save_path.is_empty() and FileAccess.file_exists(created_save_path):
-		DirAccess.remove_absolute(created_save_path)
-	created_save_path = ""
 
 
 func test_menu_shows_only_procedural_start_highscores_and_quit():
@@ -45,24 +41,17 @@ func test_menu_shows_only_procedural_start_highscores_and_quit():
 	for child in container.get_children():
 		if child is Button:
 			button_labels.append(child.text)
-	assert_eq(button_labels, ["Generisches Spiel starten", "Bestenliste", "Beenden"])
+	assert_eq(button_labels, ["Spiel starten", "Bestenliste", "Beenden"])
 	assert_eq(menu.get_viewport().gui_get_focus_owner(), menu.start_button)
 	assert_null(menu.get_node_or_null("CharacterWidget"))
 
 
-func test_opening_menu_reloads_and_heals_current_character():
+func test_opening_menu_heals_current_character_without_replacing_it():
 	# arrange
 	var character := Character.new()
 	character.id = "test_start_menu_%s" % Time.get_ticks_usec()
-	character.display_name = "Saved name"
+	character.display_name = "In-memory name"
 	character.portrait_id = "000"
-	var path := "user://characters/%s.save" % character.id
-	assert_false(FileAccess.file_exists(path))
-	if FileAccess.file_exists(path):
-		return
-	SaveManager.save_character(character)
-	created_save_path = path
-	character.display_name = "Unsaved name"
 	character.hit_points = 0
 	CharacterManager.current = character
 	var menu: StartMenu = START_MENU_SCENE.instantiate()
@@ -71,7 +60,8 @@ func test_opening_menu_reloads_and_heals_current_character():
 	add_child_autofree(menu)
 
 	# assert
-	assert_eq(CharacterManager.current.display_name, "Saved name")
+	assert_same(CharacterManager.current, character)
+	assert_eq(CharacterManager.current.display_name, "In-memory name")
 	assert_eq(CharacterManager.current.hit_points, CharacterManager.current.max_hit_points)
 
 

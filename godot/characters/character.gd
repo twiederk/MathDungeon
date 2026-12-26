@@ -27,8 +27,6 @@ var hit_points: int = 5:
 	set(value):
 		_hit_points = clampi(value, 0, max_hit_points)
 		hit_points_changed.emit()
-		if _hit_points > 0:
-			SaveManager.save_character(self)
 var _hit_points: int = 5
 
 var base_damage: int = 0:
@@ -37,7 +35,6 @@ var base_damage: int = 0:
 	set(value):
 		_base_damage = value
 		damage_changed.emit()
-		SaveManager.save_character(self)
 var _base_damage: int = 0
 
 var base_armor: int = 0:
@@ -46,7 +43,6 @@ var base_armor: int = 0:
 	set(value):
 		_base_armor = value
 		armor_changed.emit()
-		SaveManager.save_character(self)
 var _base_armor: int = 0
 
 
@@ -58,7 +54,6 @@ func _init() -> void:
 func _on_inventory_changed() -> void:
 	damage_changed.emit()
 	armor_changed.emit()
-	SaveManager.save_character(self)
 
 
 func get_damage() -> int:
@@ -144,16 +139,3 @@ func use_healing_potion() -> bool:
 func add_companion(companion_type: String) -> void:
 	companions.append(companion_type)
 	damage_changed.emit()
-	SaveManager.save_character(self)
-
-
-func load_state(a_display_name: String, a_portrait_id: String, a_max_hit_points: int, a_hit_points: int, a_base_damage: int, a_weapon: WeaponResource, a_base_armor: int, a_armor: ArmorResource, a_companions: Array[String]) -> void:
-	display_name = a_display_name
-	portrait_id = a_portrait_id
-	max_hit_points = a_max_hit_points
-	_hit_points = clampi(a_hit_points, 0, a_max_hit_points)
-	_base_damage = a_base_damage
-	_base_armor = a_base_armor
-	inventory.equip_weapon(a_weapon)
-	inventory.equip_armor(a_armor)
-	companions = a_companions
