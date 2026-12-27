@@ -4,9 +4,8 @@ extends Area2D
 
 signal dungeon_entered(dungeon_id: String)
 
-@export var dungeon_id: String = ""
-@export var entrance_label: String = ""
-
+var dungeon_id: String = ""
+var entrance_label: String = ""
 var _ignore_player_until_exit := false
 
 @onready var name_label: Label = $NameLabel
