@@ -64,7 +64,7 @@ The system SHALL generate a non-zero random seed once per dungeon floor and retu
 
 #### Scenario: New run
 - **WHEN** a procedural run starts
-- **THEN** progression is reset, both dungeon plans are created, and no dungeon is selected
+- **THEN** progression is reset and both new dungeon plans are available on the overworld
 
 #### Scenario: Complete plan at run start
 - **WHEN** a procedural run starts with the current boss catalogs
@@ -227,7 +227,7 @@ The system SHALL place an up staircase at the start and, except on the final flo
 - **THEN** the player remains on the floor and can leave through the existing stairs up
 
 ### Requirement: Leaving the dungeon
-When the up stairs on level 1 are activated, the system SHALL return the player to the corresponding overworld entrance without ending the run.
+The system SHALL, when the up stairs on level 1 are activated, return the player to the corresponding overworld entrance without ending the run.
 
 #### Scenario: Exit without highscore
 - **WHEN** up stairs on level 1 are used and the score is not a highscore

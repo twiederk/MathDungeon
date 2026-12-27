@@ -134,7 +134,7 @@ Classic gameplay SHALL create no quests. Inside a procedural dungeon the log SHA
 
 #### Scenario: New procedural run resets floor quests
 - **WHEN** a new procedural run starts after floors were visited or cleared in a previous run
-- **THEN** its floor quests reflect the new dungeon plan and no progress from the previous run
+- **THEN** its floor quests reflect the new dungeon plans and no progress from the previous run
 
 #### Scenario: Generated boss quest visibility
 - **WHEN** the player enters a procedural dungeon with a plan containing BOSS-category enemies

@@ -21,7 +21,7 @@ The system SHALL offer a start menu titled "Mathe Dungeon" with the buttons "Gen
 - **THEN** the highscore screen opens
 
 ### Requirement: Starting a game
-The system SHALL start a procedural run with a new generic character when "Generisches Spiel starten" is pressed, resetting the session and achievements. The run SHALL use normal difficulty and normal game mode.
+The system SHALL start a procedural run with a new generic character when "Generisches Spiel starten" is pressed, resetting the session and achievements. The run SHALL use normal difficulty and normal game mode and open the procedural overworld.
 
 #### Scenario: Classic start
 - **WHEN** the start menu opens
@@ -29,7 +29,7 @@ The system SHALL start a procedural run with a new generic character when "Gener
 
 #### Scenario: Procedural start
 - **WHEN** "Generisches Spiel starten" is pressed and dungeon generation succeeds
-- **THEN** score and achievements are reset, a new generic character is active and the procedural overworld loads with normal difficulty and normal game mode
+- **THEN** score and achievements are reset, a new generic character is active, and the procedural overworld loads with normal difficulty and normal game mode
 
 #### Scenario: Dungeon generation fails
 - **WHEN** "Generisches Spiel starten" is pressed and dungeon generation fails
