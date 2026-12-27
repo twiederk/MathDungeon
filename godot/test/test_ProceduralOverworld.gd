@@ -76,7 +76,7 @@ func test_overworld_has_fixed_labeled_entrances_for_each_dungeon():
 func test_dungeon_entrance_emits_its_identity_for_the_player():
 	# arrange
 	var entrance := _create_entrance("slime")
-	var player: Node2D = autofree(Node2D.new())
+	var player: Player = autofree(Player.new())
 	player.name = "Player"
 	var entered_ids: Array[String] = []
 	entrance.connect("dungeon_entered", func(dungeon_id: String): entered_ids.append(dungeon_id))
@@ -88,6 +88,24 @@ func test_dungeon_entrance_emits_its_identity_for_the_player():
 	assert_eq(entered_ids, ["slime"])
 
 
+func test_dungeon_entrance_ignores_non_player_named_player():
+	# arrange
+	var entrance := _create_entrance("slime")
+	var player: Node2D = autofree(Node2D.new())
+	player.name = "Player"
+	var real_player: Player = autofree(Player.new())
+	entrance.call("place_player", real_player)
+	watch_signals(entrance)
+
+	# act
+	entrance.call("_on_body_exited", player)
+	entrance.call("_on_body_entered", player)
+
+	# assert
+	assert_signal_not_emitted(entrance, "dungeon_entered")
+	assert_true(entrance.get("_ignore_player_until_exit"))
+
+
 func test_each_entrance_selects_and_loads_its_matching_dungeon(parameters = use_parameters([
 	[ProceduralGameSession.GOBLIN_DUNGEON_ID],
 	[ProceduralGameSession.SLIME_DUNGEON_ID]
@@ -97,7 +115,7 @@ func test_each_entrance_selects_and_loads_its_matching_dungeon(parameters = use_
 	GameSession.start_procedural_run()
 	var world = add_child_autofree(PROCEDURAL_OVERWORLD_SCENE.instantiate())
 	var entrance: Area2D = world.call("get_dungeon_entrance", dungeon_id) as Area2D
-	var player: Node2D = autofree(Node2D.new())
+	var player: Player = autofree(Player.new())
 	player.name = "Player"
 
 	# act

@@ -21,12 +21,12 @@ func place_player(player: Player) -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
-	if body.name != "Player" or _ignore_player_until_exit:
+	if not (body is Player) or _ignore_player_until_exit:
 		return
 	dungeon_entered.emit(dungeon_id)
 
 
 func _on_body_exited(body: Node2D) -> void:
-	if body.name != "Player":
+	if not (body is Player):
 		return
 	_ignore_player_until_exit = false
