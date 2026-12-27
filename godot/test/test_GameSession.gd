@@ -189,7 +189,6 @@ func test_started_run_rejects_an_invalid_floor_index(index = use_parameters([0, 
 func test_new_procedural_run_replaces_the_dungeon_plan():
 	# arrange
 	_start_goblin_run()
-	var previous := GameSession.procedural_game_session.dungeon
 	var previous_plans := GameSession.procedural_game_session.dungeons.duplicate()
 	GameSession.mark_procedural_enemy_cleared(1, 2)
 

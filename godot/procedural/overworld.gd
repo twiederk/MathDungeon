@@ -2,6 +2,7 @@ class_name Overworld
 extends WorldLevel
 
 
+const PROCEDURAL_WORLD_SCENE := "res://procedural/proc_gen_world.tscn"
 const TERRAIN_SET_ID: int = 1
 const SAND_TERRAIN_ID: int = 1
 const DIRT_TERRAIN_ID: int = 2
@@ -9,8 +10,6 @@ const MAP_WIDTH: int = 40
 const MAP_HEIGHT: int = 24
 const TILE_SIZE: int = 16
 const PLAYER_START_CELL := Vector2i(20, 19)
-const DUNGEON_ENTRANCE_SCRIPT = preload("res://locations/dungeon_entrance.gd")
-const PROCEDURAL_WORLD_SCENE_PATH := "res://procedural/proc_gen_world.tscn"
 
 @onready var locations_root: Node2D = $Locations
 
@@ -24,7 +23,7 @@ func _ready() -> void:
 
 func get_dungeon_entrance(dungeon_id: String) -> Area2D:
 	for child in locations_root.get_children():
-		if child.get_script() == DUNGEON_ENTRANCE_SCRIPT and child.get("dungeon_id") == dungeon_id:
+		if child is DungeonEntrance and child.dungeon_id == dungeon_id:
 			return child as Area2D
 	return null
 
@@ -54,7 +53,7 @@ func _build_overworld() -> void:
 
 func _connect_entrances() -> void:
 	for child in locations_root.get_children():
-		if child.get_script() == DUNGEON_ENTRANCE_SCRIPT:
+		if child is DungeonEntrance:
 			child.connect("dungeon_entered", _on_dungeon_entered)
 
 
@@ -72,4 +71,4 @@ func _place_player_at_active_entrance() -> void:
 func _on_dungeon_entered(dungeon_id: String) -> void:
 	if not GameSession.select_procedural_dungeon(dungeon_id):
 		return
-	get_tree().call_deferred("change_scene_to_file", PROCEDURAL_WORLD_SCENE_PATH)
+	get_tree().call_deferred("change_scene_to_file", PROCEDURAL_WORLD_SCENE)
