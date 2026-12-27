@@ -6,29 +6,34 @@ Describes the menus and in-game overlays (start menu, character creation, pause 
 ## Requirements
 
 ### Requirement: Start menu
-The system SHALL offer a start menu titled "Mathe Dungeon" with the buttons "Klassisches Spiel starten", "Generisches Spiel starten", difficulty, game mode, "Neuen Character erstellen", "Character wechseln", "Bestenliste" and "Beenden", with the focus on the start button. The character widget SHALL show name, health, damage, armor, wolf and allay counts and portrait of the active character.
+The system SHALL offer a start menu titled "Mathe Dungeon" with the buttons "Generisches Spiel starten", "Bestenliste" and "Beenden", with focus on "Generisches Spiel starten". It SHALL NOT display classic-game, difficulty, game-mode, character creation or character switching buttons, or the character widget.
 
 #### Scenario: Opening
 - **WHEN** the start menu opens
-- **THEN** the active character's stats are shown and "Klassisches Spiel starten" has focus
+- **THEN** the procedural start button has focus and the removed controls and character widget are absent
 
 #### Scenario: Quit
 - **WHEN** "Beenden" is pressed
 - **THEN** the application closes
 
-### Requirement: Difficulty and game mode selection
-The system SHALL toggle the difficulty between "Schwierigkeitsgrad: normal" and "Schwierigkeitsgrad: schwer", and the game mode between "Spielmodus: normal" and "Spielmodus: 10 min Lauf", on each press of the corresponding button, and the button text SHALL show the current choice.
-
-#### Scenario: Toggle difficulty
-- **WHEN** the difficulty button is pressed while on normal
-- **THEN** the text becomes "Schwierigkeitsgrad: schwer"
+#### Scenario: Highscores
+- **WHEN** "Bestenliste" is pressed
+- **THEN** the highscore screen opens
 
 ### Requirement: Starting a game
-The system SHALL reset the session and achievements and start the countdown (timed run only) when "Klassisches Spiel starten" opens the overworld, and SHALL additionally start a procedural run with a new generic character when "Generisches Spiel starten" opens the procedural world.
+The system SHALL start a procedural run with a new generic character when "Generisches Spiel starten" is pressed, resetting the session and achievements. The run SHALL use normal difficulty and normal game mode and open the procedural overworld.
 
 #### Scenario: Classic start
-- **WHEN** "Klassisches Spiel starten" is pressed
-- **THEN** score and achievements are reset and the overworld scene loads
+- **WHEN** the start menu opens
+- **THEN** no classic start button is available
+
+#### Scenario: Procedural start
+- **WHEN** "Generisches Spiel starten" is pressed and dungeon generation succeeds
+- **THEN** score and achievements are reset, a new generic character is active, and the procedural overworld loads with normal difficulty and normal game mode
+
+#### Scenario: Dungeon generation fails
+- **WHEN** "Generisches Spiel starten" is pressed and dungeon generation fails
+- **THEN** the start menu remains open and no game world is entered
 
 ### Requirement: Procedural standard character name
 The system SHALL assign the procedural game's standard character the display name "Spieler".
@@ -36,17 +41,6 @@ The system SHALL assign the procedural game's standard character the display nam
 #### Scenario: Procedural run starts
 - **WHEN** a procedural run creates its standard character
 - **THEN** the character's name is "Spieler"
-
-### Requirement: Character creation dialog
-The system SHALL let the player enter a name (trimmed, truncated to 16 characters) and choose a portrait from the catalogue (the default "000" is highlighted initially). Creating with an empty name SHALL show "Bitte einen Namen eingeben." (cleared on further typing) and not create a character. A successful creation SHALL equip a wooden sword, save the character, make it active and return to the start menu; cancel returns without creating.
-
-#### Scenario: Empty name
-- **WHEN** the player presses create with a blank name
-- **THEN** the error message is shown and the dialog stays open
-
-#### Scenario: Portrait selection
-- **WHEN** the player selects another portrait
-- **THEN** only that portrait is highlighted
 
 ### Requirement: Shared display state
 The system SHALL track one active overlay state (none, quiz dialog, pause menu, quest log, character sheet) and consider the game simulation running only when it is "none". Changing the state SHALL notify all overlays so only the matching one is visible.

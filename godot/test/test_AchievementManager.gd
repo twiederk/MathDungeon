@@ -7,31 +7,80 @@ func after_each():
 	CharacterManager.current.inventory.goods.clear()
 
 
-func test_location_achievements_have_bonus_points():
-	# assert
-	assert_eq(500, AchievementManager.ACHIEVEMENTS["dungeon"].bonus)
-	assert_eq(1000, AchievementManager.ACHIEVEMENTS["woodland_mansion"].bonus)
-	assert_eq(1500, AchievementManager.ACHIEVEMENTS["nether_fortress"].bonus)
-
-
-func test_item_achievements_have_bonus_points():
-	# assert
-	assert_eq(250, AchievementManager.ACHIEVEMENTS["lighter"].bonus)
-	assert_eq(1000, AchievementManager.ACHIEVEMENTS["eyes_12"].bonus)
-
-
 func test_generated_boss_registration_is_idempotent_for_a_floor_enemy_identity():
 	# arrange
 	var first_boss := _create_boss("Goblin-Hauptmann", 5)
 	var revisited_boss := _create_boss("Goblin-Hauptmann", 5)
 
 	# act
-	var achievement_id := _register_generated_boss_twice(5, 3, first_boss, revisited_boss)
+	var achievement_id := _register_generated_boss_twice(
+		ProceduralGameSession.GOBLIN_DUNGEON_ID,
+		5,
+		first_boss,
+		revisited_boss
+	)
 
 	# assert
-	assert_eq("generated_boss_5", achievement_id)
+	assert_eq("generated_boss_goblin_5", achievement_id)
 	assert_eq(1, AchievementManager.generated_boss_quests.size())
 	assert_eq(achievement_id, revisited_boss.get_meta(AchievementManager.GENERATED_BOSS_ACHIEVEMENT_META))
+
+
+func test_bosses_on_same_floor_in_different_dungeons_have_independent_rewards():
+	# arrange
+	var goblin_boss := _create_boss("Goblin-Hauptmann", 3)
+	var slime_boss := _create_boss("Schleim-König", 5)
+	var goblin_id := AchievementManager.register_planned_boss(
+		ProceduralGameSession.GOBLIN_DUNGEON_ID,
+		3,
+		goblin_boss.stats
+	)
+	var slime_id := AchievementManager.register_planned_boss(
+		ProceduralGameSession.SLIME_DUNGEON_ID,
+		3,
+		slime_boss.stats
+	)
+	AchievementManager.link_generated_boss(ProceduralGameSession.GOBLIN_DUNGEON_ID, 3, goblin_boss)
+	AchievementManager.link_generated_boss(ProceduralGameSession.SLIME_DUNGEON_ID, 3, slime_boss)
+
+	# act
+	var outcome := _defeat_bosses_and_capture_independent_rewards(goblin_boss, slime_boss)
+
+	# assert
+	assert_eq("generated_boss_goblin_3", goblin_id)
+	assert_eq("generated_boss_slime_3", slime_id)
+	assert_ne(goblin_id, slime_id)
+	assert_eq([goblin_id], outcome["first_unlocked"])
+	assert_eq(goblin_boss.stats.get_score() + 700, outcome["first_score"])
+	assert_eq([goblin_id, slime_id], outcome["final_unlocked"])
+	assert_eq(
+		goblin_boss.stats.get_score() + slime_boss.stats.get_score() + 700 + 900,
+		outcome["final_score"]
+	)
+
+
+func test_revisited_boss_reuses_its_dungeon_floor_achievement_and_reward():
+	# arrange
+	var boss := _create_boss("Goblin-Hauptmann", 5)
+	var revisited_boss := _create_boss("Goblin-Hauptmann", 5)
+	var achievement_id := AchievementManager.register_planned_boss(
+		ProceduralGameSession.GOBLIN_DUNGEON_ID,
+		3,
+		boss.stats
+	)
+	AchievementManager.link_generated_boss(ProceduralGameSession.GOBLIN_DUNGEON_ID, 3, boss)
+	_defeat_generated_boss_with_duplicate_tracking(boss)
+	var score_after_first_defeat := GameSession.score
+
+	# act
+	var revisited_id := _revisit_generated_boss(revisited_boss)
+
+	# assert
+	assert_eq(achievement_id, revisited_id)
+	assert_eq(1, AchievementManager.generated_boss_quests.size())
+	assert_eq([achievement_id], AchievementManager.unlocked_achievements)
+	assert_eq([achievement_id], AchievementManager.recent_unlocks)
+	assert_eq(score_after_first_defeat, GameSession.score)
 
 
 func test_defeating_a_generated_boss_awards_its_bonus_once(parameters = use_parameters([
@@ -41,8 +90,12 @@ func test_defeating_a_generated_boss_awards_its_bonus_once(parameters = use_para
 ])):
 	# arrange
 	var boss := _create_boss("Goblin-Hauptmann", parameters[0])
-	var achievement_id := AchievementManager.register_planned_boss(5, boss.stats)
-	AchievementManager.link_generated_boss(5, boss)
+	var achievement_id := AchievementManager.register_planned_boss(
+		ProceduralGameSession.GOBLIN_DUNGEON_ID,
+		5,
+		boss.stats
+	)
+	AchievementManager.link_generated_boss(ProceduralGameSession.GOBLIN_DUNGEON_ID, 5, boss)
 	var expected_score: int = boss.stats.get_score() + int(parameters[1])
 
 	# act
@@ -57,7 +110,11 @@ func test_defeating_a_generated_boss_awards_its_bonus_once(parameters = use_para
 func test_reset_clears_generated_boss_quests_and_achievement_records():
 	# arrange
 	var boss := _create_boss("Goblin-Hauptmann", 5)
-	var achievement_id := AchievementManager.register_planned_boss(5, boss.stats)
+	var achievement_id := AchievementManager.register_planned_boss(
+		ProceduralGameSession.GOBLIN_DUNGEON_ID,
+		5,
+		boss.stats
+	)
 
 	# act
 	AchievementManager.reset()
@@ -65,40 +122,6 @@ func test_reset_clears_generated_boss_quests_and_achievement_records():
 	# assert
 	assert_true(AchievementManager.generated_boss_quests.is_empty())
 	assert_false(AchievementManager.ACHIEVEMENTS.has(achievement_id))
-
-
-func test_collecting_eyes_of_ender_unlocks_achievement():
-	# act
-	for i in 4:
-		CharacterManager.current.equip_good(_create_good("eye_of_ender"))
-	
-	# assert
-	assert_true("eyes_4" in AchievementManager.unlocked_achievements)
-	assert_false("eyes_8" in AchievementManager.unlocked_achievements)
-
-
-func test_twelve_eyes_of_ender_unlock_all_eye_achievements():
-	# act
-	for i in 12:
-		CharacterManager.current.equip_good(_create_good("eye_of_ender"))
-	
-	# assert
-	assert_true("eyes_4" in AchievementManager.unlocked_achievements)
-	assert_true("eyes_8" in AchievementManager.unlocked_achievements)
-	assert_true("eyes_12" in AchievementManager.unlocked_achievements)
-
-
-func test_picking_up_lighter_unlocks_achievement():
-	# act
-	CharacterManager.current.equip_good(_create_good("lighter"))
-	
-	# assert
-	assert_true("lighter" in AchievementManager.unlocked_achievements)
-
-
-func test_lighter_is_not_unlocked_without_pickup():
-	# assert
-	assert_false("lighter" in AchievementManager.unlocked_achievements)
 
 
 func test_register_locations_counts_enemies_per_location():
@@ -180,20 +203,6 @@ func test_clearing_the_same_dungeon_again_awards_the_bonus_again():
 	assert_eq(1000, GameSession.score)
 
 
-func test_clearing_woodland_mansion_again_does_not_award_the_bonus_again():
-	# arrange
-	var enemy = _create_enemy("woodland_mansion")
-	AchievementManager.register_locations([enemy])
-	AchievementManager.track_enemy_defeat(enemy)
-	
-	# act
-	AchievementManager.register_locations([enemy])
-	AchievementManager.track_enemy_defeat(enemy)
-	
-	# assert
-	assert_eq(1000, GameSession.score)
-
-
 func test_defeat_before_last_does_not_unlock():
 	# arrange
 	var enemies = [_create_enemy("dungeon_0"), _create_enemy("dungeon_0")]
@@ -231,30 +240,6 @@ func test_clearing_dungeon_awards_bonus_score():
 	
 	# assert
 	assert_eq(500, GameSession.score)
-
-
-func test_clearing_woodland_mansion_awards_bonus_score():
-	# arrange
-	var enemy = _create_enemy("woodland_mansion")
-	AchievementManager.register_locations([enemy])
-	
-	# act
-	AchievementManager.track_enemy_defeat(enemy)
-	
-	# assert
-	assert_eq(1000, GameSession.score)
-
-
-func test_clearing_nether_fortress_awards_bonus_score():
-	# arrange
-	var enemy = _create_enemy("nether_fortress")
-	AchievementManager.register_locations([enemy])
-	
-	# act
-	AchievementManager.track_enemy_defeat(enemy)
-	
-	# assert
-	assert_eq(1500, GameSession.score)
 
 
 func test_defeat_after_location_is_cleared_is_ignored():
@@ -461,10 +446,13 @@ func test_emitted_bonus_snapshot_does_not_change_after_another_clear():
 	assert_eq(AchievementManager.recent_unlocks, ["dungeon", "dungeon"])
 
 
-func test_fourth_clear_awards_the_separate_milestone_bonus():
+func test_fourth_clear_awards_only_its_floor_bonus():
 	# arrange
+	for floor_index in range(1, 4):
+		var cleared_enemy = _create_enemy("dungeon_procedural_%d" % floor_index)
+		AchievementManager.register_locations([cleared_enemy])
+		AchievementManager.track_enemy_defeat(cleared_enemy)
 	var enemy = _create_enemy("dungeon_procedural_4")
-	AchievementManager.progress["dungeon"] = 3
 	AchievementManager.register_locations([enemy])
 	AchievementManager.register_location_bonus(enemy.location, 1000)
 
@@ -472,17 +460,16 @@ func test_fourth_clear_awards_the_separate_milestone_bonus():
 	AchievementManager.track_enemy_defeat(enemy)
 
 	# assert
-	assert_eq(GameSession.score, 3000)
+	assert_eq(GameSession.score, 2500)
 	assert_eq(AchievementManager.progress["dungeon"], 4)
-	assert_has(AchievementManager.unlocked_achievements, "dungeon_4")
-	assert_eq(AchievementManager.ACHIEVEMENTS["dungeon_4"].bonus, 2000)
+	assert_false(AchievementManager.ACHIEVEMENTS.has("dungeon_4"))
+	assert_eq(AchievementManager.recent_unlocks, ["dungeon", "dungeon", "dungeon", "dungeon"])
 
 
-func test_later_clear_does_not_repeat_the_four_dungeon_milestone():
+func test_later_clear_still_awards_its_floor_bonus():
 	# arrange
 	var enemy = _create_enemy("dungeon_procedural_5")
 	AchievementManager.progress["dungeon"] = 4
-	AchievementManager.unlocked_achievements.append("dungeon_4")
 	AchievementManager.register_locations([enemy])
 	AchievementManager.register_location_bonus(enemy.location, 2000)
 
@@ -541,10 +528,37 @@ func _create_boss(display_name: String, level: int) -> Enemy:
 	return enemy
 
 
-func _register_generated_boss_twice(level: int, _index: int, first: Enemy, second: Enemy) -> String:
-	var achievement_id := AchievementManager.register_planned_boss(level, first.stats)
-	AchievementManager.link_generated_boss(level, first)
-	AchievementManager.link_generated_boss(level, second)
+func _register_generated_boss_twice(
+	dungeon_id: String,
+	level: int,
+	first: Enemy,
+	second: Enemy
+) -> String:
+	var achievement_id := AchievementManager.register_planned_boss(dungeon_id, level, first.stats)
+	AchievementManager.link_generated_boss(dungeon_id, level, first)
+	AchievementManager.link_generated_boss(dungeon_id, level, second)
+	return achievement_id
+
+
+func _defeat_bosses_and_capture_independent_rewards(first: Enemy, second: Enemy) -> Dictionary:
+	_defeat_generated_boss_with_duplicate_tracking(first)
+	var first_unlocked := AchievementManager.unlocked_achievements.duplicate()
+	var first_score := GameSession.score
+	_defeat_generated_boss_with_duplicate_tracking(second)
+	return {
+		"first_unlocked": first_unlocked,
+		"first_score": first_score,
+		"final_unlocked": AchievementManager.unlocked_achievements.duplicate(),
+		"final_score": GameSession.score
+	}
+
+
+func _revisit_generated_boss(boss: Enemy) -> String:
+	var dungeon_id := ProceduralGameSession.GOBLIN_DUNGEON_ID
+	var achievement_id := AchievementManager.register_planned_boss(dungeon_id, 3, boss.stats)
+	AchievementManager.link_generated_boss(dungeon_id, 3, boss)
+	AchievementManager.track_enemy_defeat(boss)
+	AchievementManager.track_enemy_defeat(boss)
 	return achievement_id
 
 
@@ -552,10 +566,3 @@ func _defeat_generated_boss_with_duplicate_tracking(boss: Enemy) -> void:
 	GameSession.add_score(boss.stats.get_score())
 	AchievementManager.track_enemy_defeat(boss)
 	AchievementManager.track_enemy_defeat(boss)
-
-
-func _create_good(id: String) -> GoodResource:
-	var resource := GoodResource.new()
-	resource.id = id
-	resource.name = id
-	return resource

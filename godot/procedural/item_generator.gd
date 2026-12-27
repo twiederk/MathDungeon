@@ -8,7 +8,6 @@ const ARMOR_CHAIN_SCENE = preload("res://procedural/items/armor_chain.tscn")
 const ARMOR_SCALE_SCENE = preload("res://procedural/items/armor_scale.tscn")
 const ARMOR_PLATE_SCENE = preload("res://procedural/items/armor_plate.tscn")
 
-const WEAPON_KNIFE_SCENE = preload("res://procedural/items/weapon_knife.tscn")
 const WEAPON_DAGGER_SCENE = preload("res://procedural/items/weapon_dagger.tscn")
 const WEAPON_SWORD_SCENE = preload("res://procedural/items/weapon_sword.tscn")
 const WEAPON_ICE_SWORD_SCENE = preload("res://procedural/items/weapon_ice_sword.tscn")
@@ -25,7 +24,6 @@ const ITEM_CATALOG: Array[PackedScene] = [
 	ARMOR_CHAIN_SCENE,
 	ARMOR_SCALE_SCENE,
 	ARMOR_PLATE_SCENE,
-	WEAPON_KNIFE_SCENE,
 	WEAPON_DAGGER_SCENE,
 	WEAPON_SWORD_SCENE,
 	WEAPON_ICE_SWORD_SCENE,

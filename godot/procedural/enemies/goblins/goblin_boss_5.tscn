@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bxcmtp3i188id"]
 
-[ext_resource type="Script" uid="uid://b7x46e8sw1gka" path="res://enemies/enemy.gd" id="1"]
+[ext_resource type="Script" uid="uid://b7x46e8sw1gka" path="res://procedural/enemies/enemy.gd" id="1"]
 [ext_resource type="Resource" uid="uid://bwjkqr1ywt35n" path="res://procedural/enemies/goblins/goblin_boss_5_stats.tres" id="2"]
 [ext_resource type="Texture2D" uid="uid://blm0g3oawfmjf" path="res://procedural/enemies/goblins/goblin_boss_5.png" id="3"]
 

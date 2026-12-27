@@ -14,44 +14,19 @@ enum DisplayState {
 	CHARACTER_SHEET
 }
 
-enum SpawnPoint {
-	START,
-	NETHER_PORTAL,
-	CAVE_ENTRANCE
-}
-
-enum GameMode {
-	NORMAL,
-	TIMED_RUN
-}
-
-enum RunType {
-	CLASSIC,
-	PROCEDURAL
-}
-
 const NO_SEED := 0
-const RUN_DURATION_SECONDS := 600.0
 
 
 signal score_changed
 signal display_state_changed(state: int)
 signal simulation_running_changed(running: bool)
 signal highscore_rank_changed(rank: int)
-signal run_time_changed(seconds_left: float)
-signal run_time_expired
 
 
 var difficulty_level: DifficultyLevel = DifficultyLevel.NORMAL
-var spawn_point: SpawnPoint = SpawnPoint.START
 var world_seed: int = NO_SEED
 var procedural_game_session := ProceduralGameSession.new()
 var highscore_rank: int = HighscoreManager.NO_RANK
-var game_mode: GameMode = GameMode.NORMAL
-var run_type: RunType = RunType.CLASSIC
-var run_duration_seconds: float = RUN_DURATION_SECONDS
-var run_time_left: float = 0.0
-var run_active: bool = false
 var display_state: int = DisplayState.NONE:
 	set(value):
 		if display_state == value:
@@ -74,35 +49,13 @@ func _ready() -> void:
 	AchievementManager.achievement_unlocked.connect(_on_achievement_unlocked)
 
 
-func _process(delta: float) -> void:
-	if not run_active:
-		return
-	if not is_timed_run():
-		return
-	if not is_simulation_running():
-		return
-	run_time_left = max(0.0, run_time_left - delta)
-	run_time_changed.emit(run_time_left)
-	if run_time_left == 0.0:
-		run_active = false
-		run_time_expired.emit()
-
-
 func reset() -> void:
 	score = 0
 	correct_answers = 0
 	highscore_rank = HighscoreManager.NO_RANK
 	display_state = DisplayState.NONE
-	spawn_point = SpawnPoint.START
 	world_seed = NO_SEED
-	run_type = RunType.CLASSIC
 	procedural_game_session.reset_procedural_progression()
-	run_time_left = 0.0
-	run_active = false
-
-
-func start_classic_run() -> void:
-	run_type = RunType.CLASSIC
 
 
 func get_or_create_world_seed() -> int:
@@ -111,22 +64,28 @@ func get_or_create_world_seed() -> int:
 	return world_seed
 
 
-func start_procedural_run() -> FloorConfig:
-	run_type = RunType.PROCEDURAL
+func start_procedural_run() -> bool:
 	AchievementManager.reset()
-	var floor_config := procedural_game_session.start_procedural_run()
-	if floor_config == null:
-		return null
+	if not procedural_game_session.start_run():
+		return false
 	_register_planned_bosses()
-	return floor_config
+	return true
+
+
+func select_procedural_dungeon(dungeon_id: String) -> bool:
+	return procedural_game_session.select_dungeon(dungeon_id)
 
 
 func _register_planned_bosses() -> void:
-	var dungeon := procedural_game_session.dungeon
-	for floor_index in range(1, dungeon.get_floor_count() + 1):
-		var boss_stats := dungeon.get_boss_stats(floor_index)
-		if boss_stats != null:
-			AchievementManager.register_planned_boss(floor_index, boss_stats)
+	for dungeon in procedural_game_session.dungeons:
+		for floor_index in range(1, dungeon.get_floor_count() + 1):
+			var boss_stats := dungeon.get_boss_stats(floor_index)
+			if boss_stats != null:
+				AchievementManager.register_planned_boss(
+					dungeon.dungeon_id,
+					floor_index,
+					boss_stats
+				)
 
 
 func get_procedural_floor_config(level_index: int) -> FloorConfig:
@@ -177,42 +136,11 @@ func is_simulation_running() -> bool:
 	return display_state == DisplayState.NONE
 
 
-func spawns_at_nether_portal() -> bool:
-	return spawn_point == SpawnPoint.NETHER_PORTAL
-
-
-func spawns_at_cave_entrance() -> bool:
-	return spawn_point == SpawnPoint.CAVE_ENTRANCE
-
-
 func toggle_difficulty_level() -> void:
 	if difficulty_level == DifficultyLevel.NORMAL:
 		difficulty_level = DifficultyLevel.HARD
 	else:
 		difficulty_level = DifficultyLevel.NORMAL
-
-
-func is_timed_run() -> bool:
-	return game_mode == GameMode.TIMED_RUN
-
-
-func toggle_game_mode() -> void:
-	if game_mode == GameMode.NORMAL:
-		game_mode = GameMode.TIMED_RUN
-	else:
-		game_mode = GameMode.NORMAL
-
-
-func start_run() -> void:
-	if not is_timed_run():
-		return
-	run_time_left = run_duration_seconds
-	run_active = true
-	run_time_changed.emit(run_time_left)
-
-
-func stop_run() -> void:
-	run_active = false
 
 
 func add_score(points: int) -> void:

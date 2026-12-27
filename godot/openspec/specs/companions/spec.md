@@ -6,7 +6,7 @@ Describes companion creatures (Wolf, Allay) that the player can pick up in the c
 ## Requirements
 
 ### Requirement: Companion pick-up
-The system SHALL emit companion_picked_up when a body named "Player" enters a not-yet-following companion's pickup area. The world then records the companion's type (script class name, e.g. "Wolf") in the character's companion list, saves it, and calls the companion's execute().
+The system SHALL emit companion_picked_up when a body named "Player" enters a not-yet-following companion's pickup area. The world then records the companion's type (script class name, e.g. "Wolf") in the in-memory character's companion list and calls the companion's execute().
 
 #### Scenario: First contact
 - **WHEN** the player touches a wolf that is not following

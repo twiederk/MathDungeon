@@ -12,11 +12,9 @@ var _floor_indices: Dictionary[String, int] = {}
 var _dungeon: Dungeon
 
 
-func _init() -> void:
-	if GameSession.run_type == GameSession.RunType.PROCEDURAL:
+func _init(include_procedural_quests: bool = true) -> void:
+	if include_procedural_quests:
 		_initialize_procedural_quests()
-	else:
-		_initialize_classic_quests()
 
 
 func _initialize_procedural_quests() -> void:
@@ -29,22 +27,13 @@ func _initialize_procedural_quests() -> void:
 		_floor_indices[quests[index].id] = index + 1
 
 
-func _initialize_classic_quests() -> void:
-	quests = [
-		Quest.new("dungeon", "Erobere 4 Dungeons", "Besiege alle Bewohner von 4 Dungeons.", "dungeon_4"),
-		Quest.new("woodland_mansion", "Erobere das Waldanwesen", "Besiege alle Bewohner des Waldanwesens.", "woodland_mansion"),
-		Quest.new("lighter", "Aktivere das Nether-Portal", "Finde das Feuerzeug und aktiviere das Nether-Portal.", "lighter"),
-		Quest.new("nether", "Betritt den Nether", "Durchschreite das aktivierte Nether-Portal.", "nether"),
-		Quest.new("nether_fortress", "Erobere die Nether-Festung", "Besiege alle Bewohner der Nether-Festung.", "nether_fortress"),
-		Quest.new("eyes_of_ender", "Aktiviere das Endportal", "Sammle 12 Enderaugen, um das Endportal zu aktivieren.", "eyes_12"),
-		Quest.new("enderdragon", "Besiege den Enderdrachen", "Durchschreite das Endportal und besiege den Enderdrachen.", "enderdragon"),
-	]
-
-
 func get_quests() -> Array[Quest]:
 	var all_quests := quests.duplicate()
 	if _dungeon != null:
-		all_quests.append_array(AchievementManager.generated_boss_quests)
+		var boss_achievement_prefix := "generated_boss_%s_" % _dungeon.dungeon_id
+		for quest in AchievementManager.generated_boss_quests:
+			if quest.achievement_id.begins_with(boss_achievement_prefix):
+				all_quests.append(quest)
 	return all_quests
 
 

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://bs20unk2miubu"]
 
-[ext_resource type="Script" uid="uid://b0c3oqfgm2626" path="res://enemies/enemy_stats.gd" id="1"]
-[ext_resource type="Script" uid="uid://cyliqhblplc3q" path="res://items/loot_drop_definition.gd" id="2"]
+[ext_resource type="Script" uid="uid://b0c3oqfgm2626" path="res://procedural/enemies/enemy_stats.gd" id="1"]
+[ext_resource type="Script" uid="uid://cyliqhblplc3q" path="res://procedural/items/loot_drop_definition.gd" id="2"]
 [ext_resource type="PackedScene" uid="uid://1p8wwa4uyr62" path="res://procedural/items/weapon_ice_sword.tscn" id="item0"]
 [ext_resource type="PackedScene" uid="uid://d1e8u8l2l7bym" path="res://procedural/items/armor_chain.tscn" id="item1"]
 

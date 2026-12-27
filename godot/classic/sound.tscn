@@ -5,13 +5,10 @@
 [ext_resource type="AudioStream" uid="uid://bx0kvguph45ea" path="res://items/SwordPickUp.ogg" id="3_njgaf"]
 [ext_resource type="AudioStream" uid="uid://ctmyjwpkfckh4" path="res://companions/WolfPickUp.mp3" id="3_tdv2v"]
 [ext_resource type="AudioStream" uid="uid://vknem54cidfh" path="res://items/HelmetPickUp.ogg" id="4_glhti"]
-[ext_resource type="AudioStream" uid="uid://tlwviidcb8v0" path="res://enemies/victory.mp3" id="4_victory"]
-[ext_resource type="AudioStream" uid="uid://doglmolxgtdl6" path="res://items/LighterPickUp.ogg" id="5_kycvu"]
 [ext_resource type="AudioStream" uid="uid://vapewagvnujf" path="res://enemies/achievement.mp3" id="6_achievement"]
 [ext_resource type="AudioStream" uid="uid://r3tq1fxiync4" path="res://companions/AllayPickup.mp3" id="9_3toxw"]
 [ext_resource type="AudioStream" uid="uid://c3m6bnc8mrhew" path="res://classic/hurt_player.mp3" id="10_lmvu1"]
 [ext_resource type="AudioStream" uid="uid://h22lljc06kbg" path="res://enemies/hurt_enemy.mp3" id="11_fhr66"]
-[ext_resource type="AudioStream" uid="uid://d316f7gd8rs5t" path="res://enemies/iron_golem_hurt4.ogg" id="12_golem"]
 [ext_resource type="AudioStream" uid="uid://cujavosl3vys5" path="res://enemies/death_sounds/Zombie_death.ogg" id="13_death"]
 [ext_resource type="AudioStream" uid="uid://cs8oo3k3bxm1k" path="res://gui/Firework_largeblast.ogg" id="14_firework"]
 
@@ -21,15 +18,12 @@ script = ExtResource("1_7ywqe")
 pickup_potion = ExtResource("2_tdv2v")
 pickup_sword = ExtResource("3_njgaf")
 pickup_helmet = ExtResource("4_glhti")
-pickup_lighter = ExtResource("5_kycvu")
 companion_wolf = ExtResource("3_tdv2v")
-victory = ExtResource("4_victory")
 achievement_unlock = ExtResource("6_achievement")
 companion_ally = ExtResource("9_3toxw")
 hurt_player = ExtResource("10_lmvu1")
 hurt_enemy = ExtResource("11_fhr66")
 death_enemy = ExtResource("13_death")
-golem_hostile = ExtResource("12_golem")
 firework = ExtResource("14_firework")
 
 [node name="AudioStreamPlayer1" type="AudioStreamPlayer" parent="." unique_id=895126907]

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://c1cef46jnxc2u"]
 
-[ext_resource type="Script" uid="uid://b0c3oqfgm2626" path="res://enemies/enemy_stats.gd" id="1"]
-[ext_resource type="Script" uid="uid://cyliqhblplc3q" path="res://items/loot_drop_definition.gd" id="2"]
+[ext_resource type="Script" uid="uid://b0c3oqfgm2626" path="res://procedural/enemies/enemy_stats.gd" id="1"]
+[ext_resource type="Script" uid="uid://cyliqhblplc3q" path="res://procedural/items/loot_drop_definition.gd" id="2"]
 [ext_resource type="PackedScene" uid="uid://wcsy41vwxvva" path="res://procedural/items/armor_leather.tscn" id="3_43lv1"]
 [ext_resource type="PackedScene" uid="uid://dopb35cvbingt" path="res://procedural/items/weapon_dagger.tscn" id="item0"]
 

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dq0t05kk58vgc"]
 
-[ext_resource type="Script" uid="uid://5nfmr5l4hlxx" path="res://items/sword.gd" id="1_yaft3"]
+[ext_resource type="Script" uid="uid://5nfmr5l4hlxx" path="res://procedural/items/sword.gd" id="1_yaft3"]
 [ext_resource type="Resource" uid="uid://cbv2j6p21ybos" path="res://procedural/items/weapon_battle_axe.tres" id="2_yaft3"]
 [ext_resource type="Texture2D" uid="uid://j4ypb0vqrjpj" path="res://procedural/items/weapon_battle_axe_atlas_texture.tres" id="3_yaft3"]
 

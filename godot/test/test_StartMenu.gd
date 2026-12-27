@@ -2,57 +2,106 @@ extends GutTest
 
 const START_MENU_SCENE = preload("res://gui/start_menu.tscn")
 
-var start_menu: StartMenu
+
+class FailingProceduralSession:
+	extends ProceduralGameSession
+
+	func start_run() -> bool:
+		return false
+
+
+var original_character: Character
+var original_procedural_session: ProceduralGameSession
 
 
 func before_each():
-	start_menu = add_child_autofree(START_MENU_SCENE.instantiate())
+	original_character = CharacterManager.current
+	original_procedural_session = GameSession.procedural_game_session
 
 
 func after_each():
-	GameSession.game_mode = GameSession.GameMode.NORMAL
-	start_menu = null
+	CharacterManager.current = original_character
+	GameSession.procedural_game_session = original_procedural_session
+	GameSession.difficulty_level = GameSession.DifficultyLevel.NORMAL
+	GameSession.reset()
+	AchievementManager.reset()
 
 
-func test_game_mode_button_text_matches_normal_mode():
+func test_menu_shows_only_procedural_start_highscores_and_quit():
 	# arrange
-	GameSession.game_mode = GameSession.GameMode.NORMAL
-	
+	var menu: StartMenu = START_MENU_SCENE.instantiate()
+
 	# act
-	start_menu._update_game_mode_button()
-	
+	add_child_autofree(menu)
+
 	# assert
-	assert_eq(start_menu.game_mode_button.text, "Spielmodus: normal")
+	var container: VBoxContainer = menu.get_node("CenterContainer/VBoxContainer")
+	var button_labels: Array[String] = []
+	for child in container.get_children():
+		if child is Button:
+			button_labels.append(child.text)
+	assert_eq(button_labels, ["Spiel starten", "Bestenliste", "Beenden"])
+	assert_eq(menu.get_viewport().gui_get_focus_owner(), menu.start_button)
+	assert_null(menu.get_node_or_null("CharacterWidget"))
 
 
-func test_game_mode_button_text_matches_timed_run_mode():
+func test_opening_menu_heals_current_character_without_replacing_it():
 	# arrange
-	GameSession.game_mode = GameSession.GameMode.TIMED_RUN
-	
+	var character := Character.new()
+	character.id = "test_start_menu_%s" % Time.get_ticks_usec()
+	character.display_name = "In-memory name"
+	character.portrait_id = "000"
+	character.hit_points = 0
+	CharacterManager.current = character
+	var menu: StartMenu = START_MENU_SCENE.instantiate()
+
 	# act
-	start_menu._update_game_mode_button()
-	
+	add_child_autofree(menu)
+
 	# assert
-	assert_eq(start_menu.game_mode_button.text, "Spielmodus: 10 min Lauf")
+	assert_same(CharacterManager.current, character)
+	assert_eq(CharacterManager.current.display_name, "In-memory name")
+	assert_eq(CharacterManager.current.hit_points, CharacterManager.current.max_hit_points)
 
 
-func test_pressing_the_button_switches_the_mode():
+func test_procedural_start_resets_settings_and_opens_world():
 	# arrange
-	GameSession.game_mode = GameSession.GameMode.NORMAL
-	
+	var menu: StartMenu = add_child_autofree(START_MENU_SCENE.instantiate())
+	GameSession.difficulty_level = GameSession.DifficultyLevel.HARD
+	GameSession.score = 123
+	AchievementManager.unlocked_achievements.append("dungeon")
+
 	# act
-	start_menu._on_game_mode_button_pressed()
-	
+	menu._on_start_generic_button_pressed()
+
 	# assert
-	assert_eq(GameSession.game_mode, GameSession.GameMode.TIMED_RUN)
+	assert_eq(GameSession.difficulty_level, GameSession.DifficultyLevel.NORMAL)
+	assert_eq(GameSession.score, 0)
+	assert_true(AchievementManager.unlocked_achievements.is_empty())
+	assert_null(GameSession.procedural_game_session.dungeon)
+	assert_eq(GameSession.procedural_game_session.dungeons.size(), 2)
+	assert_eq(CharacterManager.current.id, CharacterManager.RPG_CHARACTER_ID)
+	assert_eq(CharacterManager.current.inventory.get_weapon_id(), "rpg_weapon_knife")
+	await wait_process_frames(2)
+	assert_not_null(get_tree().current_scene)
+	if get_tree().current_scene != null:
+		assert_eq(get_tree().current_scene.scene_file_path, "res://procedural/overworld.tscn")
+		get_tree().current_scene.queue_free()
+		await wait_process_frames(1)
 
 
-func test_pressing_the_button_updates_the_label():
+func test_failed_generation_keeps_menu_and_current_character():
 	# arrange
-	GameSession.game_mode = GameSession.GameMode.NORMAL
-	
+	var menu: StartMenu = add_child_autofree(START_MENU_SCENE.instantiate())
+	GameSession.procedural_game_session = FailingProceduralSession.new()
+	GameSession.difficulty_level = GameSession.DifficultyLevel.HARD
+	var current_character := CharacterManager.current
+
 	# act
-	start_menu._on_game_mode_button_pressed()
-	
+	menu._on_start_generic_button_pressed()
+
 	# assert
-	assert_eq(start_menu.game_mode_button.text, "Spielmodus: 10 min Lauf")
+	assert_eq(GameSession.difficulty_level, GameSession.DifficultyLevel.NORMAL)
+	assert_same(CharacterManager.current, current_character)
+	assert_true(is_instance_valid(menu))
+	assert_null(get_tree().current_scene)

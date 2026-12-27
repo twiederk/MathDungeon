@@ -5,7 +5,9 @@ var character: Character = null
 
 func before_each():
 	character = Character.new()
-	character.load_state("Steve", "steve", 5, 5, 1, null, 0, null, [])
+	character.display_name = "Steve"
+	character.portrait_id = "steve"
+	character.base_damage = 1
 
 
 func after_each():
@@ -51,6 +53,40 @@ func test_hurt_is_reduced_by_armor():
 
 	# assert
 	assert_eq(3, result)
+
+
+func test_hit_point_change_notifies_listeners():
+	# arrange
+	watch_signals(character)
+
+	# act
+	character.hit_points = 4
+
+	# assert
+	assert_signal_emitted(character, "hit_points_changed")
+
+
+func test_equipment_change_notifies_stat_listeners():
+	# arrange
+	watch_signals(character)
+
+	# act
+	character.inventory.equip_weapon(_weapon("sword_iron", 3))
+
+	# assert
+	assert_signal_emitted(character, "damage_changed")
+	assert_signal_emitted(character, "armor_changed")
+
+
+func test_companion_change_notifies_damage_listeners():
+	# arrange
+	watch_signals(character)
+
+	# act
+	character.add_companion("Wolf")
+
+	# assert
+	assert_signal_emitted(character, "damage_changed")
 
 
 func test_get_armor_adds_base_armor_and_equipped_armor():
@@ -105,45 +141,6 @@ func test_get_damage_ignores_unknown_companion_types():
 
 	# assert
 	assert_eq(1, result, "Unknown companion types contribute no damage")
-
-
-func test_get_eyes_of_ender_count_counts_matching_goods():
-	# act
-	character.equip_good(_good("eye_of_ender"))
-
-	# assert
-	assert_eq(1, character.get_eyes_of_ender_count())
-
-
-func test_equip_good_emits_eyes_of_ender_changed():
-	# arrange
-	watch_signals(character)
-
-	# act
-	character.equip_good(_good("eye_of_ender"))
-
-	# assert
-	assert_signal_emitted(character, "eyes_of_ender_changed")
-
-
-func test_has_lighter_false_without_pickup():
-	# act
-	var result = character.has_lighter()
-
-	# assert
-	assert_false(result)
-
-
-func test_equip_good_grants_lighter_and_emits_has_lighter_changed():
-	# arrange
-	watch_signals(character)
-
-	# act
-	character.equip_good(_good("lighter"))
-
-	# assert
-	assert_true(character.has_lighter())
-	assert_signal_emitted(character, "has_lighter_changed")
 
 
 func _weapon(id: String, damage: int) -> WeaponResource:

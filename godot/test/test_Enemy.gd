@@ -1,7 +1,7 @@
 extends GutTest
 
 
-const ENEMY_SCENE = preload("res://enemies/enderman.tscn")
+const ENEMY_SCENE = preload("res://procedural/enemies/slimes/slime.tscn")
 
 var enemy: Enemy
 
@@ -63,13 +63,16 @@ func test_lethal_damage_emits_defeated():
 
 func test_lethal_damage_plays_death_sound():
 	# arrange
+	enemy.stats = enemy.stats.duplicate()
+	var death_sound := AudioStreamWAV.new()
+	enemy.stats.death_sounds = [death_sound]
 	enemy.hit_points = enemy.stats.get_max_hit_points()
 
 	# act
 	enemy.hurt(100)
 
 	# assert
-	assert_has(_played_sound_streams(), enemy.stats.death_sounds[0])
+	assert_has(_played_sound_streams(), death_sound)
 
 
 func test_nonlethal_damage_plays_hurt_sound():

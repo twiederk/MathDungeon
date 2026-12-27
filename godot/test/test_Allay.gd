@@ -1,7 +1,5 @@
 extends GutTest
 
-const ITEM_CATALOG: ItemCatalog = preload("res://items/item_catalog.tres")
-
 var allay: Allay = null
 
 
@@ -17,7 +15,8 @@ func after_each():
 
 func test_execute_raises_base_armor_without_touching_the_equipped_armor():
 	# arrange
-	var helmet := ITEM_CATALOG.get_armor("helmet_iron")
+	var helmet := ArmorResource.new()
+	helmet.armor = 3
 	CharacterManager.current.inventory.equip_armor(helmet)
 
 	# act

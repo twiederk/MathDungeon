@@ -10,13 +10,16 @@ var _boss_catalog: Array[PackedScene] = []
 var _floor_enemy_counts: Dictionary[int, int] = {}
 var _cleared_enemies: Dictionary[int, Array] = {}
 var _picked_up_items: Dictionary[int, Array] = {}
+var dungeon_id: String = ""
 
 
 func _init(
 	floor_configs: Array[FloorConfig],
 	boss_stats: Dictionary[int, EnemyStats] = {},
-	boss_catalog: Array[PackedScene] = EnemyGenerator.ENEMY_CATALOG
+	boss_catalog: Array[PackedScene] = EnemyGenerator.ENEMY_CATALOG,
+	p_dungeon_id: String = ""
 ) -> void:
+	dungeon_id = p_dungeon_id
 	_boss_catalog = boss_catalog.duplicate()
 	for floor_config in floor_configs:
 		_floor_configs.append(floor_config.duplicate())

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cdpknamcjlikl"]
 
-[ext_resource type="Script" uid="uid://b7x46e8sw1gka" path="res://enemies/enemy.gd" id="1_k0jo4"]
+[ext_resource type="Script" uid="uid://b7x46e8sw1gka" path="res://procedural/enemies/enemy.gd" id="1_k0jo4"]
 [ext_resource type="Resource" uid="uid://bb4ev6m7xn6lv" path="res://procedural/enemies/goblins/goblin_sword_plate_shield_stats.tres" id="2_k0jo4"]
 [ext_resource type="Texture2D" uid="uid://bbnujom1kdyps" path="res://procedural/enemies/goblins/goblin_sword_plate_shield.png" id="3_xscr4"]
 

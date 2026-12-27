@@ -5,9 +5,6 @@ extends Node2D
 @export var world_title: String = ""
 
 
-const NAME_ENTRY_DIALOG_PATH := "res://gui/name_entry_dialog.tscn"
-const HIGHSCORE_GUI_PATH := "res://gui/highscore_gui.tscn"
-
 var loot_droper: LootDropper = LootDropper.new()
 
 @onready var enemies_root: Node = $Enemies
@@ -16,12 +13,9 @@ var loot_droper: LootDropper = LootDropper.new()
 @onready var player: Player = $Player
 @onready var map_borders = $MapBorders
 @onready var tile_map_layer: TileMapLayer = $TileMapLayer
-@onready var nether_portal: NetherPortal = get_node_or_null("Locations/NetherPortal")
-@onready var cave_entrance: CaveEntrance = get_node_or_null("Locations/CaveEntrance")
 
 @onready var quiz: Control = $UI/QuizDialog
 @onready var player_stats_sheet: StatsSheet = $UI/PlayerStatsSheet
-@onready var countdown_timer_widget: CountdownTimerWidget = $UI/CountdownTimerWidget
 @onready var world_level_title: WorldLevelTitle = $UI/WorldLevelTitle
 
 
@@ -33,8 +27,6 @@ func _ready() -> void:
 	_setup_character_stats()
 	CompanionSetup.new(companions_root, player).setup()
 	_on_simulation_running_changed(GameSession.is_simulation_running())
-	countdown_timer_widget.visible = GameSession.is_timed_run()
-	GameSession.run_time_expired.connect(_on_run_time_expired)
 	world_level_title.show_title(_get_world_title())
 
 
@@ -47,12 +39,6 @@ func _apply_start_position() -> void:
 
 
 func get_start_position() -> Vector2:
-	if GameSession.spawns_at_nether_portal():
-		if nether_portal:
-			return nether_portal.get_spawn_position()
-	if GameSession.spawns_at_cave_entrance():
-		if cave_entrance:
-			return cave_entrance.get_spawn_position()
 	return player.global_position
 
 
@@ -144,15 +130,3 @@ func _on_companion_picked_up(companion: Companion) -> void:
 func _on_player_stats_changed() -> void:
 	var character := CharacterManager.current
 	player_stats_sheet.update_stats(character.hit_points, character.max_hit_points, character.get_damage(), character.get_armor(), character.display_name)
-
-
-func _on_run_time_expired() -> void:
-	GameSession.display_state = GameSession.DisplayState.NONE
-	GameSession.stop_run()
-	get_tree().change_scene_to_file(_resolve_run_end_scene())
-
-
-func _resolve_run_end_scene() -> String:
-	if HighscoreManager.is_highscore(GameSession.score):
-		return NAME_ENTRY_DIALOG_PATH
-	return HIGHSCORE_GUI_PATH

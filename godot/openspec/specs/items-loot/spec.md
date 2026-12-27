@@ -16,9 +16,9 @@ The system SHALL describe items as resources with id, name and icon. Weapons car
 - **WHEN** the level of a weapon with damage 1 is requested
 - **THEN** it is 1, not 0
 
-#### Scenario: Knife only on early levels
-- **WHEN** procedural items are generated for dungeon level 3 or deeper
-- **THEN** the knife is not part of the item pool of any room tier
+#### Scenario: Knife excluded from random room-item pools
+- **WHEN** a random item pool is built for any dungeon level or room tier
+- **THEN** the knife is not available for random room-item generation
 
 ### Requirement: Item catalog
 The system SHALL provide an item catalog that looks up weapons, armors and goods by id and returns null for unknown ids.

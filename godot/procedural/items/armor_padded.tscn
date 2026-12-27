@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://kgeejsuotl01"]
 
-[ext_resource type="Script" uid="uid://dy2ugvq1ya782" path="res://items/armor.gd" id="1_armor"]
+[ext_resource type="Script" uid="uid://dy2ugvq1ya782" path="res://procedural/items/armor.gd" id="1_armor"]
 [ext_resource type="Resource" uid="uid://cdogtjj2rbgwl" path="res://procedural/items/armor_padded.tres" id="2_stats"]
 [ext_resource type="Texture2D" uid="uid://hindag8hswil" path="res://procedural/items/armor_padded_atlas_texture.tres" id="3_items"]
 

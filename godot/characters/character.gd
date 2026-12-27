@@ -4,14 +4,10 @@ class_name Character
 const PORTRAIT_CATALOG: PortraitCatalog = preload("res://characters/portrait_catalog.tres")
 const HIT_EFFECT_SCENE: PackedScene = preload("res://enemies/hit_effect.tscn")
 const WOLF_DAMAGE: int = 1
-const EYE_OF_ENDER_ID: String = "eye_of_ender"
-const LIGHTER_ID: String = "lighter"
 
 signal damage_changed
 signal armor_changed
 signal hit_points_changed
-signal eyes_of_ender_changed
-signal has_lighter_changed
 
 var id: String
 var display_name: String
@@ -29,8 +25,6 @@ var hit_points: int = 5:
 	set(value):
 		_hit_points = clampi(value, 0, max_hit_points)
 		hit_points_changed.emit()
-		if _hit_points > 0:
-			SaveManager.save_character(self)
 var _hit_points: int = 5
 
 var base_damage: int = 0:
@@ -39,7 +33,6 @@ var base_damage: int = 0:
 	set(value):
 		_base_damage = value
 		damage_changed.emit()
-		SaveManager.save_character(self)
 var _base_damage: int = 0
 
 var base_armor: int = 0:
@@ -48,7 +41,6 @@ var base_armor: int = 0:
 	set(value):
 		_base_armor = value
 		armor_changed.emit()
-		SaveManager.save_character(self)
 var _base_armor: int = 0
 
 
@@ -60,7 +52,6 @@ func _init() -> void:
 func _on_inventory_changed() -> void:
 	damage_changed.emit()
 	armor_changed.emit()
-	SaveManager.save_character(self)
 
 
 func get_damage() -> int:
@@ -87,27 +78,8 @@ func get_armor() -> int:
 	return _base_armor + inventory.get_armor_value()
 
 
-func get_eyes_of_ender_count() -> int:
-	var count := 0
-	for good in inventory.goods:
-		if good.id == EYE_OF_ENDER_ID:
-			count += 1
-	return count
-
-
-func has_lighter() -> bool:
-	for good in inventory.goods:
-		if good.id == LIGHTER_ID:
-			return true
-	return false
-
-
 func equip_good(resource: GoodResource) -> void:
 	inventory.equip_good(resource)
-	if resource.id == EYE_OF_ENDER_ID:
-		eyes_of_ender_changed.emit()
-	elif resource.id == LIGHTER_ID:
-		has_lighter_changed.emit()
 
 
 func hurt(damage: int) -> int:
@@ -150,16 +122,3 @@ func use_healing_potion() -> bool:
 func add_companion(companion_type: String) -> void:
 	companions.append(companion_type)
 	damage_changed.emit()
-	SaveManager.save_character(self)
-
-
-func load_state(a_display_name: String, a_portrait_id: String, a_max_hit_points: int, a_hit_points: int, a_base_damage: int, a_weapon: WeaponResource, a_base_armor: int, a_armor: ArmorResource, a_companions: Array[String]) -> void:
-	display_name = a_display_name
-	portrait_id = a_portrait_id
-	max_hit_points = a_max_hit_points
-	_hit_points = clampi(a_hit_points, 0, a_max_hit_points)
-	_base_damage = a_base_damage
-	_base_armor = a_base_armor
-	inventory.equip_weapon(a_weapon)
-	inventory.equip_armor(a_armor)
-	companions = a_companions

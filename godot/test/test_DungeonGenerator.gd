@@ -565,10 +565,10 @@ func test_missing_boss_catalog_reports_an_error():
 
 
 func test_item_pools_follow_level_and_room_tier(parameters = use_parameters([
-	[1, Generator.Tier.EASY, ["weapon_knife", "healing_potion"]],
-	[1, Generator.Tier.MEDIUM, ["weapon_knife", "healing_potion"]],
-	[1, Generator.Tier.HARD, ["armor_leather", "weapon_knife", "weapon_dagger", "healing_potion"]],
-	[2, Generator.Tier.EASY, ["armor_leather", "weapon_knife", "weapon_dagger", "healing_potion"]],
+	[1, Generator.Tier.EASY, ["healing_potion"]],
+	[1, Generator.Tier.MEDIUM, ["healing_potion"]],
+	[1, Generator.Tier.HARD, ["armor_leather", "weapon_dagger", "healing_potion"]],
+	[2, Generator.Tier.EASY, ["armor_leather", "weapon_dagger", "healing_potion"]],
 	[2, Generator.Tier.MEDIUM, ["armor_leather", "weapon_dagger", "healing_potion"]],
 	[2, Generator.Tier.HARD, ["armor_leather", "weapon_dagger", "healing_potion"]],
 	[3, Generator.Tier.EASY, ["armor_leather", "weapon_dagger", "healing_potion"]],

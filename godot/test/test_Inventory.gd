@@ -95,7 +95,7 @@ func test_add_potion_accepts_more_than_five():
 
 func test_add_potion_rejects_non_potion():
 	# arrange
-	var good := _create_good("lighter")
+	var good := _create_good("test_good")
 
 	# act
 	var result = inventory.add_potion(good)
@@ -155,7 +155,7 @@ func test_equip_good_appends_to_goods_and_emits_changed():
 	watch_signals(inventory)
 
 	# act
-	inventory.equip_good(_create_good("eye_of_ender"))
+	inventory.equip_good(_create_good("test_good"))
 
 	# assert
 	assert_eq(1, inventory.goods.size())
@@ -164,10 +164,10 @@ func test_equip_good_appends_to_goods_and_emits_changed():
 
 func test_use_potion_removes_first_matching_type():
 	# arrange
-	var lighter := _create_good("lighter")
+	var test_good := _create_good("test_good")
 	var classic_potion := _create_potion("healing_potion")
 	var rpg_potion := _create_potion("rpg_healing_potion")
-	inventory.equip_good(lighter)
+	inventory.equip_good(test_good)
 	inventory.add_potion(classic_potion)
 	inventory.add_potion(rpg_potion)
 
@@ -177,7 +177,7 @@ func test_use_potion_removes_first_matching_type():
 	# assert
 	assert_true(result)
 	assert_eq(1, inventory.get_potion_count())
-	assert_eq([lighter, rpg_potion], inventory.goods)
+	assert_eq([test_good, rpg_potion], inventory.goods)
 
 
 func _weapon(id: String, damage: int) -> WeaponResource:

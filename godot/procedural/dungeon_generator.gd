@@ -15,7 +15,10 @@ const NO_SEED := 0
 var enemy_generator := EnemyGenerator.new()
 
 
-func generate_dungeon(catalog: Array[PackedScene] = EnemyGenerator.ENEMY_CATALOG) -> Dungeon:
+func generate_dungeon(
+	catalog: Array[PackedScene] = EnemyGenerator.ENEMY_CATALOG,
+	dungeon_id: String = ""
+) -> Dungeon:
 	var highest_boss_level := enemy_generator.get_highest_boss_level(catalog)
 	if highest_boss_level == 0:
 		return null
@@ -28,7 +31,7 @@ func generate_dungeon(catalog: Array[PackedScene] = EnemyGenerator.ENEMY_CATALOG
 			var boss := boss_scene.instantiate() as Enemy
 			boss_stats[level_index] = boss.stats.duplicate(true)
 			boss.free()
-	return Dungeon.new(floor_configs, boss_stats, catalog)
+	return Dungeon.new(floor_configs, boss_stats, catalog, dungeon_id)
 
 
 func create_floor_config(level_index: int) -> FloorConfig:

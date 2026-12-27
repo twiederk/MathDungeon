@@ -2,6 +2,7 @@ class_name QuestLogGui
 extends Control
 
 const QUEST_ROW_SCENE := preload("res://quests/quest_row.tscn")
+const PROCEDURAL_OVERWORLD_SCENE_PATH := "res://procedural/overworld.tscn"
 
 
 @onready var quest_list: VBoxContainer = $PanelContainer/MarginContainer/VBoxContainer/ScrollContainer/QuestList
@@ -33,18 +34,14 @@ func _on_display_state_changed(state: int) -> void:
 
 
 func _get_current_dungeon() -> DungeonFloor:
-	var dungeon: DungeonFloor = null
-	if GameSession.run_type == GameSession.RunType.PROCEDURAL:
-		var procedural_world := get_tree().current_scene as ProcGenWorld
-		if procedural_world != null:
-			dungeon = procedural_world.dungeon_floor
-	return dungeon
+	var procedural_world := get_tree().current_scene as ProcGenWorld
+	if procedural_world == null:
+		return null
+	return procedural_world.dungeon_floor
 
 
 func _show_menu(dungeon: DungeonFloor = null) -> void:
 	var selected_quest_log := _create_quest_log(dungeon)
-	if selected_quest_log == null:
-		return
 	quest_log = selected_quest_log
 
 	for child in quest_list.get_children():
@@ -58,13 +55,8 @@ func _show_menu(dungeon: DungeonFloor = null) -> void:
 
 
 func _create_quest_log(dungeon: DungeonFloor = null) -> QuestLog:
-	if GameSession.run_type == GameSession.RunType.CLASSIC:
-		return QuestLog.new()
-
 	if dungeon == null:
-		push_error("Procedural quest log requires an active generated dungeon.")
-		return null
-
+		return QuestLog.new(false)
 	return QuestLog.new()
 
 

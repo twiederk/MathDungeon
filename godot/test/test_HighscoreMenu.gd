@@ -3,44 +3,22 @@ extends GutTest
 const HIGHSCORE_MENU_SCENE = preload("res://gui/highscore_menu.tscn")
 
 var highscore_menu: HighscoreMenu
+var original_highscores: Array[Highscore] = []
 
 
 func before_each():
+	original_highscores = HighscoreManager.get_highscores()
+	HighscoreManager.highscores = []
 	highscore_menu = add_child_autofree(HIGHSCORE_MENU_SCENE.instantiate())
 
 
 func after_each():
 	highscore_menu = null
-	GameSession.game_mode = GameSession.GameMode.NORMAL
+	HighscoreManager.highscores = original_highscores
 
 
-func test_initial_displayed_mode_matches_the_game_mode():
+func test_highscore_menu_displays_the_single_highscore_list():
 	# assert
-	assert_eq(highscore_menu.displayed_mode, GameSession.GameMode.NORMAL)
-
-
-func test_initial_displayed_mode_matches_the_timed_run_game_mode():
-	# arrange
-	GameSession.game_mode = GameSession.GameMode.TIMED_RUN
-	
-	# act
-	var menu = add_child_autofree(HIGHSCORE_MENU_SCENE.instantiate())
-	
-	# assert
-	assert_eq(menu.displayed_mode, GameSession.GameMode.TIMED_RUN)
-
-
-func test_pressing_the_mode_button_switches_the_displayed_mode():
-	# act
-	highscore_menu._on_mode_button_pressed()
-	
-	# assert
-	assert_eq(highscore_menu.displayed_mode, GameSession.GameMode.TIMED_RUN)
-
-
-func test_pressing_the_mode_button_updates_the_label():
-	# act
-	highscore_menu._on_mode_button_pressed()
-	
-	# assert
-	assert_eq(highscore_menu.mode_button.text, "Bestenliste: 10 min Lauf")
+	assert_null(highscore_menu.get_node_or_null("CenterContainer/VBoxContainer/ModeButton"))
+	var empty_label: Label = highscore_menu.highscore_container.get_child(0) as Label
+	assert_eq(empty_label.text, "Noch keine Einträge")

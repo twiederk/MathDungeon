@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://d4kht6c8b8i8x"]
 
-[ext_resource type="Script" uid="uid://cyliqhblplc3q" path="res://items/loot_drop_definition.gd" id="1_480cv"]
+[ext_resource type="Script" uid="uid://cyliqhblplc3q" path="res://procedural/items/loot_drop_definition.gd" id="1_480cv"]
 [ext_resource type="PackedScene" uid="uid://dxuio0eon8dn4" path="res://procedural/items/weapon_club.tscn" id="2_bdjhc"]
 [ext_resource type="PackedScene" uid="uid://kgeejsuotl01" path="res://procedural/items/armor_padded.tscn" id="3_rroyv"]
-[ext_resource type="Script" uid="uid://b0c3oqfgm2626" path="res://enemies/enemy_stats.gd" id="4_1fq65"]
+[ext_resource type="Script" uid="uid://b0c3oqfgm2626" path="res://procedural/enemies/enemy_stats.gd" id="4_1fq65"]
 
 [sub_resource type="Resource" id="Loot0"]
 script = ExtResource("1_480cv")
