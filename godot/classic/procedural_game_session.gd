@@ -19,16 +19,8 @@ var procedural_spawn_at_end: bool = false
 
 func start_run() -> bool:
 	reset_procedural_progression()
-	var goblin_dungeon := dungeon_generator.generate_dungeon(
-		EnemyGenerator.ENEMY_CATALOG,
-		GOBLIN_DUNGEON_ID
-	)
-	var slime_dungeon := dungeon_generator.generate_dungeon(
-		EnemyGenerator.SLIME_CATALOG,
-		SLIME_DUNGEON_ID
-	)
-	if goblin_dungeon == null or slime_dungeon == null:
-		return false
+	var goblin_dungeon := dungeon_generator.generate_dungeon(EnemyGenerator.ENEMY_CATALOG, GOBLIN_DUNGEON_ID)
+	var slime_dungeon := dungeon_generator.generate_dungeon(EnemyGenerator.SLIME_CATALOG, SLIME_DUNGEON_ID)
 	dungeons.assign([goblin_dungeon, slime_dungeon])
 	return true
 
