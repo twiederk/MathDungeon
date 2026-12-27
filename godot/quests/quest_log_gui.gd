@@ -2,7 +2,7 @@ class_name QuestLogGui
 extends Control
 
 const QUEST_ROW_SCENE := preload("res://quests/quest_row.tscn")
-const PROCEDURAL_OVERWORLD_SCENE_PATH := "res://locations/procedural_overworld.tscn"
+const PROCEDURAL_OVERWORLD_SCENE_PATH := "res://procedural/overworld.tscn"
 
 
 @onready var quest_list: VBoxContainer = $PanelContainer/MarginContainer/VBoxContainer/ScrollContainer/QuestList

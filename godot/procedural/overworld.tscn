@@ -1,6 +1,6 @@
 [gd_scene load_steps=18 format=3]
 
-[ext_resource type="Script" path="res://locations/procedural_overworld.gd" id="1_script"]
+[ext_resource type="Script" path="res://procedural/overworld.gd" id="1_script"]
 [ext_resource type="TileSet" path="res://procedural/dungeon_tiles.tres" id="2_tiles"]
 [ext_resource type="PackedScene" path="res://procedural/rpg_player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://classic/map_borders.tscn" id="4_borders"]
@@ -17,7 +17,7 @@
 [ext_resource type="PackedScene" path="res://gui/world_level_title.tscn" id="16_title"]
 [ext_resource type="PackedScene" path="res://locations/dungeon_entrance.tscn" id="17_entrance"]
 
-[node name="ProceduralOverworld" type="Node2D"]
+[node name="Overworld" type="Node2D"]
 script = ExtResource("1_script")
 world_title = "Weltkarte"
 

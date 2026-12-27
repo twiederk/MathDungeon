@@ -1,11 +1,11 @@
 extends GutTest
 
 
-const PROCEDURAL_OVERWORLD_SCENE = preload("res://locations/procedural_overworld.tscn")
+const PROCEDURAL_OVERWORLD_SCENE = preload("res://procedural/overworld.tscn")
 const DUNGEON_ENTRANCE_SCENE = preload("res://locations/dungeon_entrance.tscn")
 const TRANSIENT_SCENE_PATHS := [
 	"res://procedural/proc_gen_world.tscn",
-	"res://locations/procedural_overworld.tscn",
+	"res://procedural/overworld.tscn",
 	"res://gui/start_gui.tscn",
 	"res://gui/name_entry_dialog.tscn",
 	"res://gui/highscore_gui.tscn"
@@ -179,9 +179,9 @@ func test_goblin_to_slime_to_goblin_round_trip_preserves_run_state():
 		round_trip["scene_paths"],
 		[
 			"res://procedural/proc_gen_world.tscn",
-			"res://locations/procedural_overworld.tscn",
+			"res://procedural/overworld.tscn",
 			"res://procedural/proc_gen_world.tscn",
-			"res://locations/procedural_overworld.tscn",
+			"res://procedural/overworld.tscn",
 			"res://procedural/proc_gen_world.tscn"
 		]
 	)
@@ -272,7 +272,7 @@ func _perform_goblin_slime_goblin_round_trip() -> Dictionary:
 		"scene_paths": []
 	}
 	await _load_overworld_as_current_scene()
-	var overworld := get_tree().current_scene as ProceduralOverworld
+	var overworld := get_tree().current_scene as Overworld
 	await _activate_overworld_entrance_and_wait(overworld, ProceduralGameSession.GOBLIN_DUNGEON_ID)
 	var goblin_world := get_tree().current_scene as ProcGenWorld
 	observed["scene_paths"].append(goblin_world.scene_file_path)
@@ -286,7 +286,7 @@ func _perform_goblin_slime_goblin_round_trip() -> Dictionary:
 
 	await _return_to_overworld_and_wait(goblin_world)
 	observed["scene_paths"].append(get_tree().current_scene.scene_file_path)
-	overworld = get_tree().current_scene as ProceduralOverworld
+	overworld = get_tree().current_scene as Overworld
 	await _activate_overworld_entrance_and_wait(overworld, ProceduralGameSession.SLIME_DUNGEON_ID)
 	var slime_world := get_tree().current_scene as ProcGenWorld
 	observed["scene_paths"].append(slime_world.scene_file_path)
@@ -305,7 +305,7 @@ func _perform_goblin_slime_goblin_round_trip() -> Dictionary:
 
 	await _return_to_overworld_and_wait(slime_world)
 	observed["scene_paths"].append(get_tree().current_scene.scene_file_path)
-	overworld = get_tree().current_scene as ProceduralOverworld
+	overworld = get_tree().current_scene as Overworld
 	await _activate_overworld_entrance_and_wait(overworld, ProceduralGameSession.GOBLIN_DUNGEON_ID)
 	var revisited_goblin_world := get_tree().current_scene as ProcGenWorld
 	observed["scene_paths"].append(revisited_goblin_world.scene_file_path)
@@ -324,7 +324,7 @@ func _perform_goblin_slime_goblin_round_trip() -> Dictionary:
 	return observed
 
 
-func _activate_overworld_entrance_and_wait(world: ProceduralOverworld, dungeon_id: String) -> void:
+func _activate_overworld_entrance_and_wait(world: Overworld, dungeon_id: String) -> void:
 	var player: Node2D = world.get_node("Player")
 	for entrance_id in [ProceduralGameSession.GOBLIN_DUNGEON_ID, ProceduralGameSession.SLIME_DUNGEON_ID]:
 		world.get_dungeon_entrance(entrance_id).call("_on_body_exited", player)

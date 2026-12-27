@@ -85,7 +85,7 @@ func test_procedural_start_resets_settings_and_opens_world():
 	await wait_process_frames(2)
 	assert_not_null(get_tree().current_scene)
 	if get_tree().current_scene != null:
-		assert_eq(get_tree().current_scene.scene_file_path, "res://locations/procedural_overworld.tscn")
+		assert_eq(get_tree().current_scene.scene_file_path, "res://procedural/overworld.tscn")
 		get_tree().current_scene.queue_free()
 		await wait_process_frames(1)
 

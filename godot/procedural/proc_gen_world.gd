@@ -6,7 +6,7 @@ extends WorldLevel
 
 
 const PROCEDURAL_WORLD_SCENE_PATH := "res://procedural/proc_gen_world.tscn"
-const PROCEDURAL_OVERWORLD_SCENE_PATH := "res://locations/procedural_overworld.tscn"
+const PROCEDURAL_OVERWORLD_SCENE_PATH := "res://procedural/overworld.tscn"
 const STAIRS_UP_SCENE: PackedScene = preload("res://procedural/stairs_up.tscn")
 const STAIRS_DOWN_SCENE: PackedScene = preload("res://procedural/stairs_down.tscn")
 
