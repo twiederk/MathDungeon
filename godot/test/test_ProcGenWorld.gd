@@ -33,7 +33,6 @@ func before_each():
 
 func after_each():
 	GameSession.world_seed = GameSession.NO_SEED
-	GameSession.run_type = GameSession.RunType.CLASSIC
 	GameSession.procedural_game_session.reset_procedural_progression()
 	GameSession.procedural_game_session = original_procedural_session
 	AchievementManager.reset()
@@ -631,7 +630,6 @@ func test_defeated_final_boss_stays_gone_and_other_content_keeps_its_state():
 
 func test_revisited_floor_has_only_the_generated_boss_quest():
 	# arrange
-	GameSession.run_type = GameSession.RunType.PROCEDURAL
 	GameSession.set_procedural_level(3)
 	_set_floor_config(3, FloorConfig.new(
 		4711,

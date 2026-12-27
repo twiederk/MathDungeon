@@ -15,18 +15,6 @@ func after_each():
 	AchievementManager.reset()
 
 
-func test_classic_quest_log_has_no_rows():
-	# arrange
-	GameSession.run_type = GameSession.RunType.CLASSIC
-	var quest_log_gui: QuestLogGui = add_child_autofree(QUEST_LOG_GUI_SCENE.instantiate())
-
-	# act
-	quest_log_gui._show_menu()
-
-	# assert
-	assert_eq(0, quest_log_gui.quest_list.get_child_count())
-
-
 func test_procedural_quest_log_renders_all_dungeon_objectives():
 	# arrange
 	_start_goblin_run()

@@ -5,7 +5,6 @@ func after_each():
 	GameSession.difficulty_level = GameSession.DifficultyLevel.NORMAL
 	GameSession.display_state = GameSession.DisplayState.NONE
 	GameSession.world_seed = GameSession.NO_SEED
-	GameSession.run_type = GameSession.RunType.CLASSIC
 	GameSession.procedural_game_session.reset_procedural_progression()
 
 
@@ -15,28 +14,6 @@ func test_reset():
 	
 	# assert
 	assert_eq(0, GameSession.score)
-
-
-func test_reset_restores_classic_run_type():
-	# arrange
-	GameSession.run_type = GameSession.RunType.PROCEDURAL
-
-	# act
-	GameSession.reset()
-
-	# assert
-	assert_eq(GameSession.run_type, GameSession.RunType.CLASSIC)
-
-
-func test_start_classic_run_sets_classic_run_type():
-	# arrange
-	GameSession.run_type = GameSession.RunType.PROCEDURAL
-
-	# act
-	GameSession.start_classic_run()
-
-	# assert
-	assert_eq(GameSession.run_type, GameSession.RunType.CLASSIC)
 
 
 func test_toggle_difficulty_level():
@@ -122,7 +99,6 @@ func test_start_procedural_run_creates_both_plans_without_selecting_a_dungeon():
 	assert_eq(GameSession.procedural_game_session.dungeons[0].dungeon_id, ProceduralGameSession.GOBLIN_DUNGEON_ID)
 	assert_eq(GameSession.procedural_game_session.dungeons[1].dungeon_id, ProceduralGameSession.SLIME_DUNGEON_ID)
 	assert_null(GameSession.procedural_game_session.dungeon)
-	assert_eq(GameSession.run_type, GameSession.RunType.PROCEDURAL)
 
 
 func test_start_procedural_run_clears_generated_boss_achievements():

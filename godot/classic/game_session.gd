@@ -14,11 +14,6 @@ enum DisplayState {
 	CHARACTER_SHEET
 }
 
-enum RunType {
-	CLASSIC,
-	PROCEDURAL
-}
-
 const NO_SEED := 0
 
 
@@ -32,7 +27,6 @@ var difficulty_level: DifficultyLevel = DifficultyLevel.NORMAL
 var world_seed: int = NO_SEED
 var procedural_game_session := ProceduralGameSession.new()
 var highscore_rank: int = HighscoreManager.NO_RANK
-var run_type: RunType = RunType.CLASSIC
 var display_state: int = DisplayState.NONE:
 	set(value):
 		if display_state == value:
@@ -61,12 +55,7 @@ func reset() -> void:
 	highscore_rank = HighscoreManager.NO_RANK
 	display_state = DisplayState.NONE
 	world_seed = NO_SEED
-	run_type = RunType.CLASSIC
 	procedural_game_session.reset_procedural_progression()
-
-
-func start_classic_run() -> void:
-	run_type = RunType.CLASSIC
 
 
 func get_or_create_world_seed() -> int:
@@ -76,7 +65,6 @@ func get_or_create_world_seed() -> int:
 
 
 func start_procedural_run() -> bool:
-	run_type = RunType.PROCEDURAL
 	AchievementManager.reset()
 	if not procedural_game_session.start_procedural_run():
 		return false

@@ -36,7 +36,6 @@ func after_each() -> void:
 		await wait_process_frames(1)
 	GameSession.procedural_game_session.reset_procedural_progression()
 	GameSession.procedural_game_session = original_procedural_session
-	GameSession.run_type = GameSession.RunType.CLASSIC
 	GameSession.display_state = GameSession.DisplayState.NONE
 	GameSession.score = original_score
 	CharacterManager.current = original_character

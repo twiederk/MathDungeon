@@ -17,7 +17,7 @@ class SingleBossDungeonGenerator:
 
 
 func before_each():
-	quest_log = QuestLog.new()
+	quest_log = null
 
 
 func after_each():
@@ -27,15 +27,12 @@ func after_each():
 
 
 
-func test_classic_run_has_no_quests():
+func test_empty_overworld_quest_log_excludes_procedural_quests():
 	# arrange
-	GameSession.run_type = GameSession.RunType.CLASSIC
-
-	# act
-	var classic_quest_log := QuestLog.new()
+	var empty_quest_log := QuestLog.new(false)
 
 	# assert
-	assert_true(classic_quest_log.get_quests().is_empty())
+	assert_true(empty_quest_log.get_quests().is_empty())
 
 
 func test_procedural_quest_log_excludes_classic_quests():

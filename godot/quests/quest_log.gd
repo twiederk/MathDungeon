@@ -13,7 +13,7 @@ var _dungeon: Dungeon
 
 
 func _init(include_procedural_quests: bool = true) -> void:
-	if GameSession.run_type == GameSession.RunType.PROCEDURAL and include_procedural_quests:
+	if include_procedural_quests:
 		_initialize_procedural_quests()
 
 
