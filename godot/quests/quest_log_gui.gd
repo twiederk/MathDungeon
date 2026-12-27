@@ -42,8 +42,6 @@ func _get_current_dungeon() -> DungeonFloor:
 
 func _show_menu(dungeon: DungeonFloor = null) -> void:
 	var selected_quest_log := _create_quest_log(dungeon)
-	if selected_quest_log == null:
-		return
 	quest_log = selected_quest_log
 
 	for child in quest_list.get_children():
@@ -58,15 +56,7 @@ func _show_menu(dungeon: DungeonFloor = null) -> void:
 
 func _create_quest_log(dungeon: DungeonFloor = null) -> QuestLog:
 	if dungeon == null:
-		var current_scene := get_tree().current_scene
-		if (
-			current_scene != null
-			and current_scene.scene_file_path == PROCEDURAL_OVERWORLD_SCENE_PATH
-		):
-			return QuestLog.new(false)
-		push_error("Procedural quest log requires an active generated dungeon.")
-		return null
-
+		return QuestLog.new(false)
 	return QuestLog.new()
 
 
