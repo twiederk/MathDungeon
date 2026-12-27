@@ -55,7 +55,7 @@ func _build_overworld() -> void:
 func _connect_entrances() -> void:
 	for child in locations_root.get_children():
 		if child.get_script() == DUNGEON_ENTRANCE_SCRIPT:
-			child.connect("activated", _on_entrance_activated)
+			child.connect("dungeon_entered", _on_dungeon_entered)
 
 
 func _place_player_at_active_entrance() -> void:
@@ -69,7 +69,7 @@ func _place_player_at_active_entrance() -> void:
 	entrance.call("place_player", player)
 
 
-func _on_entrance_activated(dungeon_id: String) -> void:
+func _on_dungeon_entered(dungeon_id: String) -> void:
 	if not GameSession.select_procedural_dungeon(dungeon_id):
 		return
 	get_tree().call_deferred("change_scene_to_file", PROCEDURAL_WORLD_SCENE_PATH)

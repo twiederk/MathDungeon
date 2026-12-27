@@ -2,7 +2,7 @@ class_name DungeonEntrance
 extends Area2D
 
 
-signal activated(dungeon_id: String)
+signal dungeon_entered(dungeon_id: String)
 
 @export var dungeon_id: String = ""
 @export var entrance_label: String = ""
@@ -13,10 +13,6 @@ var _ignore_player_until_exit := false
 
 
 func _ready() -> void:
-	if dungeon_id.is_empty():
-		push_error("%s requires a dungeon identity." % name)
-	if entrance_label.is_empty():
-		push_error("%s requires a display label." % name)
 	name_label.text = entrance_label
 
 
@@ -28,7 +24,7 @@ func place_player(player: Player) -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if body.name != "Player" or _ignore_player_until_exit:
 		return
-	activated.emit(dungeon_id)
+	dungeon_entered.emit(dungeon_id)
 
 
 func _on_body_exited(body: Node2D) -> void:

@@ -78,14 +78,14 @@ func test_dungeon_entrance_emits_its_identity_for_the_player():
 	var entrance := _create_entrance("slime")
 	var player: Node2D = autofree(Node2D.new())
 	player.name = "Player"
-	var activated_ids: Array[String] = []
-	entrance.connect("activated", func(dungeon_id: String): activated_ids.append(dungeon_id))
+	var entered_ids: Array[String] = []
+	entrance.connect("dungeon_entered", func(dungeon_id: String): entered_ids.append(dungeon_id))
 
 	# act
 	entrance.call("_on_body_entered", player)
 
 	# assert
-	assert_eq(activated_ids, ["slime"])
+	assert_eq(entered_ids, ["slime"])
 
 
 func test_each_entrance_selects_and_loads_its_matching_dungeon(parameters = use_parameters([
@@ -220,7 +220,7 @@ func test_entrance_ignores_player_arrival_until_exit():
 	entrance.call("_on_body_entered", player)
 
 	# assert
-	assert_signal_not_emitted(entrance, "activated")
+	assert_signal_not_emitted(entrance, "dungeon_entered")
 	assert_eq(player.global_position, entrance.global_position)
 
 
@@ -236,7 +236,7 @@ func test_entrance_activates_again_after_player_leaves():
 	_leave_and_reenter(entrance, player)
 
 	# assert
-	assert_signal_emitted_with_parameters(entrance, "activated", ["goblin"])
+	assert_signal_emitted_with_parameters(entrance, "dungeon_entered", ["goblin"])
 
 
 func _create_entrance(dungeon_id: String) -> Area2D:
