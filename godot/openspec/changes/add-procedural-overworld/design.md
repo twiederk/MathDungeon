@@ -30,11 +30,11 @@ Reuse shared `WorldLevel` facilities and required scene nodes for player, overla
 
 Give each planned dungeon a stable identity within a run and associate each entrance explicitly with the matching plan rather than relying on a random selection or implicit array order. Startup creates both plans but selects neither. Entrance activation selects the matching plan, resets the current floor to 1 and spawn-at-end to false, then loads the existing dungeon scene. Starting a new run discards both plans as before. Invalid identities must report an error rather than entering the wrong dungeon.
 
-The `Dungeon` objects remain alive for the run, so revisiting regenerates the same floor from its stored seed and reapplies that dungeon's own defeated-enemy and picked-up-item records. The current character, score, and timed-run countdown are not reset during transitions.
+The `Dungeon` objects remain alive for the run, so revisiting regenerates the same floor from its stored seed and reapplies that dungeon's own defeated-enemy and picked-up-item records. The current character and score are not reset during transitions.
 
 ### Return to the matching entrance
 
-First-floor up stairs transition to the overworld and retain the exiting dungeon identity as the arrival destination. Spawn at the matching entrance using the same ignore-until-exit pattern as procedural stairs; subsequent walking into it activates normally. Other stair transitions remain unchanged. The existing pause menu is the voluntary run-ending path; timer expiry keeps the existing timed ending.
+First-floor up stairs transition to the overworld and retain the exiting dungeon identity as the arrival destination. Spawn at the matching entrance using the same ignore-until-exit pattern as procedural stairs; subsequent walking into it activates normally. Other stair transitions remain unchanged. The existing pause menu is the voluntary run-ending path.
 
 ### Scope quest and boss identity
 

@@ -39,12 +39,8 @@ Leaving the first floor by its up stairs SHALL return the player to the correspo
 - **THEN** its dungeon opens on its first floor with its recorded progress intact
 
 ### Requirement: Finish the run
-The player SHALL be able to finish the run using the existing pause-menu exit, and a timed run SHALL still finish when its timer expires.
+The player SHALL be able to finish the run using the existing pause-menu exit.
 
 #### Scenario: Finish from the overworld
 - **WHEN** the player selects "Spiel beenden" in the overworld pause menu
 - **THEN** the existing highscore or start-screen flow is used
-
-#### Scenario: Timer expires on the overworld
-- **WHEN** a timed run's timer expires on the overworld
-- **THEN** the existing timed-run ending flow is used

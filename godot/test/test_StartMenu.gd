@@ -23,7 +23,6 @@ func after_each():
 	CharacterManager.current = original_character
 	GameSession.procedural_game_session = original_procedural_session
 	GameSession.difficulty_level = GameSession.DifficultyLevel.NORMAL
-	GameSession.game_mode = GameSession.GameMode.NORMAL
 	GameSession.reset()
 	AchievementManager.reset()
 
@@ -69,7 +68,6 @@ func test_procedural_start_resets_settings_and_opens_world():
 	# arrange
 	var menu: StartMenu = add_child_autofree(START_MENU_SCENE.instantiate())
 	GameSession.difficulty_level = GameSession.DifficultyLevel.HARD
-	GameSession.game_mode = GameSession.GameMode.TIMED_RUN
 	GameSession.score = 123
 	AchievementManager.unlocked_achievements.append("dungeon")
 
@@ -78,10 +76,8 @@ func test_procedural_start_resets_settings_and_opens_world():
 
 	# assert
 	assert_eq(GameSession.difficulty_level, GameSession.DifficultyLevel.NORMAL)
-	assert_eq(GameSession.game_mode, GameSession.GameMode.NORMAL)
 	assert_eq(GameSession.score, 0)
 	assert_true(AchievementManager.unlocked_achievements.is_empty())
-	assert_false(GameSession.run_active)
 	assert_null(GameSession.procedural_game_session.dungeon)
 	assert_eq(GameSession.procedural_game_session.dungeons.size(), 2)
 	assert_eq(CharacterManager.current.id, CharacterManager.RPG_CHARACTER_ID)
@@ -99,7 +95,6 @@ func test_failed_generation_keeps_menu_and_current_character():
 	var menu: StartMenu = add_child_autofree(START_MENU_SCENE.instantiate())
 	GameSession.procedural_game_session = FailingProceduralSession.new()
 	GameSession.difficulty_level = GameSession.DifficultyLevel.HARD
-	GameSession.game_mode = GameSession.GameMode.TIMED_RUN
 	var current_character := CharacterManager.current
 
 	# act
@@ -107,8 +102,6 @@ func test_failed_generation_keeps_menu_and_current_character():
 
 	# assert
 	assert_eq(GameSession.difficulty_level, GameSession.DifficultyLevel.NORMAL)
-	assert_eq(GameSession.game_mode, GameSession.GameMode.NORMAL)
-	assert_false(GameSession.run_active)
 	assert_same(CharacterManager.current, current_character)
 	assert_true(is_instance_valid(menu))
 	assert_null(get_tree().current_scene)

@@ -4,12 +4,12 @@ var original_highscores: Array = []
 
 
 func before_each():
-	original_highscores = HighscoreManager.highscores_by_mode[GameSession.GameMode.NORMAL].duplicate()
-	HighscoreManager.highscores_by_mode[GameSession.GameMode.NORMAL] = []
+	original_highscores = HighscoreManager.get_highscores()
+	HighscoreManager.highscores = []
 
 
 func after_each():
-	HighscoreManager.highscores_by_mode[GameSession.GameMode.NORMAL] = original_highscores
+	HighscoreManager.highscores = original_highscores
 	GameSession.reset()
 
 
@@ -41,7 +41,7 @@ func test_add_score_does_not_emit_highscore_rank_changed_when_score_does_not_qua
 	var full_highscores: Array[Highscore] = []
 	for i in range(HighscoreManager.MAX_HIGHSCORES):
 		full_highscores.append(Highscore.new("Player%d" % i, 100 + i))
-	HighscoreManager.highscores_by_mode[GameSession.GameMode.NORMAL] = full_highscores
+	HighscoreManager.highscores = full_highscores
 	watch_signals(GameSession)
 
 	# act
@@ -56,7 +56,7 @@ func test_add_score_emits_highscore_rank_changed_when_the_rank_improves():
 	var highscores: Array[Highscore] = []
 	for i in range(HighscoreManager.MAX_HIGHSCORES):
 		highscores.append(Highscore.new("Player%d" % i, 100 - i * 10))
-	HighscoreManager.highscores_by_mode[GameSession.GameMode.NORMAL] = highscores
+	HighscoreManager.highscores = highscores
 	GameSession.add_score(15)
 	watch_signals(GameSession)
 

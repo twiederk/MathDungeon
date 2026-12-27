@@ -1,12 +1,12 @@
 # classic-world Specification
 
 ## Purpose
-Describes the hand-built classic world levels (overworld, nether), their shared setup, the location triggers connecting them (cave entrance, nether portal, end portal), and the session flow for timed runs, game over, and victory.
+Describes the hand-built classic world levels (overworld, nether), their shared setup, the location triggers connecting them (cave entrance, nether portal, end portal), and the session flow for game over and victory.
 
 ## Requirements
 
 ### Requirement: World level setup
-The system SHALL, on load of a world level, apply the start position, connect enemy/item/companion signals, restrict camera and map borders to the used rectangle of the tile map, show the player stats sheet with hit points, damage and armor, set up companions, show the countdown timer widget only in timed-run mode, and display the level title.
+The system SHALL, on load of a world level, apply the start position, connect enemy/item/companion signals, restrict camera and map borders to the used rectangle of the tile map, show the player stats sheet with hit points, damage and armor, set up companions, and display the level title.
 
 #### Scenario: Map limits
 - **WHEN** a level loads
@@ -30,19 +30,8 @@ The system SHALL open the quiz dialog when an enemy emits an encounter, drop loo
 - **WHEN** an enemy in group "villagers" is defeated
 - **THEN** enemies with an on_villager_defeated method are told the villager's position and the player
 
-### Requirement: Timed run
-The system SHALL, in TIMED_RUN game mode, count down from 600 seconds (default) only while a run is active and the simulation is running, emit time updates, and on reaching zero end the run, reset the display state to NONE, and switch to the name-entry dialog if the score is a highscore, otherwise to the highscore screen. In NORMAL mode no timer runs.
-
-#### Scenario: Timer paused
-- **WHEN** a quiz dialog is open during a timed run
-- **THEN** the remaining time does not decrease
-
-#### Scenario: Time expires
-- **WHEN** remaining time reaches 0 with a non-highscore score
-- **THEN** the highscore GUI scene is loaded
-
 ### Requirement: Game over and victory
-The system SHALL end the game when the player's hit points reach 0 after a wrong answer or time-limit timeout in a quiz, showing "Du hast alle Lebenspunkte verloren." with a name-entry button if the score is a highscore ("Du hast einen neuen Bestenwert erspielt!!!") or a main-menu button otherwise ("Du hast verloren."). The system SHALL load the victory dialog scene when the enemy named "Ender Dragon" is defeated.
+The system SHALL end the game when the player's hit points reach 0 after a wrong answer in a quiz, showing "Du hast alle Lebenspunkte verloren." with a name-entry button if the score is a highscore ("Du hast einen neuen Bestenwert erspielt!!!") or a main-menu button otherwise ("Du hast verloren."). The system SHALL load the victory dialog scene when the enemy named "Ender Dragon" is defeated.
 
 #### Scenario: Fatal wrong answer
 - **WHEN** a wrong answer reduces the player's hit points to 0 and the score is not a highscore

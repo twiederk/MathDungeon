@@ -14,7 +14,6 @@
 [ext_resource type="PackedScene" path="res://gui/fireworks_effect.tscn" id="12_fireworks"]
 [ext_resource type="PackedScene" path="res://quests/quest_log_gui.tscn" id="13_quest_log"]
 [ext_resource type="PackedScene" path="res://gui/character_sheet_gui.tscn" id="14_character_sheet"]
-[ext_resource type="PackedScene" path="res://gui/countdown_timer_widget.tscn" id="15_countdown"]
 [ext_resource type="PackedScene" path="res://gui/world_level_title.tscn" id="16_title"]
 [ext_resource type="PackedScene" path="res://locations/dungeon_entrance.tscn" id="17_entrance"]
 
@@ -78,15 +77,6 @@ anchor_bottom = 0.0
 offset_left = -40.0
 offset_top = 25.0
 offset_bottom = 25.0
-grow_horizontal = 0
-grow_vertical = 1
-
-[node name="CountdownTimerWidget" parent="UI" instance=ExtResource("15_countdown")]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_bottom = 0.0
-offset_left = -160.0
-offset_right = -120.0
 grow_horizontal = 0
 grow_vertical = 1
 

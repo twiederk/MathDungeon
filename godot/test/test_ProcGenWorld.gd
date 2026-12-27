@@ -34,8 +34,6 @@ func before_each():
 func after_each():
 	GameSession.world_seed = GameSession.NO_SEED
 	GameSession.run_type = GameSession.RunType.CLASSIC
-	GameSession.game_mode = GameSession.GameMode.NORMAL
-	GameSession.stop_run()
 	GameSession.procedural_game_session.reset_procedural_progression()
 	GameSession.procedural_game_session = original_procedural_session
 	AchievementManager.reset()
@@ -909,10 +907,8 @@ func test_spawn_stair_activates_after_player_leaves_and_reenters():
 	assert_signal_emitted_with_parameters(stairs, "activated", [false])
 
 
-func test_first_level_up_stairs_return_to_overworld_without_ending_the_run():
+func test_first_level_up_stairs_return_to_overworld_without_ending_dungeon_progression():
 	# arrange
-	GameSession.game_mode = GameSession.GameMode.TIMED_RUN
-	GameSession.start_run()
 	var selected_dungeon := GameSession.procedural_game_session.dungeon
 	var world := _create_world_for_generation()
 
@@ -921,7 +917,6 @@ func test_first_level_up_stairs_return_to_overworld_without_ending_the_run():
 
 	# assert
 	assert_eq(get_tree().current_scene.scene_file_path, "res://locations/procedural_overworld.tscn")
-	assert_true(GameSession.run_active)
 	assert_same(GameSession.procedural_game_session.dungeon, selected_dungeon)
 	assert_eq(GameSession.procedural_game_session.procedural_level, ProceduralGameSession.FIRST_PROCEDURAL_LEVEL)
 	var overworld: Node2D = get_tree().current_scene as Node2D

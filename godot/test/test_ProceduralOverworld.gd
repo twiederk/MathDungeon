@@ -24,11 +24,7 @@ func before_each() -> void:
 	original_score = GameSession.score
 	GameSession.procedural_game_session = ProceduralGameSession.new()
 	get_tree().paused = false
-	GameSession.game_mode = GameSession.GameMode.NORMAL
 	GameSession.display_state = GameSession.DisplayState.NONE
-	GameSession.run_active = false
-	GameSession.run_time_left = 0.0
-	GameSession.run_duration_seconds = GameSession.RUN_DURATION_SECONDS
 	GameSession.score = 0
 
 
@@ -41,12 +37,8 @@ func after_each() -> void:
 	GameSession.procedural_game_session.reset_procedural_progression()
 	GameSession.procedural_game_session = original_procedural_session
 	GameSession.run_type = GameSession.RunType.CLASSIC
-	GameSession.game_mode = GameSession.GameMode.NORMAL
 	GameSession.display_state = GameSession.DisplayState.NONE
-	GameSession.run_time_left = 0.0
-	GameSession.run_duration_seconds = GameSession.RUN_DURATION_SECONDS
 	GameSession.score = original_score
-	GameSession.stop_run()
 	CharacterManager.current = original_character
 	original_character.hit_points = original_character_hit_points
 	AchievementManager.reset()
@@ -138,9 +130,8 @@ func test_active_dungeon_arrival_spawns_at_its_entrance(parameters = use_paramet
 	assert_true(arrival.get("_ignore_player_until_exit"))
 
 
-func test_overworld_keeps_player_pause_and_timed_run_ui():
+func test_overworld_shows_player_and_pause_ui_without_a_timer():
 	# arrange
-	GameSession.game_mode = GameSession.GameMode.TIMED_RUN
 	var world = add_child_autofree(PROCEDURAL_OVERWORLD_SCENE.instantiate())
 
 	# act
@@ -149,13 +140,12 @@ func test_overworld_keeps_player_pause_and_timed_run_ui():
 	# assert
 	assert_not_null(ui.get_node("PlayerStatsSheet"))
 	assert_not_null(ui.get_node("PauseGui/PauseMenu"))
-	assert_true(ui.get_node("CountdownTimerWidget").visible)
+	assert_null(ui.get_node_or_null("CountdownTimerWidget"))
 
 
 func test_pause_menu_ends_the_run_through_the_existing_route():
 	# arrange
 	GameSession.start_procedural_run()
-	GameSession.start_run()
 	var world: Node2D = await _load_overworld_as_current_scene()
 	var pause_menu: PauseMenu = world.get_node("UI/PauseGui/PauseMenu")
 	var expected_scene := (
@@ -175,32 +165,12 @@ func test_pause_menu_ends_the_run_through_the_existing_route():
 	assert_eq(get_tree().current_scene.scene_file_path, expected_scene)
 
 
-func test_timed_run_expiry_uses_the_existing_world_end_route():
-	# arrange
-	GameSession.game_mode = GameSession.GameMode.TIMED_RUN
-	GameSession.run_duration_seconds = 1.0
-	GameSession.start_run()
-	var world: Node2D = await _load_overworld_as_current_scene()
-	var expected_scene: String = world._resolve_run_end_scene()
-
-	# act
-	await _expire_timed_run_and_wait()
-
-	# assert
-	assert_false(GameSession.run_active)
-	assert_eq(get_tree().current_scene.scene_file_path, expected_scene)
-
-
 func test_goblin_to_slime_to_goblin_round_trip_preserves_run_state():
 	# arrange
 	seed(4711)
 	original_character.hit_points = original_character.max_hit_points - 1
-	GameSession.game_mode = GameSession.GameMode.TIMED_RUN
-	GameSession.run_duration_seconds = 600.0
 	GameSession.score = 1234
 	GameSession.start_procedural_run()
-	GameSession.start_run()
-	GameSession.run_time_left = 300.0
 
 	# act
 	var round_trip: Dictionary = await _perform_goblin_slime_goblin_round_trip()
@@ -235,10 +205,6 @@ func test_goblin_to_slime_to_goblin_round_trip_preserves_run_state():
 	assert_same(CharacterManager.current, original_character)
 	assert_eq(CharacterManager.current.hit_points, original_character.max_hit_points - 1)
 	assert_eq(GameSession.score, 1234)
-	assert_true(GameSession.run_active)
-	assert_eq(GameSession.game_mode, GameSession.GameMode.TIMED_RUN)
-	assert_gt(GameSession.run_time_left, 0.0)
-	assert_lt(GameSession.run_time_left, GameSession.run_duration_seconds)
 	assert_eq(GameSession.procedural_game_session.dungeons[1].is_enemy_cleared(1, round_trip["slime_enemy_index"]), true)
 	assert_eq(GameSession.procedural_game_session.dungeons[1].is_item_picked_up(1, round_trip["slime_item_index"]), true)
 
@@ -299,11 +265,6 @@ func _load_overworld_as_current_scene() -> Node2D:
 
 func _press_pause_exit_and_wait(pause_menu: PauseMenu) -> void:
 	pause_menu._on_start_gui_button_pressed()
-	await wait_process_frames(2)
-
-
-func _expire_timed_run_and_wait() -> void:
-	GameSession._process(1.0)
 	await wait_process_frames(2)
 
 

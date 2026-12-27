@@ -9,7 +9,7 @@ Procedural runs currently select one dungeon at random and end when the player l
 - Start procedural runs on a small, hand-built overworld with two fixed, distinguishable dungeon entrances.
 - Walking into an entrance opens its corresponding dungeon; exiting the first floor returns to that entrance without ending the run or immediately re-entering.
 - Keep each dungeon's progress, quests, and boss achievements distinct for the run; show no dungeon quests while on the overworld.
-- Continue to finish a run through the existing pause menu, or when a timed run expires.
+- Continue to finish a run through the existing pause menu.
 
 ## Capabilities
 
