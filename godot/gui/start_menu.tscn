@@ -31,6 +31,7 @@ layout_mode = 2
 
 [node name="TitleLabel" type="Label" parent="CenterContainer/VBoxContainer" unique_id=851814384]
 layout_mode = 2
+theme_override_font_sizes/font_size = 32
 text = "Mathe Dungeon"
 horizontal_alignment = 1
 
