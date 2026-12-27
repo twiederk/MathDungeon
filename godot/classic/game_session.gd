@@ -66,7 +66,7 @@ func get_or_create_world_seed() -> int:
 
 func start_procedural_run() -> bool:
 	AchievementManager.reset()
-	if not procedural_game_session.start_procedural_run():
+	if not procedural_game_session.start_run():
 		return false
 	_register_planned_bosses()
 	return true

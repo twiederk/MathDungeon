@@ -17,7 +17,7 @@ var dungeon: Dungeon
 var procedural_spawn_at_end: bool = false
 
 
-func start_procedural_run() -> bool:
+func start_run() -> bool:
 	reset_procedural_progression()
 	var goblin_dungeon := dungeon_generator.generate_dungeon(
 		EnemyGenerator.ENEMY_CATALOG,

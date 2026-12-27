@@ -6,7 +6,7 @@ const START_MENU_SCENE = preload("res://gui/start_menu.tscn")
 class FailingProceduralSession:
 	extends ProceduralGameSession
 
-	func start_procedural_run() -> bool:
+	func start_run() -> bool:
 		return false
 
 

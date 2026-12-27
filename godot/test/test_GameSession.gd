@@ -264,7 +264,7 @@ func test_procedural_level_configuration_stores_requested_level_index(parameters
 func test_run_creates_both_plans_and_selects_one(selection = use_parameters([0, 1])):
 	# arrange
 	var session := ProceduralGameSession.new()
-	session.start_procedural_run()
+	session.start_run()
 	session.procedural_level = 3
 	session.procedural_spawn_at_end = true
 	var selected_plan: Dungeon = session.dungeons[selection]
@@ -285,7 +285,7 @@ func test_start_creates_both_dungeon_plans_without_selecting_one():
 	var root_children := get_tree().root.get_child_count()
 
 	# act
-	var started := session.start_procedural_run()
+	var started := session.start_run()
 
 	# assert
 	assert_true(started)
@@ -307,7 +307,7 @@ func test_start_creates_both_dungeon_plans_without_selecting_one():
 func test_invalid_dungeon_identity_does_not_change_the_active_plan():
 	# arrange
 	var session := ProceduralGameSession.new()
-	session.start_procedural_run()
+	session.start_run()
 	session.select_dungeon(ProceduralGameSession.GOBLIN_DUNGEON_ID)
 	var active_dungeon := session.dungeon
 
@@ -323,7 +323,7 @@ func test_invalid_dungeon_identity_does_not_change_the_active_plan():
 func test_floor_config_without_an_active_dungeon_reports_an_error():
 	# arrange
 	var session := ProceduralGameSession.new()
-	session.start_procedural_run()
+	session.start_run()
 
 	# act
 	var config := session.get_procedural_floor_config(1)
@@ -336,7 +336,7 @@ func test_floor_config_without_an_active_dungeon_reports_an_error():
 func test_reset_discards_both_dungeon_plans():
 	# arrange
 	var session := ProceduralGameSession.new()
-	session.start_procedural_run()
+	session.start_run()
 	session.procedural_level = 2
 	session.procedural_spawn_at_end = true
 
@@ -549,7 +549,7 @@ func test_procedural_clear_bonus_uses_bounded_split_tiers(parameters = use_param
 
 func test_reset_clears_procedural_level_configurations():
 	# arrange
-	GameSession.procedural_game_session.start_procedural_run()
+	GameSession.procedural_game_session.start_run()
 	GameSession.procedural_game_session.select_dungeon(ProceduralGameSession.GOBLIN_DUNGEON_ID)
 	GameSession.procedural_game_session.get_procedural_floor_config(2)
 	GameSession.procedural_game_session.procedural_level = 2
