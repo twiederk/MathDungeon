@@ -6,7 +6,6 @@ var character: Character = null
 func before_each():
 	character = Character.new()
 	character.display_name = "Steve"
-	character.portrait_id = "steve"
 	character.base_damage = 1
 
 

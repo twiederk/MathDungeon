@@ -1,7 +1,7 @@
 # character-inventory Specification
 
 ## Purpose
-Describes the player character: creation, portraits, stats (health, damage, armor), the inventory with equipped weapon, armor and goods, display of these values, and player movement.
+Describes the player character: creation, stats (health, damage, armor), the inventory with equipped weapon, armor and goods, display of these values, and player movement.
 
 ## Requirements
 

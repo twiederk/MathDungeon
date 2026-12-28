@@ -1,7 +1,6 @@
 class_name Character
 
 
-const PORTRAIT_CATALOG: PortraitCatalog = preload("res://characters/portrait_catalog.tres")
 const HIT_EFFECT_SCENE: PackedScene = preload("res://enemies/hit_effect.tscn")
 const WOLF_DAMAGE: int = 1
 
@@ -11,10 +10,6 @@ signal hit_points_changed
 
 var id: String
 var display_name: String
-var portrait_id: String
-var portrait: Portrait:
-	get:
-		return PORTRAIT_CATALOG.get_portrait(portrait_id)
 var max_hit_points: int = 5
 var companions: Array[String] = []
 var inventory: Inventory = Inventory.new()

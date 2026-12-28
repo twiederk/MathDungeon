@@ -8,7 +8,6 @@ extends Control
 @onready var armor_label: Label = $VBoxContainer/HBoxContainer/VBoxContainer/ArmorLabel
 @onready var wolf_label = $VBoxContainer/HBoxContainer/VBoxContainer/WolfLabel
 @onready var allay_label = $VBoxContainer/HBoxContainer/VBoxContainer/AllayLabel
-@onready var portrait_texture_rect: TextureRect = $VBoxContainer/HBoxContainer/PortraitTextureRect
 
 
 func update_stats() -> void:
@@ -20,7 +19,6 @@ func update_stats() -> void:
 	var armor = character.get_armor()
 	var wolf_count = character.get_wolf_count()
 	var allay_count = character.get_allay_count()
-	var portrait: Portrait = character.portrait
 
 	name_label.text = "Name: " + display_name
 	health_meter_widget.update_health_ui(hit_points)
@@ -29,5 +27,3 @@ func update_stats() -> void:
 	armor_label.text = "Rüstung: " + str(armor)
 	wolf_label.text = "Wölfe: " + str(wolf_count)
 	allay_label.text = "Allays: " + str(allay_count)
-
-	portrait_texture_rect.texture = portrait.texture

@@ -15,7 +15,6 @@ func test_manager_initializes_default_character():
 	assert_not_null(manager.current)
 	assert_eq(manager.current.id, "000")
 	assert_eq(manager.current.display_name, "Steve")
-	assert_eq(manager.current.portrait_id, "000")
 
 
 func test_new_rpg_character_uses_procedural_name():

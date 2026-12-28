@@ -1,6 +1,7 @@
 extends GutTest
 
 const START_MENU_SCENE = preload("res://gui/start_menu.tscn")
+const CHARACTER_WIDGET_SCENE = preload("res://gui/character_widget.tscn")
 
 
 class FailingProceduralSession:
@@ -50,7 +51,6 @@ func test_opening_menu_heals_current_character_without_replacing_it():
 	var character := Character.new()
 	character.id = "test_start_menu_%s" % Time.get_ticks_usec()
 	character.display_name = "In-memory name"
-	character.portrait_id = "000"
 	character.hit_points = 0
 	CharacterManager.current = character
 	var menu: StartMenu = START_MENU_SCENE.instantiate()
