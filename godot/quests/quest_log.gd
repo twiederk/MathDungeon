@@ -18,7 +18,7 @@ func _init(include_procedural_quests: bool = true) -> void:
 
 
 func _initialize_procedural_quests() -> void:
-	_dungeon = GameSession.procedural_game_session.dungeon
+	_dungeon = GameSession.dungeon
 	if _dungeon == null:
 		push_error("Procedural quest log requires an active dungeon.")
 		return

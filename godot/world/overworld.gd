@@ -58,7 +58,7 @@ func _connect_entrances() -> void:
 
 
 func _place_player_at_active_entrance() -> void:
-	var active_dungeon: Dungeon = GameSession.procedural_game_session.dungeon
+	var active_dungeon: Dungeon = GameSession.dungeon
 	if active_dungeon == null:
 		return
 	var entrance := get_dungeon_entrance(active_dungeon.dungeon_id)

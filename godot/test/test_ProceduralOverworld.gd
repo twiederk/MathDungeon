@@ -11,18 +11,26 @@ const TRANSIENT_SCENE_PATHS := [
 	"res://gui/highscore_gui.tscn"
 ]
 
-var original_procedural_session: ProceduralGameSession
+var original_dungeons: Array[Dungeon]
+var original_dungeon: Dungeon
+var original_level: int
+var original_spawn_at_end: bool
+var original_generator: DungeonGenerator
 var original_character: Character
 var original_character_hit_points: int
 var original_score: int
 
 
 func before_each() -> void:
-	original_procedural_session = GameSession.procedural_game_session
+	original_dungeons.assign(GameSession.dungeons)
+	original_dungeon = GameSession.dungeon
+	original_level = GameSession.procedural_level
+	original_spawn_at_end = GameSession.procedural_spawn_at_end
+	original_generator = GameSession.dungeon_generator
 	original_character = CharacterManager.current
 	original_character_hit_points = original_character.hit_points
 	original_score = GameSession.score
-	GameSession.procedural_game_session = ProceduralGameSession.new()
+	GameSession.reset_procedural_progression()
 	get_tree().paused = false
 	GameSession.display_state = GameSession.DisplayState.NONE
 	GameSession.score = 0
@@ -34,8 +42,12 @@ func after_each() -> void:
 	if current_scene != null and current_scene.scene_file_path in TRANSIENT_SCENE_PATHS:
 		current_scene.queue_free()
 		await wait_process_frames(1)
-	GameSession.procedural_game_session.reset_procedural_progression()
-	GameSession.procedural_game_session = original_procedural_session
+	GameSession.reset_procedural_progression()
+	GameSession.dungeons.assign(original_dungeons)
+	GameSession.dungeon = original_dungeon
+	GameSession.procedural_level = original_level
+	GameSession.procedural_spawn_at_end = original_spawn_at_end
+	GameSession.dungeon_generator = original_generator
 	GameSession.display_state = GameSession.DisplayState.NONE
 	GameSession.score = original_score
 	CharacterManager.current = original_character
@@ -107,8 +119,8 @@ func test_dungeon_entrance_ignores_non_player_named_player():
 
 
 func test_each_entrance_selects_and_loads_its_matching_dungeon(parameters = use_parameters([
-	[ProceduralGameSession.GOBLIN_DUNGEON_ID],
-	[ProceduralGameSession.SLIME_DUNGEON_ID]
+	[GameSession.GOBLIN_DUNGEON_ID],
+	[GameSession.SLIME_DUNGEON_ID]
 ])):
 	# arrange
 	var dungeon_id: String = parameters[0]
@@ -123,13 +135,13 @@ func test_each_entrance_selects_and_loads_its_matching_dungeon(parameters = use_
 
 	# assert
 	assert_eq(get_tree().current_scene.scene_file_path, "res://world/proc_gen_world.tscn")
-	assert_eq(GameSession.procedural_game_session.dungeon.dungeon_id, dungeon_id)
-	assert_eq(GameSession.get_procedural_level(), ProceduralGameSession.FIRST_PROCEDURAL_LEVEL)
+	assert_eq(GameSession.dungeon.dungeon_id, dungeon_id)
+	assert_eq(GameSession.get_procedural_level(), GameSession.FIRST_PROCEDURAL_LEVEL)
 
 
 func test_active_dungeon_arrival_spawns_at_its_entrance(parameters = use_parameters([
-	[ProceduralGameSession.GOBLIN_DUNGEON_ID],
-	[ProceduralGameSession.SLIME_DUNGEON_ID]
+	[GameSession.GOBLIN_DUNGEON_ID],
+	[GameSession.SLIME_DUNGEON_ID]
 ])):
 	# arrange
 	var dungeon_id: String = parameters[0]
@@ -218,12 +230,12 @@ func test_goblin_to_slime_to_goblin_round_trip_preserves_run_state():
 	assert_true(round_trip["slime_item_picked_up"])
 	assert_false(round_trip["revisited_goblin_enemy_present"])
 	assert_false(round_trip["revisited_goblin_item_present"])
-	assert_eq(GameSession.procedural_game_session.dungeon.dungeon_id, ProceduralGameSession.GOBLIN_DUNGEON_ID)
+	assert_eq(GameSession.dungeon.dungeon_id, GameSession.GOBLIN_DUNGEON_ID)
 	assert_same(CharacterManager.current, original_character)
 	assert_eq(CharacterManager.current.hit_points, original_character.max_hit_points - 1)
 	assert_eq(GameSession.score, 1234)
-	assert_eq(GameSession.procedural_game_session.dungeons[1].is_enemy_cleared(1, round_trip["slime_enemy_index"]), true)
-	assert_eq(GameSession.procedural_game_session.dungeons[1].is_item_picked_up(1, round_trip["slime_item_index"]), true)
+	assert_eq(GameSession.dungeons[1].is_enemy_cleared(1, round_trip["slime_enemy_index"]), true)
+	assert_eq(GameSession.dungeons[1].is_item_picked_up(1, round_trip["slime_item_index"]), true)
 
 
 func test_entrance_ignores_player_arrival_until_exit():
@@ -291,11 +303,11 @@ func _perform_goblin_slime_goblin_round_trip() -> Dictionary:
 	}
 	await _load_overworld_as_current_scene()
 	var overworld := get_tree().current_scene as Overworld
-	await _activate_overworld_entrance_and_wait(overworld, ProceduralGameSession.GOBLIN_DUNGEON_ID)
+	await _activate_overworld_entrance_and_wait(overworld, GameSession.GOBLIN_DUNGEON_ID)
 	var goblin_world := get_tree().current_scene as ProcGenWorld
 	observed["scene_paths"].append(goblin_world.scene_file_path)
 	observed["goblin_seed"] = GameSession.get_procedural_floor_config(1).seed_value
-	var goblin_dungeon := GameSession.procedural_game_session.dungeon
+	var goblin_dungeon := GameSession.dungeon
 	var goblin_enemy_index := int(goblin_world.enemies_root.get_child(0).get_meta(ProcGenWorld.GENERATED_INDEX_META))
 	var goblin_item_index := int(goblin_world.items_root.get_child(0).get_meta(ProcGenWorld.GENERATED_INDEX_META))
 	GameSession.mark_procedural_enemy_cleared(1, goblin_enemy_index)
@@ -305,10 +317,10 @@ func _perform_goblin_slime_goblin_round_trip() -> Dictionary:
 	await _return_to_overworld_and_wait(goblin_world)
 	observed["scene_paths"].append(get_tree().current_scene.scene_file_path)
 	overworld = get_tree().current_scene as Overworld
-	await _activate_overworld_entrance_and_wait(overworld, ProceduralGameSession.SLIME_DUNGEON_ID)
+	await _activate_overworld_entrance_and_wait(overworld, GameSession.SLIME_DUNGEON_ID)
 	var slime_world := get_tree().current_scene as ProcGenWorld
 	observed["scene_paths"].append(slime_world.scene_file_path)
-	var slime_dungeon := GameSession.procedural_game_session.dungeon
+	var slime_dungeon := GameSession.dungeon
 	var slime_seed := GameSession.get_procedural_floor_config(1).seed_value
 	var slime_enemy_index := int(slime_world.enemies_root.get_child(0).get_meta(ProcGenWorld.GENERATED_INDEX_META))
 	var slime_item_index := int(slime_world.items_root.get_child(0).get_meta(ProcGenWorld.GENERATED_INDEX_META))
@@ -324,7 +336,7 @@ func _perform_goblin_slime_goblin_round_trip() -> Dictionary:
 	await _return_to_overworld_and_wait(slime_world)
 	observed["scene_paths"].append(get_tree().current_scene.scene_file_path)
 	overworld = get_tree().current_scene as Overworld
-	await _activate_overworld_entrance_and_wait(overworld, ProceduralGameSession.GOBLIN_DUNGEON_ID)
+	await _activate_overworld_entrance_and_wait(overworld, GameSession.GOBLIN_DUNGEON_ID)
 	var revisited_goblin_world := get_tree().current_scene as ProcGenWorld
 	observed["scene_paths"].append(revisited_goblin_world.scene_file_path)
 	observed["revisited_goblin_seed"] = GameSession.get_procedural_floor_config(1).seed_value
@@ -344,7 +356,7 @@ func _perform_goblin_slime_goblin_round_trip() -> Dictionary:
 
 func _activate_overworld_entrance_and_wait(world: Overworld, dungeon_id: String) -> void:
 	var player: Node2D = world.get_node("Player")
-	for entrance_id in [ProceduralGameSession.GOBLIN_DUNGEON_ID, ProceduralGameSession.SLIME_DUNGEON_ID]:
+	for entrance_id in [GameSession.GOBLIN_DUNGEON_ID, GameSession.SLIME_DUNGEON_ID]:
 		world.get_dungeon_entrance(entrance_id).call("_on_body_exited", player)
 	world.get_dungeon_entrance(dungeon_id).call("_on_body_entered", player)
 	await wait_process_frames(2)

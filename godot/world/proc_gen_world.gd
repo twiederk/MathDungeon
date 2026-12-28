@@ -53,8 +53,8 @@ func _resolve_level_config() -> FloorConfig:
 func generate_world(level_config: FloorConfig) -> void:
 	seed_value = level_config.seed_value
 	_clear_bonus = GameSession.get_procedural_clear_bonus(level_config.splits)
-	dungeon_floor = floor_generator.generate_floor(level_config, GameSession.procedural_game_session.dungeon.get_boss_catalog())
-	GameSession.procedural_game_session.dungeon.record_floor_enemy_count(level_config.level, dungeon_floor.enemies.size())
+	dungeon_floor = floor_generator.generate_floor(level_config, GameSession.dungeon.get_boss_catalog())
+	GameSession.dungeon.record_floor_enemy_count(level_config.level, dungeon_floor.enemies.size())
 	dungeon_floor.id = "dungeon_procedural"
 	_place_dungeon(dungeon_floor)
 	_place_stairs(dungeon_floor)
@@ -104,7 +104,7 @@ func _place_enemies(generated_dungeon: DungeonFloor) -> void:
 		var enemy := generated_dungeon.enemies[index]
 		if enemy.stats.category == EnemyStats.Category.BOSS:
 			AchievementManager.link_generated_boss(
-				GameSession.procedural_game_session.dungeon.dungeon_id,
+				GameSession.dungeon.dungeon_id,
 				level_index,
 				enemy
 			)
@@ -181,7 +181,7 @@ func _handle_stair_transition(goes_down: bool) -> bool:
 		GameSession.set_procedural_spawn_at_end(false)
 		return false
 
-	if GameSession.get_procedural_level() == ProceduralGameSession.FIRST_PROCEDURAL_LEVEL:
+	if GameSession.get_procedural_level() == GameSession.FIRST_PROCEDURAL_LEVEL:
 		return true
 
 	GameSession.set_procedural_level(GameSession.get_procedural_level() - 1)

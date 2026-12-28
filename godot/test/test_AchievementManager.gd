@@ -14,7 +14,7 @@ func test_generated_boss_registration_is_idempotent_for_a_floor_enemy_identity()
 
 	# act
 	var achievement_id := _register_generated_boss_twice(
-		ProceduralGameSession.GOBLIN_DUNGEON_ID,
+		GameSession.GOBLIN_DUNGEON_ID,
 		5,
 		first_boss,
 		revisited_boss
@@ -31,17 +31,17 @@ func test_bosses_on_same_floor_in_different_dungeons_have_independent_rewards():
 	var goblin_boss := _create_boss("Goblin-Hauptmann", 3)
 	var slime_boss := _create_boss("Schleim-König", 5)
 	var goblin_id := AchievementManager.register_planned_boss(
-		ProceduralGameSession.GOBLIN_DUNGEON_ID,
+		GameSession.GOBLIN_DUNGEON_ID,
 		3,
 		goblin_boss.stats
 	)
 	var slime_id := AchievementManager.register_planned_boss(
-		ProceduralGameSession.SLIME_DUNGEON_ID,
+		GameSession.SLIME_DUNGEON_ID,
 		3,
 		slime_boss.stats
 	)
-	AchievementManager.link_generated_boss(ProceduralGameSession.GOBLIN_DUNGEON_ID, 3, goblin_boss)
-	AchievementManager.link_generated_boss(ProceduralGameSession.SLIME_DUNGEON_ID, 3, slime_boss)
+	AchievementManager.link_generated_boss(GameSession.GOBLIN_DUNGEON_ID, 3, goblin_boss)
+	AchievementManager.link_generated_boss(GameSession.SLIME_DUNGEON_ID, 3, slime_boss)
 
 	# act
 	var outcome := _defeat_bosses_and_capture_independent_rewards(goblin_boss, slime_boss)
@@ -64,11 +64,11 @@ func test_revisited_boss_reuses_its_dungeon_floor_achievement_and_reward():
 	var boss := _create_boss("Goblin-Hauptmann", 5)
 	var revisited_boss := _create_boss("Goblin-Hauptmann", 5)
 	var achievement_id := AchievementManager.register_planned_boss(
-		ProceduralGameSession.GOBLIN_DUNGEON_ID,
+		GameSession.GOBLIN_DUNGEON_ID,
 		3,
 		boss.stats
 	)
-	AchievementManager.link_generated_boss(ProceduralGameSession.GOBLIN_DUNGEON_ID, 3, boss)
+	AchievementManager.link_generated_boss(GameSession.GOBLIN_DUNGEON_ID, 3, boss)
 	_defeat_generated_boss_with_duplicate_tracking(boss)
 	var score_after_first_defeat := GameSession.score
 
@@ -91,11 +91,11 @@ func test_defeating_a_generated_boss_awards_its_bonus_once(parameters = use_para
 	# arrange
 	var boss := _create_boss("Goblin-Hauptmann", parameters[0])
 	var achievement_id := AchievementManager.register_planned_boss(
-		ProceduralGameSession.GOBLIN_DUNGEON_ID,
+		GameSession.GOBLIN_DUNGEON_ID,
 		5,
 		boss.stats
 	)
-	AchievementManager.link_generated_boss(ProceduralGameSession.GOBLIN_DUNGEON_ID, 5, boss)
+	AchievementManager.link_generated_boss(GameSession.GOBLIN_DUNGEON_ID, 5, boss)
 	var expected_score: int = boss.stats.get_score() + int(parameters[1])
 
 	# act
@@ -111,7 +111,7 @@ func test_reset_clears_generated_boss_quests_and_achievement_records():
 	# arrange
 	var boss := _create_boss("Goblin-Hauptmann", 5)
 	var achievement_id := AchievementManager.register_planned_boss(
-		ProceduralGameSession.GOBLIN_DUNGEON_ID,
+		GameSession.GOBLIN_DUNGEON_ID,
 		5,
 		boss.stats
 	)
@@ -554,7 +554,7 @@ func _defeat_bosses_and_capture_independent_rewards(first: Enemy, second: Enemy)
 
 
 func _revisit_generated_boss(boss: Enemy) -> String:
-	var dungeon_id := ProceduralGameSession.GOBLIN_DUNGEON_ID
+	var dungeon_id := GameSession.GOBLIN_DUNGEON_ID
 	var achievement_id := AchievementManager.register_planned_boss(dungeon_id, 3, boss.stats)
 	AchievementManager.link_generated_boss(dungeon_id, 3, boss)
 	AchievementManager.track_enemy_defeat(boss)
