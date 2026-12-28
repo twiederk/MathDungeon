@@ -785,11 +785,11 @@ func _set_floor_config(index: int, config: FloorConfig) -> void:
 
 
 func _start_single_boss_dungeon() -> void:
-	var original_generator := GameSession.dungeon_generator
+	var previous_generator := GameSession.dungeon_generator
 	GameSession.dungeon_generator = SingleBossDungeonGenerator.new()
 	GameSession.start_procedural_run()
 	GameSession.select_procedural_dungeon(GameSession.GOBLIN_DUNGEON_ID)
-	GameSession.dungeon_generator = original_generator
+	GameSession.dungeon_generator = previous_generator
 
 
 func _activate_stairs_and_wait(world: ProcGenWorld, goes_down: bool) -> void:
