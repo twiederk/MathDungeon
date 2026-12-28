@@ -62,8 +62,16 @@ The system SHALL, when the game ends with a highscore (game over, leaving a proc
 ### Requirement: Highscore list display
 The system SHALL display the highscore list with rank, name, formatted score, correct answers (blank if 0), date and difficulty ("Normal"/"Schwer"). An empty table SHALL show "Noch keine Einträge", and the back button SHALL return to the start screen.
 
+#### Scenario: Empty highscore list
+- **WHEN** the highscore list opens with no entries
+- **THEN** it shows "Noch keine Einträge"
+
 ### Requirement: Score widget
 The system SHALL show the score as "Punkte: " followed by the formatted number, updating on every change.
+
+#### Scenario: Score changes
+- **WHEN** the session score changes
+- **THEN** the widget displays "Punkte: " followed by the updated formatted score
 
 ### Requirement: Fireworks celebration
 The system SHALL play the firework sound and emit all firework bursts whenever the highscore rank changes to a ranked value, and SHALL do nothing when the rank changes to "no rank".
