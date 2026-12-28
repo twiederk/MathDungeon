@@ -13,6 +13,8 @@ const HILLS_LEVEL: float = 0.4
 const MOUNTAINS_LEVEL: float = 0.6
 
 @export var noise_texture: NoiseTexture2D
+@export var width: int = 64
+@export var height: int = 64
 
 @onready var locations_root: Node2D = $Locations
 
@@ -49,9 +51,8 @@ func _generate_overworld_terrain(seed_value: int) -> void:
 	var hills_arr: Array[Vector2i] = []
 	var mountains_arr: Array[Vector2i] = []
 	
-	var bounds: Rect2i = tile_map_layer.get_used_rect()
-	for x in range(bounds.position.x, bounds.position.x + bounds.size.x):
-		for y in range(bounds.position.y, bounds.position.y + bounds.size.y):
+	for x in range(width):
+		for y in range(height):
 			var noise_val: float = noise.get_noise_2d(x, y)
 			var tile_pos: Vector2i = Vector2i(x, y)
 			
