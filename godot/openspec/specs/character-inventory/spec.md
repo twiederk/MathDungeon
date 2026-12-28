@@ -1,7 +1,7 @@
 # character-inventory Specification
 
 ## Purpose
-Describes the player character: creation, portraits, stats (health, damage, armor), the inventory with equipped weapon, armor and goods, display of these values, and player movement.
+Describes the player character: creation, stats (health, damage, armor), the inventory with equipped weapon, armor and goods, display of these values, and player movement.
 
 ## Requirements
 
@@ -15,13 +15,6 @@ The system SHALL initialize a usable default character in memory at startup. For
 #### Scenario: RPG start
 - **WHEN** an RPG character is started
 - **THEN** the current character is a new "Spieler" with the knife equipped
-
-### Requirement: Portraits
-The system SHALL resolve a character's portrait through the portrait catalog by id, providing a texture and an idle texture. Looking up an unknown id MUST yield no portrait (and no texture).
-
-#### Scenario: Unknown portrait
-- **WHEN** the catalog is asked for an id it does not contain
-- **THEN** it returns null
 
 ### Requirement: Hit points and healing
 The system SHALL keep hit points within 0 and the maximum (default 5). Taking a hit SHALL reduce hit points by the damage minus the character's armor, but at least 1. A healing potion SHALL only be used if hit points are below maximum and a potion is in the inventory; using it consumes one potion and restores full health.
@@ -42,12 +35,12 @@ The system SHALL keep hit points within 0 and the maximum (default 5). Taking a 
 - **WHEN** the character is wounded and has a healing potion
 - **THEN** one potion is removed and hit points become the maximum
 
-### Requirement: Damage and armor stats
-The system SHALL compute damage as base damage plus equipped weapon damage plus 1 per Wolf companion, and armor as base armor plus equipped armor value. Changes to equipment or base values emit change signals.
+### Requirement: Damage and armor calculation
+The system SHALL compute damage as base damage plus equipped weapon damage, and armor as base armor plus equipped armor value. Changes to equipment or base values emit change signals.
 
-#### Scenario: Damage with companions
-- **WHEN** a character has base damage 0, a weapon of damage 2 and two wolves
-- **THEN** its damage is 4
+#### Scenario: Damage with weapon
+- **WHEN** a character has base damage 1 and a weapon of damage 2
+- **THEN** its damage is 3
 
 #### Scenario: Armor
 - **WHEN** base armor is 1 and the equipped armor has value 3
@@ -76,7 +69,7 @@ The system SHALL store goods in a list. Healing potions can be added only if the
 - **THEN** the eye count is 2 and inventory change is notified
 
 ### Requirement: Character display
-The system SHALL display the character's name, health bar (width 10 px per hit point plus 2), "Schaden: N", "Rüstung: N", companion counts ("Wölfe", "Allays") and portrait in the character widget. The character sheet (toggled by the character_sheet action, also switching from the quest log) SHALL additionally show weapon and armor rows with icon and "Name (value)" (hidden if nothing is equipped), the goods with quantities ("xN") and companion icons.
+The system SHALL display the character's name, health bar (width 10 px per hit point plus 2), "Schaden: N" and "Rüstung: N" in the character widget. The character sheet (toggled by the character_sheet action, also switching from the quest log) SHALL additionally show weapon and armor rows with icon and "Name (value)" (hidden if nothing is equipped) and the goods with quantities ("xN").
 
 #### Scenario: Toggling the sheet
 - **WHEN** the character_sheet action is pressed while no overlay is shown

@@ -1,6 +1,6 @@
 extends GutTest
 
-const PROC_GEN_WORLD_SCENE = preload("res://procedural/proc_gen_world.tscn")
+const PROC_GEN_WORLD_SCENE = preload("res://world/proc_gen_world.tscn")
 
 
 class WorldWithoutAutoGeneration:
@@ -21,20 +21,32 @@ class SingleBossDungeonGenerator:
 		return super.generate_dungeon(catalog, dungeon_id)
 
 
-var original_procedural_session: ProceduralGameSession
+var original_dungeons: Array[Dungeon]
+var original_dungeon: Dungeon
+var original_level: int
+var original_spawn_at_end: bool
+var original_generator: DungeonGenerator
 
 
 func before_each():
-	original_procedural_session = GameSession.procedural_game_session
-	GameSession.procedural_game_session = ProceduralGameSession.new()
+	original_dungeons.assign(GameSession.dungeons)
+	original_dungeon = GameSession.dungeon
+	original_level = GameSession.procedural_level
+	original_spawn_at_end = GameSession.procedural_spawn_at_end
+	original_generator = GameSession.dungeon_generator
+	GameSession.reset_procedural_progression()
 	GameSession.start_procedural_run()
-	GameSession.select_procedural_dungeon(ProceduralGameSession.GOBLIN_DUNGEON_ID)
+	GameSession.select_procedural_dungeon(GameSession.GOBLIN_DUNGEON_ID)
 
 
 func after_each():
 	GameSession.world_seed = GameSession.NO_SEED
-	GameSession.procedural_game_session.reset_procedural_progression()
-	GameSession.procedural_game_session = original_procedural_session
+	GameSession.reset_procedural_progression()
+	GameSession.dungeons.assign(original_dungeons)
+	GameSession.dungeon = original_dungeon
+	GameSession.procedural_level = original_level
+	GameSession.procedural_spawn_at_end = original_spawn_at_end
+	GameSession.dungeon_generator = original_generator
 	AchievementManager.reset()
 
 
@@ -366,9 +378,9 @@ func test_planned_floor_revisit_preserves_layout_content_and_boss_quest():
 	# arrange
 	seed(4711)
 	GameSession.start_procedural_run()
-	GameSession.select_procedural_dungeon(ProceduralGameSession.GOBLIN_DUNGEON_ID)
+	GameSession.select_procedural_dungeon(GameSession.GOBLIN_DUNGEON_ID)
 	GameSession.set_procedural_level(3)
-	var planned := GameSession.procedural_game_session.dungeon.get_floor_config(3)
+	var planned := GameSession.dungeon.get_floor_config(3)
 	var first := _create_world_for_generation()
 	first.generate_world(first._resolve_level_config())
 	var chief := _find_chief(first)
@@ -420,9 +432,9 @@ func test_generated_floor_records_enemy_count_for_its_quest():
 
 func test_world_uses_selected_dungeon_catalog_and_planned_boss(selection = use_parameters([0, 1])):
 	# arrange
-	var session: ProceduralGameSession = GameSession.procedural_game_session
+	var session := GameSession
 	GameSession.start_procedural_run()
-	var dungeon_id := ProceduralGameSession.GOBLIN_DUNGEON_ID if selection == 0 else ProceduralGameSession.SLIME_DUNGEON_ID
+	var dungeon_id := GameSession.GOBLIN_DUNGEON_ID if selection == 0 else GameSession.SLIME_DUNGEON_ID
 	GameSession.select_procedural_dungeon(dungeon_id)
 	GameSession.set_procedural_level(3)
 	var world := _create_world_for_generation()
@@ -443,7 +455,7 @@ func test_world_uses_selected_dungeon_catalog_and_planned_boss(selection = use_p
 	)
 	assert_eq(world.stairs_down == null, selection == 1)
 	for enemy in world.enemies_root.get_children():
-		assert_true(enemy.scene_file_path.begins_with("res://procedural/enemies/%s/" % expected_folder))
+		assert_true(enemy.scene_file_path.begins_with("res://enemies/%s/" % expected_folder))
 	assert_eq(session.dungeon.get_floor_enemy_count(3), world.dungeon_floor.enemies.size())
 
 
@@ -763,21 +775,21 @@ func _create_world_for_generation() -> ProcGenWorld:
 
 
 func _set_floor_config(index: int, config: FloorConfig) -> void:
-	var dungeon := GameSession.procedural_game_session.dungeon
+	var dungeon := GameSession.dungeon
 	var configs: Array[FloorConfig] = []
 	for floor_index in range(1, dungeon.get_floor_count() + 1):
 		configs.append(config if floor_index == index else dungeon.get_floor_config(floor_index))
 	var updated_dungeon := Dungeon.new(configs)
 	updated_dungeon.dungeon_id = dungeon.dungeon_id
-	GameSession.procedural_game_session.dungeon = updated_dungeon
+	GameSession.dungeon = updated_dungeon
 
 
 func _start_single_boss_dungeon() -> void:
-	var original_generator := GameSession.procedural_game_session.dungeon_generator
-	GameSession.procedural_game_session.dungeon_generator = SingleBossDungeonGenerator.new()
+	var original_generator := GameSession.dungeon_generator
+	GameSession.dungeon_generator = SingleBossDungeonGenerator.new()
 	GameSession.start_procedural_run()
-	GameSession.select_procedural_dungeon(ProceduralGameSession.GOBLIN_DUNGEON_ID)
-	GameSession.procedural_game_session.dungeon_generator = original_generator
+	GameSession.select_procedural_dungeon(GameSession.GOBLIN_DUNGEON_ID)
+	GameSession.dungeon_generator = original_generator
 
 
 func _activate_stairs_and_wait(world: ProcGenWorld, goes_down: bool) -> void:
@@ -801,8 +813,8 @@ func test_descending_enters_the_next_planned_level():
 
 	# assert
 	assert_false(should_end_run)
-	assert_eq(GameSession.procedural_game_session.procedural_level, 2)
-	assert_false(GameSession.procedural_game_session.procedural_spawn_at_end)
+	assert_eq(GameSession.procedural_level, 2)
+	assert_false(GameSession.procedural_spawn_at_end)
 	assert_not_null(GameSession.get_procedural_floor_config(2))
 
 
@@ -837,8 +849,8 @@ func test_ascending_returns_to_previous_level_at_down_stairs():
 
 	# assert
 	assert_false(should_end_run)
-	assert_eq(GameSession.procedural_game_session.procedural_level, 6)
-	assert_true(GameSession.procedural_game_session.procedural_spawn_at_end)
+	assert_eq(GameSession.procedural_level, 6)
+	assert_true(GameSession.procedural_spawn_at_end)
 	var returned_world := _create_world_for_generation()
 	returned_world.generate_world(returned_world._resolve_level_config())
 	assert_not_null(returned_world.stairs_down)
@@ -847,7 +859,7 @@ func test_ascending_returns_to_previous_level_at_down_stairs():
 
 func test_arriving_from_below_spawns_at_last_room():
 	# arrange
-	GameSession.procedural_game_session.procedural_spawn_at_end = true
+	GameSession.procedural_spawn_at_end = true
 	_set_floor_config(1, FloorConfig.new(1234, Vector2i(60, 60), 3))
 	var world = add_child_autofree(PROC_GEN_WORLD_SCENE.instantiate())
 	world.player.global_position = Vector2.ZERO
@@ -861,7 +873,7 @@ func test_arriving_from_below_spawns_at_last_room():
 
 func test_arriving_from_above_spawns_at_first_room():
 	# arrange
-	GameSession.procedural_game_session.procedural_spawn_at_end = false
+	GameSession.procedural_spawn_at_end = false
 	_set_floor_config(1, FloorConfig.new(1234, Vector2i(60, 60), 3))
 	var world = add_child_autofree(PROC_GEN_WORLD_SCENE.instantiate())
 	world.player.global_position = Vector2.ZERO
@@ -907,16 +919,16 @@ func test_spawn_stair_activates_after_player_leaves_and_reenters():
 
 func test_first_level_up_stairs_return_to_overworld_without_ending_dungeon_progression():
 	# arrange
-	var selected_dungeon := GameSession.procedural_game_session.dungeon
+	var selected_dungeon := GameSession.dungeon
 	var world := _create_world_for_generation()
 
 	# act
 	await _activate_stairs_and_wait(world, false)
 
 	# assert
-	assert_eq(get_tree().current_scene.scene_file_path, "res://procedural/overworld.tscn")
-	assert_same(GameSession.procedural_game_session.dungeon, selected_dungeon)
-	assert_eq(GameSession.procedural_game_session.procedural_level, ProceduralGameSession.FIRST_PROCEDURAL_LEVEL)
+	assert_eq(get_tree().current_scene.scene_file_path, "res://world/overworld.tscn")
+	assert_same(GameSession.dungeon, selected_dungeon)
+	assert_eq(GameSession.procedural_level, GameSession.FIRST_PROCEDURAL_LEVEL)
 	var overworld: Node2D = get_tree().current_scene as Node2D
 	var arrival: Node2D = overworld.get_node("Locations/GoblinEntrance") as Node2D
 	assert_true(arrival.get("_ignore_player_until_exit"))
@@ -927,17 +939,17 @@ func test_first_level_up_stairs_return_to_overworld_without_ending_dungeon_progr
 func test_intermediate_up_stairs_still_load_the_previous_dungeon_floor():
 	# arrange
 	GameSession.set_procedural_level(2)
-	var active_dungeon := GameSession.procedural_game_session.dungeon
+	var active_dungeon := GameSession.dungeon
 	var world := _create_world_for_generation()
 
 	# act
 	await _activate_stairs_and_wait(world, false)
 
 	# assert
-	assert_eq(get_tree().current_scene.scene_file_path, "res://procedural/proc_gen_world.tscn")
+	assert_eq(get_tree().current_scene.scene_file_path, "res://world/proc_gen_world.tscn")
 	assert_eq(GameSession.get_procedural_level(), 1)
 	assert_true(GameSession.is_procedural_spawn_at_end())
-	assert_same(GameSession.procedural_game_session.dungeon, active_dungeon)
+	assert_same(GameSession.dungeon, active_dungeon)
 	get_tree().current_scene.queue_free()
 	await wait_process_frames(1)
 

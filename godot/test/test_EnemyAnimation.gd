@@ -1,14 +1,14 @@
 extends GutTest
 
 
-const ANIMATED_ENEMY_SCENE = preload("res://procedural/enemies/slimes/slime.tscn")
+const ANIMATED_ENEMY_SCENE = preload("res://enemies/slimes/slime.tscn")
 
 
 func test_slime_variants_load_their_moved_resources(color = use_parameters([
 	"cyan", "green", "magenta", "red", "yellow"
 ])):
 	# arrange
-	var scene: PackedScene = load("res://procedural/enemies/slimes/slime_%s.tscn" % color)
+	var scene: PackedScene = load("res://enemies/slimes/slime_%s.tscn" % color)
 
 	# act
 	var slime := autofree(scene.instantiate()) as Enemy

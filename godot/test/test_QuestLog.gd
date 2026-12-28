@@ -3,6 +3,7 @@ extends GutTest
 const QUEST_ROW_SCENE = preload("res://quests/quest_row.tscn")
 
 var quest_log: QuestLog = null
+var original_generator: DungeonGenerator
 
 
 class SingleBossDungeonGenerator:
@@ -18,11 +19,13 @@ class SingleBossDungeonGenerator:
 
 func before_each():
 	quest_log = null
+	original_generator = GameSession.dungeon_generator
 
 
 func after_each():
 	AchievementManager.reset()
 	GameSession.reset()
+	GameSession.dungeon_generator = original_generator
 	CharacterManager.current.inventory.goods.clear()
 
 
@@ -43,7 +46,7 @@ func test_procedural_quest_log_excludes_classic_quests():
 	var procedural_quest_log = QuestLog.new()
 
 	# assert
-	var floor_count := GameSession.procedural_game_session.dungeon.get_floor_count()
+	var floor_count := GameSession.dungeon.get_floor_count()
 	var boss_count := _boss_quest_ids(procedural_quest_log.get_quests()).size()
 	assert_eq(floor_count, procedural_quest_log.quests.size())
 	assert_eq(floor_count + boss_count, procedural_quest_log.get_quests().size())
@@ -54,10 +57,9 @@ func test_procedural_quest_log_excludes_classic_quests():
 
 func test_quest_count_follows_a_different_dungeon_plan():
 	# arrange
-	var original_generator := GameSession.procedural_game_session.dungeon_generator
-	GameSession.procedural_game_session.dungeon_generator = SingleBossDungeonGenerator.new()
+	GameSession.dungeon_generator = SingleBossDungeonGenerator.new()
 	_start_goblin_run()
-	GameSession.procedural_game_session.dungeon_generator = original_generator
+	GameSession.dungeon_generator = original_generator
 
 	# act
 	var procedural_quest_log := QuestLog.new()
@@ -70,7 +72,7 @@ func test_quest_count_follows_a_different_dungeon_plan():
 func test_switching_dungeons_filters_and_restores_quests_and_progress():
 	# arrange
 	_start_goblin_run()
-	var session := GameSession.procedural_game_session
+	var session := GameSession
 	var goblin_dungeon: Dungeon = session.dungeons[0]
 	var slime_dungeon: Dungeon = session.dungeons[1]
 	goblin_dungeon.record_floor_enemy_count(1, 2)
@@ -78,7 +80,7 @@ func test_switching_dungeons_filters_and_restores_quests_and_progress():
 	slime_dungeon.record_floor_enemy_count(1, 3)
 	slime_dungeon.mark_enemy_cleared(1, 1)
 	var goblin_boss := _create_boss("Goblin-Anführer", 3)
-	AchievementManager.link_generated_boss(ProceduralGameSession.GOBLIN_DUNGEON_ID, 3, goblin_boss)
+	AchievementManager.link_generated_boss(GameSession.GOBLIN_DUNGEON_ID, 3, goblin_boss)
 	AchievementManager.track_enemy_defeat(goblin_boss)
 
 	# act
@@ -116,7 +118,7 @@ func test_unvisited_floor_remains_open_without_a_progress_count():
 func test_generated_empty_floor_is_completed():
 	# arrange
 	_start_goblin_run()
-	GameSession.procedural_game_session.dungeon.record_floor_enemy_count(2, 0)
+	GameSession.dungeon.record_floor_enemy_count(2, 0)
 	var procedural_quest_log := QuestLog.new()
 	var floor_quest := _quest_in_log(procedural_quest_log, "procedural_floor_clear_2")
 
@@ -131,7 +133,7 @@ func test_generated_empty_floor_is_completed():
 func test_procedural_floor_clear_status_uses_current_floor_progress():
 	# arrange
 	_start_goblin_run()
-	GameSession.procedural_game_session.dungeon.record_floor_enemy_count(1, 2)
+	GameSession.dungeon.record_floor_enemy_count(1, 2)
 	GameSession.mark_procedural_enemy_cleared(1, 0)
 	GameSession.set_procedural_level(2)
 	var procedural_quest_log = QuestLog.new()
@@ -148,7 +150,7 @@ func test_procedural_floor_clear_status_uses_current_floor_progress():
 func test_procedural_floor_clear_ignores_enemies_cleared_on_other_floors():
 	# arrange
 	_start_goblin_run()
-	GameSession.procedural_game_session.dungeon.record_floor_enemy_count(1, 1)
+	GameSession.dungeon.record_floor_enemy_count(1, 1)
 	GameSession.mark_procedural_enemy_cleared(2, 0)
 	var procedural_quest_log = QuestLog.new()
 	var floor_quest = _quest_in_log(procedural_quest_log, "procedural_floor_clear_1")
@@ -164,7 +166,7 @@ func test_procedural_floor_clear_ignores_enemies_cleared_on_other_floors():
 func test_procedural_floor_clear_completes_when_all_current_floor_enemies_are_cleared():
 	# arrange
 	_start_goblin_run()
-	GameSession.procedural_game_session.dungeon.record_floor_enemy_count(1, 2)
+	GameSession.dungeon.record_floor_enemy_count(1, 2)
 	GameSession.mark_procedural_enemy_cleared(1, 0)
 	GameSession.mark_procedural_enemy_cleared(1, 1)
 	GameSession.set_procedural_level(2)
@@ -182,7 +184,7 @@ func test_procedural_floor_clear_completes_when_all_current_floor_enemies_are_cl
 func test_new_run_does_not_inherit_floor_progress():
 	# arrange
 	_start_goblin_run()
-	GameSession.procedural_game_session.dungeon.record_floor_enemy_count(1, 1)
+	GameSession.dungeon.record_floor_enemy_count(1, 1)
 	GameSession.mark_procedural_enemy_cleared(1, 0)
 
 	# act
@@ -190,8 +192,8 @@ func test_new_run_does_not_inherit_floor_progress():
 
 	# assert
 	assert_true(started)
-	assert_null(GameSession.procedural_game_session.dungeon)
-	assert_false(GameSession.procedural_game_session.dungeons[0].is_enemy_cleared(1, 0))
+	assert_null(GameSession.dungeon)
+	assert_false(GameSession.dungeons[0].is_enemy_cleared(1, 0))
 
 
 func test_generated_boss_quest_shows_german_name_hint_and_level_bonus():
@@ -201,7 +203,7 @@ func test_generated_boss_quest_shows_german_name_hint_and_level_bonus():
 	quest_log = QuestLog.new()
 	var boss := _create_boss("Goblin-Hauptmann", 5)
 	var achievement_id := AchievementManager.register_planned_boss(
-		GameSession.procedural_game_session.dungeon.dungeon_id,
+		GameSession.dungeon.dungeon_id,
 		5,
 		boss.stats
 	)
@@ -223,7 +225,7 @@ func test_completed_boss_quest_accumulates_and_remains_completed_after_revisit()
 	AchievementManager.reset()
 	quest_log = QuestLog.new()
 	var first_boss := _create_boss("Goblin-Hauptmann", 5)
-	var dungeon_id := GameSession.procedural_game_session.dungeon.dungeon_id
+	var dungeon_id := GameSession.dungeon.dungeon_id
 	var first_id := AchievementManager.register_planned_boss(dungeon_id, 5, first_boss.stats)
 	AchievementManager.link_generated_boss(dungeon_id, 5, first_boss)
 	AchievementManager.track_enemy_defeat(first_boss)
@@ -235,7 +237,7 @@ func test_completed_boss_quest_accumulates_and_remains_completed_after_revisit()
 	var accumulated_quests := quest_log.get_quests()
 
 	# assert
-	assert_eq(GameSession.procedural_game_session.dungeon.get_floor_count() + 2, accumulated_quests.size())
+	assert_eq(GameSession.dungeon.get_floor_count() + 2, accumulated_quests.size())
 	assert_eq(QuestLog.Status.COMPLETED, quest_log.get_status(_quest(first_id)))
 	assert_eq(QuestLog.Status.OPEN, quest_log.get_status(_quest(second_id)))
 
@@ -264,10 +266,10 @@ func _boss_quest_ids(target_quests: Array[Quest]) -> Array[String]:
 	return ids
 
 
-func _switch_and_capture_dungeon_quests(session: ProceduralGameSession) -> Dictionary:
+func _switch_and_capture_dungeon_quests(session) -> Dictionary:
 	var goblin_dungeon: Dungeon = session.dungeons[0]
 	var slime_dungeon: Dungeon = session.dungeons[1]
-	session.select_dungeon(goblin_dungeon.dungeon_id)
+	session.select_procedural_dungeon(goblin_dungeon.dungeon_id)
 	var goblin_log := QuestLog.new()
 	var goblin_boss_status := goblin_log.get_status(
 		_quest_in_log(goblin_log, "generated_boss_goblin_3")
@@ -276,7 +278,7 @@ func _switch_and_capture_dungeon_quests(session: ProceduralGameSession) -> Dicti
 	var goblin_floor_progress := goblin_log.get_progress(
 		_quest_in_log(goblin_log, "procedural_floor_clear_1")
 	)
-	session.select_dungeon(slime_dungeon.dungeon_id)
+	session.select_procedural_dungeon(slime_dungeon.dungeon_id)
 	var slime_log := QuestLog.new()
 	var slime_boss_status := slime_log.get_status(
 		_quest_in_log(slime_log, "generated_boss_slime_3")
@@ -285,7 +287,7 @@ func _switch_and_capture_dungeon_quests(session: ProceduralGameSession) -> Dicti
 	var slime_floor_progress := slime_log.get_progress(
 		_quest_in_log(slime_log, "procedural_floor_clear_1")
 	)
-	session.select_dungeon(goblin_dungeon.dungeon_id)
+	session.select_procedural_dungeon(goblin_dungeon.dungeon_id)
 	var restored_log := QuestLog.new()
 	return {
 		"goblin_boss_ids": goblin_boss_ids,
@@ -314,4 +316,4 @@ func _create_boss(display_name: String, level: int) -> Enemy:
 
 func _start_goblin_run() -> void:
 	GameSession.start_procedural_run()
-	GameSession.select_procedural_dungeon(ProceduralGameSession.GOBLIN_DUNGEON_ID)
+	GameSession.select_procedural_dungeon(GameSession.GOBLIN_DUNGEON_ID)

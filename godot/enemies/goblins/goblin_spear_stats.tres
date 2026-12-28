@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://q4aemt7qwobe"]
+
+[ext_resource type="Script" uid="uid://b0c3oqfgm2626" path="res://enemies/enemy_stats.gd" id="1"]
+[ext_resource type="Script" path="res://items/loot_drop_definition.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+name = "Goblin-Wache"
+level = 3
+max_hit_points = 6
+damage = 2
+arithmetic = Array[int]([0, 1, 2])
+time_limit = 30
+hard_max_hit_points = 7
+hard_max_number = 80
+hard_time_limit = 30

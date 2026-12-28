@@ -48,16 +48,3 @@ text = "Schaden: 1"
 [node name="ArmorLabel" type="Label" parent="VBoxContainer/HBoxContainer/VBoxContainer" unique_id=1910828359]
 layout_mode = 2
 text = "Rüstung: 0"
-
-[node name="WolfLabel" type="Label" parent="VBoxContainer/HBoxContainer/VBoxContainer" unique_id=1191089324]
-layout_mode = 2
-text = "Wölfe: 0"
-
-[node name="AllayLabel" type="Label" parent="VBoxContainer/HBoxContainer/VBoxContainer" unique_id=768708695]
-layout_mode = 2
-text = "Allays: 0"
-
-[node name="PortraitTextureRect" type="TextureRect" parent="VBoxContainer/HBoxContainer" unique_id=854667893]
-custom_minimum_size = Vector2(64, 64)
-custom_maximum_size = Vector2(64, 64)
-layout_mode = 2

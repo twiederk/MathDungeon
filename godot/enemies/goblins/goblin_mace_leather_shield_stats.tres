@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://4oxdx7s7ej0n"]
+
+[ext_resource type="Script" path="res://items/loot_drop_definition.gd" id="1_1kj6y"]
+[ext_resource type="Script" uid="uid://b0c3oqfgm2626" path="res://enemies/enemy_stats.gd" id="4_og3fd"]
+
+[resource]
+script = ExtResource("4_og3fd")
+name = "Goblin-Kämpfer"
+level = 4
+max_hit_points = 8
+damage = 2
+armor = 1
+arithmetic = Array[int]([0, 1, 2, 3])
+time_limit = 25

@@ -1,13 +1,13 @@
 extends GutTest
 
 const QUEST_LOG_GUI_SCENE := preload("res://quests/quest_log_gui.tscn")
-const PROCEDURAL_OVERWORLD_SCENE := preload("res://procedural/overworld.tscn")
+const PROCEDURAL_OVERWORLD_SCENE := preload("res://world/overworld.tscn")
 
 
 func after_each():
 	if (
 		get_tree().current_scene != null
-		and get_tree().current_scene.scene_file_path == "res://procedural/overworld.tscn"
+		and get_tree().current_scene.scene_file_path == "res://world/overworld.tscn"
 	):
 		get_tree().current_scene.queue_free()
 		await get_tree().process_frame
@@ -94,7 +94,7 @@ func test_long_quest_list_scrolls_from_first_to_last_row():
 
 func _start_goblin_run() -> void:
 	GameSession.start_procedural_run()
-	GameSession.procedural_game_session.dungeon = GameSession.procedural_game_session.dungeons[0]
+	GameSession.dungeon = GameSession.dungeons[0]
 	AchievementManager.reset()
 	GameSession._register_planned_bosses()
 
@@ -102,7 +102,7 @@ func _start_goblin_run() -> void:
 func _open_overworld(select_dungeon: bool) -> QuestLogGui:
 	GameSession.start_procedural_run()
 	if select_dungeon:
-		GameSession.select_procedural_dungeon(ProceduralGameSession.GOBLIN_DUNGEON_ID)
+		GameSession.select_procedural_dungeon(GameSession.GOBLIN_DUNGEON_ID)
 	get_tree().change_scene_to_packed(PROCEDURAL_OVERWORLD_SCENE)
 	await get_tree().process_frame
 	var current_scene := get_tree().current_scene

@@ -16,10 +16,14 @@ func _heal_current_character() -> void:
 func _on_start_generic_button_pressed():
 	GameSession.difficulty_level = GameSession.DifficultyLevel.NORMAL
 	GameSession.reset()
-	if not GameSession.start_procedural_run():
+	if not _start_procedural_run():
 		return
 	CharacterManager.start_rpg_character()
-	get_tree().change_scene_to_file("res://procedural/overworld.tscn")
+	get_tree().change_scene_to_file("res://world/overworld.tscn")
+
+
+func _start_procedural_run() -> bool:
+	return GameSession.start_procedural_run()
 
 
 func _on_highscores_button_pressed():

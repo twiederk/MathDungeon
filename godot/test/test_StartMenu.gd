@@ -1,27 +1,25 @@
 extends GutTest
 
 const START_MENU_SCENE = preload("res://gui/start_menu.tscn")
+const CHARACTER_WIDGET_SCENE = preload("res://gui/character_widget.tscn")
 
 
-class FailingProceduralSession:
-	extends ProceduralGameSession
+class FailingStartMenu:
+	extends StartMenu
 
-	func start_run() -> bool:
+	func _start_procedural_run() -> bool:
 		return false
 
 
 var original_character: Character
-var original_procedural_session: ProceduralGameSession
 
 
 func before_each():
 	original_character = CharacterManager.current
-	original_procedural_session = GameSession.procedural_game_session
 
 
 func after_each():
 	CharacterManager.current = original_character
-	GameSession.procedural_game_session = original_procedural_session
 	GameSession.difficulty_level = GameSession.DifficultyLevel.NORMAL
 	GameSession.reset()
 	AchievementManager.reset()
@@ -50,7 +48,6 @@ func test_opening_menu_heals_current_character_without_replacing_it():
 	var character := Character.new()
 	character.id = "test_start_menu_%s" % Time.get_ticks_usec()
 	character.display_name = "In-memory name"
-	character.portrait_id = "000"
 	character.hit_points = 0
 	CharacterManager.current = character
 	var menu: StartMenu = START_MENU_SCENE.instantiate()
@@ -78,22 +75,23 @@ func test_procedural_start_resets_settings_and_opens_world():
 	assert_eq(GameSession.difficulty_level, GameSession.DifficultyLevel.NORMAL)
 	assert_eq(GameSession.score, 0)
 	assert_true(AchievementManager.unlocked_achievements.is_empty())
-	assert_null(GameSession.procedural_game_session.dungeon)
-	assert_eq(GameSession.procedural_game_session.dungeons.size(), 2)
+	assert_null(GameSession.dungeon)
+	assert_eq(GameSession.dungeons.size(), 2)
 	assert_eq(CharacterManager.current.id, CharacterManager.RPG_CHARACTER_ID)
 	assert_eq(CharacterManager.current.inventory.get_weapon_id(), "rpg_weapon_knife")
 	await wait_process_frames(2)
 	assert_not_null(get_tree().current_scene)
 	if get_tree().current_scene != null:
-		assert_eq(get_tree().current_scene.scene_file_path, "res://procedural/overworld.tscn")
+		assert_eq(get_tree().current_scene.scene_file_path, "res://world/overworld.tscn")
 		get_tree().current_scene.queue_free()
 		await wait_process_frames(1)
 
 
 func test_failed_generation_keeps_menu_and_current_character():
 	# arrange
-	var menu: StartMenu = add_child_autofree(START_MENU_SCENE.instantiate())
-	GameSession.procedural_game_session = FailingProceduralSession.new()
+	var menu: StartMenu = START_MENU_SCENE.instantiate()
+	menu.set_script(FailingStartMenu)
+	add_child_autofree(menu)
 	GameSession.difficulty_level = GameSession.DifficultyLevel.HARD
 	var current_character := CharacterManager.current
 

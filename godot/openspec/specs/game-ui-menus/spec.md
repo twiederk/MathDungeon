@@ -68,7 +68,7 @@ The system SHALL, on "Spiel beenden", unpause and go to the score entry dialog i
 - **THEN** the start screen loads
 
 ### Requirement: Character sheet
-The system SHALL toggle the character sheet with its action from no overlay or the quest log (and switch from the quest log to it), showing the character's name, health meter, "Schaden: N", "Rüstung: N", weapon and armor rows with icon and "Name (value)" (rows hidden when nothing is equipped), the goods with "xN" quantities and the companion icons for wolves and allays.
+The system SHALL toggle the character sheet with its action from no overlay or the quest log (and switch from the quest log to it), showing the character's name, health meter, "Schaden: N", "Rüstung: N", weapon and armor rows with icon and "Name (value)" (rows hidden when nothing is equipped), and the goods with "xN" quantities. The sheet SHALL NOT show a "Begleiter:" row.
 
 #### Scenario: Goods quantities
 - **WHEN** the character has 3 Eyes of Ender and opens the sheet
@@ -77,6 +77,10 @@ The system SHALL toggle the character sheet with its action from no overlay or t
 #### Scenario: No armor
 - **WHEN** no armor is equipped
 - **THEN** the armor row is hidden
+
+#### Scenario: No companion row
+- **WHEN** the character sheet opens
+- **THEN** no "Begleiter:" row is displayed
 
 ### Requirement: Health meter and stats sheet
 The system SHALL draw the health meter as a full bar of width hit points × 10 + 2 pixels over an empty bar of width max hit points × 10 + 2 pixels. The in-game stats sheet SHALL show the active character's name above the health meter, "Schaden: N" and "Rüstung: N", and update when the character's stats change.
@@ -90,7 +94,7 @@ The system SHALL draw the health meter as a full bar of width hit points × 10 +
 - **THEN** the full bar is 32 pixels wide and the empty bar 52 pixels wide
 
 ### Requirement: Sounds and miscellaneous widgets
-The system SHALL play sound effects (pickups, companions, hurt, death, victory, achievement, firework) through a pool of players, where a sound is skipped when all players are busy. A version widget SHALL show " Version: " followed by the project version, and the world level title SHALL show its text with a reveal animation and remove itself afterwards. In exported builds the start screen switches to fullscreen.
+The system SHALL play sound effects (pickups, hurt, death, victory, achievement, firework) through a pool of players, where a sound is skipped when all players are busy. A version widget SHALL show " Version: " followed by the project version, and the world level title SHALL show its text with a reveal animation and remove itself afterwards. In exported builds the start screen switches to fullscreen.
 
 #### Scenario: Version display
 - **WHEN** a menu with the version widget opens

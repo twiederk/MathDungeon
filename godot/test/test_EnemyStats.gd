@@ -32,7 +32,7 @@ func test_procedural_enemy_levels(parameters = use_parameters([
 	["slimes/slime_red_stats", 6],
 ])):
 	# arrange
-	var stats: EnemyStats = load("res://procedural/enemies/%s.tres" % parameters[0])
+	var stats: EnemyStats = load("res://enemies/%s.tres" % parameters[0])
 
 	# act
 	var actual_level = stats.level
@@ -43,7 +43,7 @@ func test_procedural_enemy_levels(parameters = use_parameters([
 
 func test_healing_potion_uses_all_levels_sentinel():
 	# arrange
-	var good: GoodResource = load("res://procedural/items/healing_potion_good.tres")
+	var good: GoodResource = load("res://items/healing_potion_good.tres")
 
 	# act
 	var actual_level = good.level
