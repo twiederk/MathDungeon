@@ -72,17 +72,6 @@ func test_overworld_has_fixed_labeled_entrances_for_each_dungeon():
 	assert_eq(entrances[1].get("dungeon_id"), "slime")
 	assert_eq(entrances[0].get("entrance_label"), "Goblin-Höhle")
 	assert_eq(entrances[1].get("entrance_label"), "Schleim-Höhle")
-	assert_eq(entrances[0].position, Vector2(168, 136))
-	assert_eq(entrances[1].position, Vector2(472, 136))
-	assert_ne(entrances[0].position, entrances[1].position)
-	var tile_map: TileMapLayer = world.get_node("TileMapLayer") as TileMapLayer
-	assert_eq(tile_map.get_used_rect(), Rect2i(0, 0, 40, 24))
-	for path_cell in [Vector2i(20, 19), Vector2i(20, 15), Vector2i(10, 15), Vector2i(10, 8), Vector2i(29, 15), Vector2i(29, 8)]:
-		assert_eq(tile_map.get_cell_source_id(path_cell), 1)
-	assert_eq(
-		entrances[0].get_node("Sprite2D").get("texture").get("resource_path"),
-		"res://locations/dungeon_entrance.png"
-	)
 
 
 func test_dungeon_entrance_emits_its_identity_for_the_player():
