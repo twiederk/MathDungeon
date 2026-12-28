@@ -5,7 +5,7 @@ const DEFAULT_CHARACTER_ID: String = "000"
 const DEFAULT_CHARACTER_NAME: String = "Steve"
 const RPG_CHARACTER_ID: String = "rpg_default"
 const RPG_CHARACTER_NAME: String = "Spieler"
-const RPG_STARTING_WEAPON: WeaponResource = preload("res://procedural/items/weapon_knife.tres")
+const RPG_STARTING_WEAPON: WeaponResource = preload("res://items/weapon_knife.tres")
 
 var current: Character
 

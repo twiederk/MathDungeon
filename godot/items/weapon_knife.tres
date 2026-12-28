@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WeaponResource" format=3 uid="uid://bajcvdtmx1271"]
+
+[ext_resource type="Texture2D" uid="uid://dl4g5lbcejdf3" path="res://items/weapon_knife_atlas_texture.tres" id="1_rxi6j"]
+[ext_resource type="Script" uid="uid://cga2gx46clmmh" path="res://items/weapon_resource.gd" id="2_hexni"]
+
+[resource]
+script = ExtResource("2_hexni")
+damage = 1
+id = "rpg_weapon_knife"
+name = "Messer"
+icon_atlas = ExtResource("1_rxi6j")

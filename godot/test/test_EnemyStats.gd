@@ -43,7 +43,7 @@ func test_procedural_enemy_levels(parameters = use_parameters([
 
 func test_healing_potion_uses_all_levels_sentinel():
 	# arrange
-	var good: GoodResource = load("res://procedural/items/healing_potion_good.tres")
+	var good: GoodResource = load("res://items/healing_potion_good.tres")
 
 	# act
 	var actual_level = good.level

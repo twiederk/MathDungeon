@@ -7,7 +7,7 @@ func test_loot_dropper_creates_each_item_when_all_rolls_succeed():
 	enemy.stats = EnemyStats.new()
 	for index in range(2):
 		var drop := LootDropDefinition.new()
-		drop.item_scene = preload("res://procedural/items/weapon_sword.tscn")
+		drop.item_scene = preload("res://items/weapon_sword.tscn")
 		drop.probability = 1.0
 		enemy.stats.loot_drops.append(drop)
 	var items_root: Node2D = add_child_autofree(Node2D.new())

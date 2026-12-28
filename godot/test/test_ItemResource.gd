@@ -1,6 +1,6 @@
 extends GutTest
 
-const HEALING_POTION: GoodResource = preload("res://procedural/items/healing_potion_good.tres")
+const HEALING_POTION: GoodResource = preload("res://items/healing_potion_good.tres")
 
 
 func test_weapon_level_uses_damage_formula():

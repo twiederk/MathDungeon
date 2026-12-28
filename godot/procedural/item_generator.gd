@@ -2,18 +2,18 @@ class_name ItemGenerator
 extends Generator
 
 
-const ARMOR_LEATHER_SCENE = preload("res://procedural/items/armor_leather.tscn")
-const ARMOR_PADDED_SCENE = preload("res://procedural/items/armor_padded.tscn")
-const ARMOR_CHAIN_SCENE = preload("res://procedural/items/armor_chain.tscn")
-const ARMOR_SCALE_SCENE = preload("res://procedural/items/armor_scale.tscn")
-const ARMOR_PLATE_SCENE = preload("res://procedural/items/armor_plate.tscn")
+const ARMOR_LEATHER_SCENE = preload("res://items/armor_leather.tscn")
+const ARMOR_PADDED_SCENE = preload("res://items/armor_padded.tscn")
+const ARMOR_CHAIN_SCENE = preload("res://items/armor_chain.tscn")
+const ARMOR_SCALE_SCENE = preload("res://items/armor_scale.tscn")
+const ARMOR_PLATE_SCENE = preload("res://items/armor_plate.tscn")
 
-const WEAPON_DAGGER_SCENE = preload("res://procedural/items/weapon_dagger.tscn")
-const WEAPON_SWORD_SCENE = preload("res://procedural/items/weapon_sword.tscn")
-const WEAPON_ICE_SWORD_SCENE = preload("res://procedural/items/weapon_ice_sword.tscn")
-const WEAPON_FIRE_SWORD_SCENE = preload("res://procedural/items/weapon_fire_sword.tscn")
+const WEAPON_DAGGER_SCENE = preload("res://items/weapon_dagger.tscn")
+const WEAPON_SWORD_SCENE = preload("res://items/weapon_sword.tscn")
+const WEAPON_ICE_SWORD_SCENE = preload("res://items/weapon_ice_sword.tscn")
+const WEAPON_FIRE_SWORD_SCENE = preload("res://items/weapon_fire_sword.tscn")
 
-const HEALING_POTION_SCENE = preload("res://procedural/items/healing_potion.tscn")
+const HEALING_POTION_SCENE = preload("res://items/healing_potion.tscn")
 
 const SPAWN_CHANCE_ITEM_EASY = 35
 const SPAWN_CHANCE_ITEM_MEDIUM = 30
