@@ -9,7 +9,6 @@ var loot_droper: LootDropper = LootDropper.new()
 
 @onready var enemies_root: Node = $Enemies
 @onready var items_root: Node = $Items
-@onready var companions_root = $Companions
 @onready var player: Player = $Player
 @onready var map_borders = $MapBorders
 @onready var tile_map_layer: TileMapLayer = $TileMapLayer
@@ -25,7 +24,6 @@ func _ready() -> void:
 	_setup_locations()
 	_setup_limits_and_borders()
 	_setup_character_stats()
-	CompanionSetup.new(companions_root, player).setup()
 	_on_simulation_running_changed(GameSession.is_simulation_running())
 	world_level_title.show_title(_get_world_title())
 
@@ -60,18 +58,12 @@ func _setup_signals() -> void:
 		if child.has_signal("item_picked_up"):
 			_register_item(child as ItemScene)
 
-	for child in companions_root.get_children():
-		if child.has_signal("companion_picked_up"):
-			child.companion_picked_up.connect(_on_companion_picked_up)
-
-
 func _on_simulation_running_changed(running: bool) -> void:
 	var mode := Node.PROCESS_MODE_INHERIT
 	if not running:
 		mode = Node.PROCESS_MODE_DISABLED
 	player.set_deferred("process_mode", mode)
 	enemies_root.set_deferred("process_mode", mode)
-	companions_root.set_deferred("process_mode", mode)
 
 
 func _setup_limits_and_borders() -> void:
@@ -118,13 +110,6 @@ func _register_item(item: ItemScene) -> void:
 
 func _on_item_picked_up(item: ItemScene) -> void:
 	item.execute()
-
-
-func _on_companion_picked_up(companion: Companion) -> void:
-	CharacterManager.current.add_companion(String(companion.get_script().get_global_name()))
-	companion.execute()
-	if player:
-		companion.start_following(player)
 
 
 func _on_player_stats_changed() -> void:

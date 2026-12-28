@@ -38,8 +38,6 @@ entrance_label = "Schleim-Höhle"
 
 [node name="Items" type="Node2D" parent="."]
 
-[node name="Companions" type="Node2D" parent="."]
-
 [node name="Enemies" type="Node2D" parent="."]
 
 [node name="Player" parent="." instance=ExtResource("3_player")]

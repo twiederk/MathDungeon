@@ -77,17 +77,6 @@ func test_equipment_change_notifies_stat_listeners():
 	assert_signal_emitted(character, "armor_changed")
 
 
-func test_companion_change_notifies_damage_listeners():
-	# arrange
-	watch_signals(character)
-
-	# act
-	character.add_companion("Wolf")
-
-	# assert
-	assert_signal_emitted(character, "damage_changed")
-
-
 func test_get_armor_adds_base_armor_and_equipped_armor():
 	# arrange
 	character.base_armor = 1
@@ -111,35 +100,12 @@ func test_get_damage_adds_base_damage_and_equipped_weapon():
 	assert_eq(4, result, "Damage is the sum of base damage and the equipped weapon resource")
 
 
-func test_get_damage_without_companions():
+func test_get_damage_without_weapon():
 	# act
 	var result = character.get_damage()
 
 	# assert
-	assert_eq(1, result, "Damage equals the base damage when nothing is equipped and no companion is owned")
-
-
-func test_get_damage_adds_one_per_wolf():
-	# arrange
-	character.add_companion("Wolf")
-	character.add_companion("Wolf")
-
-	# act
-	var result = character.get_damage()
-
-	# assert
-	assert_eq(3, result, "Each wolf adds one damage on top of the base damage")
-
-
-func test_get_damage_ignores_unknown_companion_types():
-	# arrange
-	character.add_companion("Allay")
-
-	# act
-	var result = character.get_damage()
-
-	# assert
-	assert_eq(1, result, "Unknown companion types contribute no damage")
+	assert_eq(1, result, "Damage equals the base damage when no weapon is equipped")
 
 
 func _weapon(id: String, damage: int) -> WeaponResource:

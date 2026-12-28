@@ -26,9 +26,6 @@ tile_set = ExtResource("2_gsqn5")
 
 [node name="Items" type="Node2D" parent="." unique_id=1926190904]
 
-[node name="Companions" type="Node2D" parent="." unique_id=1789589125]
-scale = Vector2(0.99999994, 0.99999994)
-
 [node name="Enemies" type="Node2D" parent="." unique_id=1957011003]
 scale = Vector2(0.99999994, 0.99999994)
 

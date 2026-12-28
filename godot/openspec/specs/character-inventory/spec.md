@@ -35,12 +35,12 @@ The system SHALL keep hit points within 0 and the maximum (default 5). Taking a 
 - **WHEN** the character is wounded and has a healing potion
 - **THEN** one potion is removed and hit points become the maximum
 
-### Requirement: Damage and armor stats
-The system SHALL compute damage as base damage plus equipped weapon damage plus 1 per Wolf companion, and armor as base armor plus equipped armor value. Changes to equipment or base values emit change signals.
+### Requirement: Damage and armor calculation
+The system SHALL compute damage as base damage plus equipped weapon damage, and armor as base armor plus equipped armor value. Changes to equipment or base values emit change signals.
 
-#### Scenario: Damage with companions
-- **WHEN** a character has base damage 0, a weapon of damage 2 and two wolves
-- **THEN** its damage is 4
+#### Scenario: Damage with weapon
+- **WHEN** a character has base damage 1 and a weapon of damage 2
+- **THEN** its damage is 3
 
 #### Scenario: Armor
 - **WHEN** base armor is 1 and the equipped armor has value 3
@@ -69,7 +69,7 @@ The system SHALL store goods in a list. Healing potions can be added only if the
 - **THEN** the eye count is 2 and inventory change is notified
 
 ### Requirement: Character display
-The system SHALL display the character's name, health bar (width 10 px per hit point plus 2), "Schaden: N", "Rüstung: N", and companion counts ("Wölfe", "Allays") in the character widget. The character sheet (toggled by the character_sheet action, also switching from the quest log) SHALL additionally show weapon and armor rows with icon and "Name (value)" (hidden if nothing is equipped), the goods with quantities ("xN") and companion icons.
+The system SHALL display the character's name, health bar (width 10 px per hit point plus 2), "Schaden: N" and "Rüstung: N" in the character widget. The character sheet (toggled by the character_sheet action, also switching from the quest log) SHALL additionally show weapon and armor rows with icon and "Name (value)" (hidden if nothing is equipped) and the goods with quantities ("xN").
 
 #### Scenario: Toggling the sheet
 - **WHEN** the character_sheet action is pressed while no overlay is shown

@@ -13,7 +13,7 @@ The system SHALL keep character state in memory only. It SHALL NOT read, create,
 - **THEN** it leaves the file unchanged and does not load it
 
 #### Scenario: Character changes during a run
-- **WHEN** health, stats, equipment, goods or companions change
+- **WHEN** health, stats, equipment or goods change
 - **THEN** no character save file is created or modified
 
 ### Requirement: Highscore persistence

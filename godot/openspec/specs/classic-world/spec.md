@@ -6,7 +6,7 @@ Describes the hand-built classic world levels (overworld, nether), their shared 
 ## Requirements
 
 ### Requirement: World level setup
-The system SHALL, on load of a world level, apply the start position, connect enemy/item/companion signals, restrict camera and map borders to the used rectangle of the tile map, show the player stats sheet with hit points, damage and armor, set up companions, and display the level title.
+The system SHALL, on load of a world level, apply the start position, connect enemy and item signals, restrict camera and map borders to the used rectangle of the tile map, show the player stats sheet with hit points, damage and armor, and display the level title.
 
 #### Scenario: Map limits
 - **WHEN** a level loads
@@ -17,14 +17,14 @@ The system SHALL, on load of a world level, apply the start position, connect en
 - **THEN** the stats sheet is refreshed
 
 ### Requirement: Simulation pauses with UI
-The system SHALL disable processing of the player, enemies and companions whenever the session display state is not NONE (quiz dialog, pause menu, quest log, character sheet), and re-enable it when the state returns to NONE.
+The system SHALL disable processing of the player and enemies whenever the session display state is not NONE (quiz dialog, pause menu, quest log, character sheet), and re-enable it when the state returns to NONE.
 
 #### Scenario: Quiz opens
 - **WHEN** the display state changes to QUIZ_DIALOG
-- **THEN** player, enemies and companions stop processing
+- **THEN** player and enemies stop processing
 
-### Requirement: Enemy, item and companion interaction
-The system SHALL open the quiz dialog when an enemy emits an encounter, drop loot at the defeated enemy's position, execute picked-up items, and register a picked-up companion with the character and make it follow the player. Defeating a villager SHALL notify all enemies that implement the villager-defeated handler (iron golems).
+### Requirement: Enemy and item interaction
+The system SHALL open the quiz dialog when an enemy emits an encounter, drop loot at the defeated enemy's position, and execute picked-up items. Defeating a villager SHALL notify all enemies that implement the villager-defeated handler (iron golems).
 
 #### Scenario: Villager defeated
 - **WHEN** an enemy in group "villagers" is defeated

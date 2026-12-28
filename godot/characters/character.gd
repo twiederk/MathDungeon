@@ -2,7 +2,6 @@ class_name Character
 
 
 const HIT_EFFECT_SCENE: PackedScene = preload("res://enemies/hit_effect.tscn")
-const WOLF_DAMAGE: int = 1
 
 signal damage_changed
 signal armor_changed
@@ -11,7 +10,6 @@ signal hit_points_changed
 var id: String
 var display_name: String
 var max_hit_points: int = 5
-var companions: Array[String] = []
 var inventory: Inventory = Inventory.new()
 
 var hit_points: int = 5:
@@ -50,23 +48,7 @@ func _on_inventory_changed() -> void:
 
 
 func get_damage() -> int:
-	return _base_damage + inventory.get_weapon_damage() + get_wolf_count() * WOLF_DAMAGE
-
-
-func get_wolf_count() -> int:
-	return get_companion_count("Wolf")
-
-
-func get_allay_count() -> int:
-	return get_companion_count("Allay")
-
-
-func get_companion_count(companion_type: String) -> int:
-	var count = 0
-	for c_type in companions:
-		if c_type == companion_type:
-			count += 1
-	return count
+	return _base_damage + inventory.get_weapon_damage()
 
 
 func get_armor() -> int:
@@ -112,8 +94,3 @@ func use_healing_potion() -> bool:
 	hit_points = max_hit_points
 	Sound.play(Sound.pickup_potion)
 	return true
-
-
-func add_companion(companion_type: String) -> void:
-	companions.append(companion_type)
-	damage_changed.emit()
