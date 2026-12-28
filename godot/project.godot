@@ -18,10 +18,10 @@ config/windows_native_icon="res://icon.ico"
 
 [autoload]
 
-GameSession="*res://classic/game_session.gd"
-Sound="*res://classic/sound.tscn"
+GameSession="*res://procedural/game_session.gd"
+Sound="*res://procedural/sound.tscn"
 CharacterManager="*uid://p7moau7wdt3x"
-HighscoreManager="*res://classic/highscore_manager.gd"
+HighscoreManager="*res://procedural/highscore_manager.gd"
 AchievementManager="*res://quests/achievement_manager.gd"
 
 [display]

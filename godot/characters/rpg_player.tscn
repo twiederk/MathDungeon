@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cmqwqq8cp3i18"]
 
-[ext_resource type="Script" uid="uid://b2e02geyvvf4l" path="res://classic/player.gd" id="1_onrkg"]
-[ext_resource type="Texture2D" uid="uid://cy6n8f2bgu16m" path="res://procedural/rpg_player.png" id="2_i3pqv"]
+[ext_resource type="Script" uid="uid://b2e02geyvvf4l" path="res://characters/player.gd" id="1_onrkg"]
+[ext_resource type="Texture2D" uid="uid://cy6n8f2bgu16m" path="res://characters/rpg_player.png" id="2_i3pqv"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_onrkg"]
 radius = 5.0
