@@ -3,11 +3,6 @@ extends WorldLevel
 
 
 const PROCEDURAL_WORLD_SCENE := "res://world/proc_gen_world.tscn"
-const TERRAIN_SET_ID: int = 1
-const SAND_TERRAIN_ID: int = 1
-const DIRT_TERRAIN_ID: int = 2
-const MAP_WIDTH: int = 40
-const MAP_HEIGHT: int = 24
 const TILE_SIZE: int = 16
 const PLAYER_START_CELL := Vector2i(20, 19)
 
@@ -15,7 +10,7 @@ const PLAYER_START_CELL := Vector2i(20, 19)
 
 
 func _ready() -> void:
-	_build_overworld()
+	player.position = Vector2(PLAYER_START_CELL.x * TILE_SIZE, PLAYER_START_CELL.y * TILE_SIZE)
 	_connect_entrances()
 	super._ready()
 	_place_player_at_active_entrance()
@@ -26,29 +21,6 @@ func get_dungeon_entrance(dungeon_id: String) -> Area2D:
 		if child is DungeonEntrance and child.dungeon_id == dungeon_id:
 			return child as Area2D
 	return null
-
-
-func _build_overworld() -> void:
-	var ground_cells: Array[Vector2i] = []
-	for y in range(MAP_HEIGHT):
-		for x in range(MAP_WIDTH):
-			ground_cells.append(Vector2i(x, y))
-	tile_map_layer.set_cells_terrain_connect(ground_cells, TERRAIN_SET_ID, SAND_TERRAIN_ID)
-
-	var path_cells: Array[Vector2i] = []
-	for y in range(8, PLAYER_START_CELL.y + 1):
-		path_cells.append(Vector2i(20, y))
-	for x in range(10, 30):
-		path_cells.append(Vector2i(x, 15))
-	for y in range(8, 16):
-		path_cells.append(Vector2i(10, y))
-		path_cells.append(Vector2i(29, y))
-	tile_map_layer.set_cells_terrain_connect(path_cells, TERRAIN_SET_ID, DIRT_TERRAIN_ID)
-
-	player.position = Vector2(
-		PLAYER_START_CELL.x * TILE_SIZE + TILE_SIZE / 2,
-		PLAYER_START_CELL.y * TILE_SIZE + TILE_SIZE / 2
-	)
 
 
 func _connect_entrances() -> void:
