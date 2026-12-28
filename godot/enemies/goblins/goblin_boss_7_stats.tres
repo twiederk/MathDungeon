@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://dii7b067e8iks"]
+
+[ext_resource type="Script" uid="uid://b0c3oqfgm2626" path="res://enemies/enemy_stats.gd" id="1"]
+[ext_resource type="Script" path="res://items/loot_drop_definition.gd" id="1_bfrho"]
+
+[resource]
+script = ExtResource("1")
+name = "Goblin-Fürst"
+level = 7
+category = 1
+max_hit_points = 18
+damage = 5
+armor = 3
+arithmetic = Array[int]([0, 1, 2, 3, 4])
+max_number = 200
+time_limit = 20

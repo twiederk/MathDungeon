@@ -208,7 +208,7 @@ func test_generated_floors_use_the_selected_catalog(parameters = use_parameters(
 	# assert
 	assert_gt(generated.enemies.size(), 0)
 	for enemy in generated.enemies:
-		assert_true(enemy.scene_file_path.begins_with("res://procedural/enemies/%s/" % folder))
+		assert_true(enemy.scene_file_path.begins_with("res://enemies/%s/" % folder))
 	if folder == "slimes" and config.level == 3:
 		var boss: Enemy = generated.enemies.back()
 		assert_eq(boss.stats.category, EnemyStats.Category.BOSS)
@@ -516,7 +516,7 @@ func test_dungeon_catalogs_contain_their_existing_rosters(parameters = use_param
 
 	# assert
 	for scene in scenes:
-		assert_true(scene.resource_path.begins_with("res://procedural/enemies/%s/" % folder))
+		assert_true(scene.resource_path.begins_with("res://enemies/%s/" % folder))
 		var enemy := scene.instantiate() as Enemy
 		if enemy.stats.category == EnemyStats.Category.BOSS:
 			boss_levels.append(enemy.get_level())

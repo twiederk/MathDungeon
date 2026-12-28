@@ -5,16 +5,16 @@ const SPAWN_CHANCE_ENEMY_EASY = 80
 const SPAWN_CHANCE_ENEMY_MEDIUM = 70
 const SPAWN_CHANCE_ENEMY_HARD = 70
 
-const GOBLIN_SCOUT_SCENE = preload("res://procedural/enemies/goblins/goblin_knife.tscn")
-const GOBLIN_SOLDIER_SCENE = preload("res://procedural/enemies/goblins/goblin_dagger.tscn")
-const GOBLIN_GUARD_SCENE = preload("res://procedural/enemies/goblins/goblin_spear.tscn")
-const GOBLIN_GLADIATOR_SCENE = preload("res://procedural/enemies/goblins/goblin_sword_plate_shield.tscn")
-const GOBLIN_RAIDER_SCENE = preload("res://procedural/enemies/goblins/goblin_sword_chain_mail.tscn")
-const GOBLIN_WARLORD_SCENE = preload("res://procedural/enemies/goblins/goblin_ice_sword_chain_mail.tscn")
-const GOBLIN_BOSS_3_SCENE = preload("res://procedural/enemies/goblins/goblin_boss_3.tscn")
-const GOBLIN_BOSS_5_SCENE = preload("res://procedural/enemies/goblins/goblin_boss_5.tscn")
-const GOBLIN_BOSS_7_SCENE = preload("res://procedural/enemies/goblins/goblin_boss_7.tscn")
-const GOBLIN_FIGHTER_SCENE = preload("res://procedural/enemies/goblins/goblin_mace_leather_shield.tscn")
+const GOBLIN_SCOUT_SCENE = preload("res://enemies/goblins/goblin_knife.tscn")
+const GOBLIN_SOLDIER_SCENE = preload("res://enemies/goblins/goblin_dagger.tscn")
+const GOBLIN_GUARD_SCENE = preload("res://enemies/goblins/goblin_spear.tscn")
+const GOBLIN_GLADIATOR_SCENE = preload("res://enemies/goblins/goblin_sword_plate_shield.tscn")
+const GOBLIN_RAIDER_SCENE = preload("res://enemies/goblins/goblin_sword_chain_mail.tscn")
+const GOBLIN_WARLORD_SCENE = preload("res://enemies/goblins/goblin_ice_sword_chain_mail.tscn")
+const GOBLIN_BOSS_3_SCENE = preload("res://enemies/goblins/goblin_boss_3.tscn")
+const GOBLIN_BOSS_5_SCENE = preload("res://enemies/goblins/goblin_boss_5.tscn")
+const GOBLIN_BOSS_7_SCENE = preload("res://enemies/goblins/goblin_boss_7.tscn")
+const GOBLIN_FIGHTER_SCENE = preload("res://enemies/goblins/goblin_mace_leather_shield.tscn")
 const ENEMY_CATALOG: Array[PackedScene] = [
 	GOBLIN_SCOUT_SCENE,
 	GOBLIN_SOLDIER_SCENE,
@@ -28,13 +28,13 @@ const ENEMY_CATALOG: Array[PackedScene] = [
 	GOBLIN_FIGHTER_SCENE,
 ]
 const SLIME_CATALOG: Array[PackedScene] = [
-	preload("res://procedural/enemies/slimes/slime_yellow.tscn"),
-	preload("res://procedural/enemies/slimes/slime_cyan.tscn"),
-	preload("res://procedural/enemies/slimes/slime_magenta.tscn"),
-	preload("res://procedural/enemies/slimes/slime_green.tscn"),
-	preload("res://procedural/enemies/slimes/slime.tscn"),
-	preload("res://procedural/enemies/slimes/slime_red.tscn"),
-	preload("res://procedural/enemies/slimes/slime_boss_3.tscn"),
+	preload("res://enemies/slimes/slime_yellow.tscn"),
+	preload("res://enemies/slimes/slime_cyan.tscn"),
+	preload("res://enemies/slimes/slime_magenta.tscn"),
+	preload("res://enemies/slimes/slime_green.tscn"),
+	preload("res://enemies/slimes/slime.tscn"),
+	preload("res://enemies/slimes/slime_red.tscn"),
+	preload("res://enemies/slimes/slime_boss_3.tscn"),
 ]
 
 

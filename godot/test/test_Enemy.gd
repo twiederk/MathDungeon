@@ -1,7 +1,7 @@
 extends GutTest
 
 
-const ENEMY_SCENE = preload("res://procedural/enemies/slimes/slime.tscn")
+const ENEMY_SCENE = preload("res://enemies/slimes/slime.tscn")
 
 var enemy: Enemy
 

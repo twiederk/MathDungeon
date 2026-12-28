@@ -443,7 +443,7 @@ func test_world_uses_selected_dungeon_catalog_and_planned_boss(selection = use_p
 	)
 	assert_eq(world.stairs_down == null, selection == 1)
 	for enemy in world.enemies_root.get_children():
-		assert_true(enemy.scene_file_path.begins_with("res://procedural/enemies/%s/" % expected_folder))
+		assert_true(enemy.scene_file_path.begins_with("res://enemies/%s/" % expected_folder))
 	assert_eq(session.dungeon.get_floor_enemy_count(3), world.dungeon_floor.enemies.size())
 
 

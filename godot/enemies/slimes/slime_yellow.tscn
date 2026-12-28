@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://qnbwokf6qp0d"]
+
+[ext_resource type="PackedScene" uid="uid://cxsujo1wv250i" path="res://enemies/slimes/slime.tscn" id="1"]
+[ext_resource type="Resource" path="res://enemies/slimes/slime_yellow_stats.tres" id="2"]
+[ext_resource type="Shader" uid="uid://c1p36drg1hitv" path="res://enemies/slimes/slime_color.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yellow"]
+shader = ExtResource("3")
+shader_parameter/target_hue = 0.16666667
+shader_parameter/target_saturation = 0.75
+
+[node name="YellowSlime" unique_id=1195001254 instance=ExtResource("1")]
+stats = ExtResource("2")
+
+[node name="Sprite2D" parent="." index="0" unique_id=361050819]
+material = SubResource("ShaderMaterial_yellow")

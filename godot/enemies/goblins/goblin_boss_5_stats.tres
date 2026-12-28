@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://bwjkqr1ywt35n"]
+
+[ext_resource type="Script" uid="uid://b0c3oqfgm2626" path="res://enemies/enemy_stats.gd" id="1"]
+[ext_resource type="Script" path="res://items/loot_drop_definition.gd" id="1_fxv7s"]
+
+[resource]
+script = ExtResource("1")
+name = "Goblin-Hauptmann"
+level = 5
+category = 1
+max_hit_points = 14
+damage = 3
+armor = 2
+arithmetic = Array[int]([0, 1, 2, 3, 4])
+time_limit = 20
