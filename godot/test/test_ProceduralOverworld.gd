@@ -1,11 +1,11 @@
 extends GutTest
 
 
-const PROCEDURAL_OVERWORLD_SCENE = preload("res://procedural/overworld.tscn")
+const PROCEDURAL_OVERWORLD_SCENE = preload("res://world/overworld.tscn")
 const DUNGEON_ENTRANCE_SCENE = preload("res://locations/dungeon_entrance.tscn")
 const TRANSIENT_SCENE_PATHS := [
-	"res://procedural/proc_gen_world.tscn",
-	"res://procedural/overworld.tscn",
+	"res://world/proc_gen_world.tscn",
+	"res://world/overworld.tscn",
 	"res://gui/start_gui.tscn",
 	"res://gui/name_entry_dialog.tscn",
 	"res://gui/highscore_gui.tscn"
@@ -122,7 +122,7 @@ func test_each_entrance_selects_and_loads_its_matching_dungeon(parameters = use_
 	await _activate_entrance_and_wait(entrance, player)
 
 	# assert
-	assert_eq(get_tree().current_scene.scene_file_path, "res://procedural/proc_gen_world.tscn")
+	assert_eq(get_tree().current_scene.scene_file_path, "res://world/proc_gen_world.tscn")
 	assert_eq(GameSession.procedural_game_session.dungeon.dungeon_id, dungeon_id)
 	assert_eq(GameSession.get_procedural_level(), ProceduralGameSession.FIRST_PROCEDURAL_LEVEL)
 
@@ -196,11 +196,11 @@ func test_goblin_to_slime_to_goblin_round_trip_preserves_run_state():
 	assert_eq(
 		round_trip["scene_paths"],
 		[
-			"res://procedural/proc_gen_world.tscn",
-			"res://procedural/overworld.tscn",
-			"res://procedural/proc_gen_world.tscn",
-			"res://procedural/overworld.tscn",
-			"res://procedural/proc_gen_world.tscn"
+			"res://world/proc_gen_world.tscn",
+			"res://world/overworld.tscn",
+			"res://world/proc_gen_world.tscn",
+			"res://world/overworld.tscn",
+			"res://world/proc_gen_world.tscn"
 		]
 	)
 	assert_ne(round_trip["goblin_seed"], round_trip["slime_seed"])

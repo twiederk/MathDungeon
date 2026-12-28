@@ -19,7 +19,7 @@ func _on_start_generic_button_pressed():
 	if not GameSession.start_procedural_run():
 		return
 	CharacterManager.start_rpg_character()
-	get_tree().change_scene_to_file("res://procedural/overworld.tscn")
+	get_tree().change_scene_to_file("res://world/overworld.tscn")
 
 
 func _on_highscores_button_pressed():

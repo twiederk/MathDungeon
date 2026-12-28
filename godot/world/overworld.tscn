@@ -1,9 +1,9 @@
 [gd_scene load_steps=18 format=3]
 
-[ext_resource type="Script" path="res://procedural/overworld.gd" id="1_script"]
-[ext_resource type="TileSet" path="res://procedural/dungeon_tiles.tres" id="2_tiles"]
+[ext_resource type="Script" path="res://world/overworld.gd" id="1_script"]
+[ext_resource type="TileSet" path="res://world/dungeon_tiles.tres" id="2_tiles"]
 [ext_resource type="PackedScene" path="res://characters/rpg_player.tscn" id="3_player"]
-[ext_resource type="PackedScene" path="res://procedural/map_borders.tscn" id="4_borders"]
+[ext_resource type="PackedScene" path="res://world/map_borders.tscn" id="4_borders"]
 [ext_resource type="PackedScene" path="res://quiz/quiz_dialog.tscn" id="5_quiz"]
 [ext_resource type="PackedScene" path="res://gui/stats_sheet.tscn" id="6_stats"]
 [ext_resource type="PackedScene" path="res://gui/pause_gui.tscn" id="7_pause"]

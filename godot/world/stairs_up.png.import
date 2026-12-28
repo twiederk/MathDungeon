@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bcl7dgn2clg0w"
-path="res://.godot/imported/dungeon_tiles.png-fb3e86e2041c3983112f9b6c0b87c1f2.ctex"
+uid="uid://btrfcnty5fuik"
+path="res://.godot/imported/stairs_up.png-fad44acb0eb44a4eac697d7b688e9bd2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://procedural/dungeon_tiles.png"
-dest_files=["res://.godot/imported/dungeon_tiles.png-fb3e86e2041c3983112f9b6c0b87c1f2.ctex"]
+source_file="res://world/stairs_up.png"
+dest_files=["res://.godot/imported/stairs_up.png-fad44acb0eb44a4eac697d7b688e9bd2.ctex"]
 
 [params]
 

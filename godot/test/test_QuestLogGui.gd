@@ -1,13 +1,13 @@
 extends GutTest
 
 const QUEST_LOG_GUI_SCENE := preload("res://quests/quest_log_gui.tscn")
-const PROCEDURAL_OVERWORLD_SCENE := preload("res://procedural/overworld.tscn")
+const PROCEDURAL_OVERWORLD_SCENE := preload("res://world/overworld.tscn")
 
 
 func after_each():
 	if (
 		get_tree().current_scene != null
-		and get_tree().current_scene.scene_file_path == "res://procedural/overworld.tscn"
+		and get_tree().current_scene.scene_file_path == "res://world/overworld.tscn"
 	):
 		get_tree().current_scene.queue_free()
 		await get_tree().process_frame

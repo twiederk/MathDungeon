@@ -5,10 +5,10 @@ extends WorldLevel
 @export var seed_value: int = 0
 
 
-const PROCEDURAL_WORLD_SCENE_PATH := "res://procedural/proc_gen_world.tscn"
-const PROCEDURAL_OVERWORLD_SCENE_PATH := "res://procedural/overworld.tscn"
-const STAIRS_UP_SCENE: PackedScene = preload("res://procedural/stairs_up.tscn")
-const STAIRS_DOWN_SCENE: PackedScene = preload("res://procedural/stairs_down.tscn")
+const PROCEDURAL_WORLD_SCENE_PATH := "res://world/proc_gen_world.tscn"
+const PROCEDURAL_OVERWORLD_SCENE_PATH := "res://world/overworld.tscn"
+const STAIRS_UP_SCENE: PackedScene = preload("res://world/stairs_up.tscn")
+const STAIRS_DOWN_SCENE: PackedScene = preload("res://world/stairs_down.tscn")
 
 const DUNGEON_ATLAS_ID: int = 1
 const STONE_TERRAIN_ID: int = 0

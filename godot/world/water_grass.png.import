@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://btrfcnty5fuik"
-path="res://.godot/imported/stairs_up.png-862c5b46d009ed6673509dd59b1a60c3.ctex"
+uid="uid://cftjpyi4o3vuk"
+path="res://.godot/imported/water_grass.png-6d442e6480ed815a49c60aadfac21a3b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://procedural/stairs_up.png"
-dest_files=["res://.godot/imported/stairs_up.png-862c5b46d009ed6673509dd59b1a60c3.ctex"]
+source_file="res://world/water_grass.png"
+dest_files=["res://.godot/imported/water_grass.png-6d442e6480ed815a49c60aadfac21a3b.ctex"]
 
 [params]
 

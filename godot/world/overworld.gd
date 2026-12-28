@@ -2,7 +2,7 @@ class_name Overworld
 extends WorldLevel
 
 
-const PROCEDURAL_WORLD_SCENE := "res://procedural/proc_gen_world.tscn"
+const PROCEDURAL_WORLD_SCENE := "res://world/proc_gen_world.tscn"
 const TERRAIN_SET_ID: int = 1
 const SAND_TERRAIN_ID: int = 1
 const DIRT_TERRAIN_ID: int = 2

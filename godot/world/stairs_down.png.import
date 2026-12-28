@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dhoi37d0hjrby"
-path="res://.godot/imported/grass_swamp.png-40d5985752059c69e47e24fab7f61425.ctex"
+uid="uid://bjodfh716glye"
+path="res://.godot/imported/stairs_down.png-d4171f6bb8cee5b01bd9fb3f4fd1642b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://procedural/grass_swamp.png"
-dest_files=["res://.godot/imported/grass_swamp.png-40d5985752059c69e47e24fab7f61425.ctex"]
+source_file="res://world/stairs_down.png"
+dest_files=["res://.godot/imported/stairs_down.png-d4171f6bb8cee5b01bd9fb3f4fd1642b.ctex"]
 
 [params]
 

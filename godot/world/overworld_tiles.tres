@@ -1,7 +1,7 @@
 [gd_resource type="TileSet" format=3 uid="uid://c8xj26wrk3kuf"]
 
-[ext_resource type="Texture2D" uid="uid://cftjpyi4o3vuk" path="res://procedural/water_grass.png" id="1_7ipn1"]
-[ext_resource type="Texture2D" uid="uid://dhoi37d0hjrby" path="res://procedural/grass_swamp.png" id="2_rfsok"]
+[ext_resource type="Texture2D" uid="uid://cftjpyi4o3vuk" path="res://world/water_grass.png" id="1_7ipn1"]
+[ext_resource type="Texture2D" uid="uid://dhoi37d0hjrby" path="res://world/grass_swamp.png" id="2_rfsok"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_otiot"]
 texture = ExtResource("1_7ipn1")

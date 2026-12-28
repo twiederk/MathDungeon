@@ -1,6 +1,6 @@
 extends GutTest
 
-const PROC_GEN_WORLD_SCENE = preload("res://procedural/proc_gen_world.tscn")
+const PROC_GEN_WORLD_SCENE = preload("res://world/proc_gen_world.tscn")
 
 
 class WorldWithoutAutoGeneration:
@@ -914,7 +914,7 @@ func test_first_level_up_stairs_return_to_overworld_without_ending_dungeon_progr
 	await _activate_stairs_and_wait(world, false)
 
 	# assert
-	assert_eq(get_tree().current_scene.scene_file_path, "res://procedural/overworld.tscn")
+	assert_eq(get_tree().current_scene.scene_file_path, "res://world/overworld.tscn")
 	assert_same(GameSession.procedural_game_session.dungeon, selected_dungeon)
 	assert_eq(GameSession.procedural_game_session.procedural_level, ProceduralGameSession.FIRST_PROCEDURAL_LEVEL)
 	var overworld: Node2D = get_tree().current_scene as Node2D
@@ -934,7 +934,7 @@ func test_intermediate_up_stairs_still_load_the_previous_dungeon_floor():
 	await _activate_stairs_and_wait(world, false)
 
 	# assert
-	assert_eq(get_tree().current_scene.scene_file_path, "res://procedural/proc_gen_world.tscn")
+	assert_eq(get_tree().current_scene.scene_file_path, "res://world/proc_gen_world.tscn")
 	assert_eq(GameSession.get_procedural_level(), 1)
 	assert_true(GameSession.is_procedural_spawn_at_end())
 	assert_same(GameSession.procedural_game_session.dungeon, active_dungeon)

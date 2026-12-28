@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://okjoqybh8g2l"]
 
-[ext_resource type="TileSet" uid="uid://c8xj26wrk3kuf" path="res://procedural/overworld_tiles.tres" id="1_yfcqo"]
+[ext_resource type="TileSet" uid="uid://c8xj26wrk3kuf" path="res://world/overworld_tiles.tres" id="1_yfcqo"]
 
 [node name="TileSetTest" type="Node2D" unique_id=1398174523]
 

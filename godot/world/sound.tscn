@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://camg1re80chgu"]
 
-[ext_resource type="Script" uid="uid://cedsdssd23q37" path="res://procedural/sound.gd" id="1_7ywqe"]
+[ext_resource type="Script" uid="uid://cedsdssd23q37" path="res://world/sound.gd" id="1_7ywqe"]
 [ext_resource type="AudioStream" uid="uid://b7gl80xgk3jb" path="res://items/PotionPickUp.ogg" id="2_tdv2v"]
 [ext_resource type="AudioStream" uid="uid://bx0kvguph45ea" path="res://items/SwordPickUp.ogg" id="3_njgaf"]
 [ext_resource type="AudioStream" uid="uid://vknem54cidfh" path="res://items/HelmetPickUp.ogg" id="4_glhti"]
