@@ -11,6 +11,10 @@ const WATER_LEVEL: float = 0.0
 const GRASS_LEVEL: float = 0.2
 const HILLS_LEVEL: float = 0.4
 const MOUNTAINS_LEVEL: float = 0.6
+const WATER_TERRAIN_ID: int = 1
+const GRASS_TERRAIN_ID: int = 0
+const HILLS_TERRAIN_ID: int = 3
+const MOUNTAINS_TERRAIN_ID: int = 4
 
 @export var noise_texture: NoiseTexture2D
 @export var width: int = 64
@@ -67,10 +71,10 @@ func _generate_overworld_terrain(seed_value: int) -> void:
 
 
 func _place_terrain(water_arr: Array[Vector2i], grass_arr: Array[Vector2i], hills_arr: Array[Vector2i], mountains_arr: Array[Vector2i]) -> void:
-	tile_map_layer.set_cells_terrain_connect(water_arr, OVERWORLD_TILESET_ID, 1)
-	tile_map_layer.set_cells_terrain_connect(grass_arr, OVERWORLD_TILESET_ID, 0)
-	tile_map_layer.set_cells_terrain_connect(hills_arr, OVERWORLD_TILESET_ID, 3)
-	tile_map_layer.set_cells_terrain_connect(mountains_arr, OVERWORLD_TILESET_ID, 4)
+	tile_map_layer.set_cells_terrain_connect(water_arr, OVERWORLD_TILESET_ID, WATER_TERRAIN_ID)
+	tile_map_layer.set_cells_terrain_connect(grass_arr, OVERWORLD_TILESET_ID, GRASS_TERRAIN_ID)
+	tile_map_layer.set_cells_terrain_connect(hills_arr, OVERWORLD_TILESET_ID, HILLS_TERRAIN_ID)
+	tile_map_layer.set_cells_terrain_connect(mountains_arr, OVERWORLD_TILESET_ID, MOUNTAINS_TERRAIN_ID)
 
 
 func _place_player() -> void:
