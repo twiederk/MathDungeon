@@ -20,13 +20,11 @@ const MOUNTAINS_LEVEL: float = 0.6
 
 
 func _ready() -> void:
-	player.position = Vector2(PLAYER_START_CELL.x * TILE_SIZE, PLAYER_START_CELL.y * TILE_SIZE)
+	var seed_value = GameSession.get_or_create_world_seed()
+	_generate_overworld_terrain(seed_value)
 	_connect_entrances()
-	if noise_texture != null:
-		var seed_value = GameSession.get_or_create_world_seed()
-		_generate_overworld_terrain(seed_value)
 	super._ready()
-	_place_player_at_active_entrance()
+	_place_player()
 
 
 func get_dungeon_entrance(dungeon_id: String) -> Area2D:
@@ -75,9 +73,10 @@ func _place_terrain(water_arr: Array[Vector2i], grass_arr: Array[Vector2i], hill
 	tile_map_layer.set_cells_terrain_connect(mountains_arr, OVERWORLD_TILESET_ID, 4)
 
 
-func _place_player_at_active_entrance() -> void:
+func _place_player() -> void:
 	var active_dungeon: Dungeon = GameSession.dungeon
 	if active_dungeon == null:
+		player.position = Vector2(PLAYER_START_CELL.x * TILE_SIZE, PLAYER_START_CELL.y * TILE_SIZE)
 		return
 	var entrance := get_dungeon_entrance(active_dungeon.dungeon_id)
 	if entrance == null:
