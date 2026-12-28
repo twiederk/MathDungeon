@@ -7,10 +7,12 @@ const TILE_SIZE: int = 16
 const PLAYER_START_CELL := Vector2i(20, 19)
 
 const OVERWORLD_TILESET_ID: int = 0
+
 const WATER_LEVEL: float = 0.0
 const GRASS_LEVEL: float = 0.2
 const HILLS_LEVEL: float = 0.4
 const MOUNTAINS_LEVEL: float = 0.6
+
 const WATER_TERRAIN_ID: int = 1
 const GRASS_TERRAIN_ID: int = 0
 const HILLS_TERRAIN_ID: int = 3
@@ -58,13 +60,12 @@ func _generate_overworld_terrain(seed_value: int) -> void:
 			var noise_val: float = noise.get_noise_2d(x, y)
 			var tile_pos: Vector2i = Vector2i(x, y)
 			
-			if noise_val <= WATER_LEVEL:
-				water_arr.append(tile_pos)
-			elif noise_val <= GRASS_LEVEL:
-				grass_arr.append(tile_pos)
-			elif noise_val <= HILLS_LEVEL:
+			water_arr.append(tile_pos)
+			if noise_val > WATER_LEVEL:
+				grass_arr.append(tile_pos) 
+			if noise_val > GRASS_LEVEL:
 				hills_arr.append(tile_pos)
-			else:
+			if noise_val > HILLS_LEVEL:
 				mountains_arr.append(tile_pos)
 	
 	_place_terrain(water_arr, grass_arr, hills_arr, mountains_arr)
