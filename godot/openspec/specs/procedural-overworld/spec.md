@@ -6,6 +6,23 @@ Provide a shared overworld where players choose and revisit procedural dungeons 
 
 ## Requirements
 
+### Requirement: Procedurally generated terrain decorates the overworld
+The overworld SHALL display seeded water, grass, hills and mountains across the configured world dimensions, with blended biome boundaries. The terrain SHALL retain the existing noise-based biome layout and SHALL NOT prevent player movement or entrance interaction.
+
+#### Scenario: Terrain fills the configured bounds
+- **WHEN** a procedural overworld is generated
+- **THEN** terrain covers the configured world dimensions
+- **AND** the fixed dungeon entrances remain usable
+
+#### Scenario: Returning to the overworld during a run
+- **WHEN** the player returns to the overworld from a dungeon
+- **THEN** its biome layout matches the layout generated from that run's world seed
+- **AND** the player can interact with the corresponding entrance after leaving and re-entering it
+
+#### Scenario: Distinct seeds
+- **WHEN** overworlds are generated using distinct seeds
+- **THEN** their biome layouts can differ
+
 ### Requirement: Fixed overworld and entrances
 The procedural run SHALL start on a hand-built, traversable overworld containing exactly one fixed goblin dungeon entrance and one fixed slime dungeon entrance. The two entrances SHALL be distinguishable to the player, with any player-visible text in German.
 

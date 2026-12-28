@@ -29,6 +29,8 @@ Prefer classifying positions directly into their final arrays before placement t
 
 Use `set_cell` for cells that can safely use a fixed tile, including suitable water cells. Keep or adapt terrain-connect placement where it is necessary for water-to-grass, grass-to-hills, and hills-to-mountains transitions. Select atlas sources and coordinates from the actual tileset; inspect tile metadata and verify transitions rather than assuming a water tile is interchangeable with every terrain-generated tile.
 
+The tileset's uniform tiles have matching center and all eight peering terrains: water is source 0 at `(10, 1)`, grass is source 0 at `(9, 2)`, hills are source 2 at `(9, 2)`, and mountains are source 3 at `(9, 2)`. These are suitable for biome interiors; transition tiles have mixed peering metadata and need boundary-aware placement.
+
 An all-direct approach is an alternative only if it preserves comparable transitions. Retaining all four existing terrain-connect passes avoids visual changes but does not address the requested refactor.
 
 ### Allow one or multiple layers

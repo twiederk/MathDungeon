@@ -19,6 +19,7 @@ var original_generator: DungeonGenerator
 var original_character: Character
 var original_character_hit_points: int
 var original_score: int
+var original_world_seed: int
 
 
 func before_each() -> void:
@@ -30,6 +31,7 @@ func before_each() -> void:
 	original_character = CharacterManager.current
 	original_character_hit_points = original_character.hit_points
 	original_score = GameSession.score
+	original_world_seed = GameSession.world_seed
 	GameSession.reset_procedural_progression()
 	get_tree().paused = false
 	GameSession.display_state = GameSession.DisplayState.NONE
@@ -50,6 +52,7 @@ func after_each() -> void:
 	GameSession.dungeon_generator = original_generator
 	GameSession.display_state = GameSession.DisplayState.NONE
 	GameSession.score = original_score
+	GameSession.world_seed = original_world_seed
 	CharacterManager.current = original_character
 	original_character.hit_points = original_character_hit_points
 	AchievementManager.reset()
@@ -72,6 +75,153 @@ func test_overworld_has_fixed_labeled_entrances_for_each_dungeon():
 	assert_eq(entrances[1].get("dungeon_id"), "slime")
 	assert_eq(entrances[0].get("entrance_label"), "Goblin-Höhle")
 	assert_eq(entrances[1].get("entrance_label"), "Schleim-Höhle")
+
+
+func test_overworld_terrain_fills_configured_bounds():
+	# arrange
+	var world: Overworld = PROCEDURAL_OVERWORLD_SCENE.instantiate()
+	world.width = 20
+	world.height = 14
+	add_child_autofree(world)
+
+	# act
+	var used_rect := world.tile_map_layer.get_used_rect()
+
+	# assert
+	assert_eq(used_rect, Rect2i(0, 0, 20, 14))
+	assert_eq(world.tile_map_layer.get_used_cells().size(), 20 * 14)
+
+
+func test_overworld_terrain_repeats_biome_layout_for_same_seed():
+	# arrange
+	var world: Overworld = PROCEDURAL_OVERWORLD_SCENE.instantiate()
+	world.width = 32
+	world.height = 24
+	add_child_autofree(world)
+	world._generate_overworld_terrain(4711)
+	var expected := _terrain_layout(world.tile_map_layer, world.width, world.height)
+	world.tile_map_layer.clear()
+
+	# act
+	world._generate_overworld_terrain(4711)
+
+	# assert
+	assert_eq(_terrain_layout(world.tile_map_layer, world.width, world.height), expected)
+
+
+func test_overworld_terrain_threshold_boundaries(parameters = use_parameters([
+	[-0.001, Overworld.WATER_TERRAIN_ID],
+	[0.0, Overworld.WATER_TERRAIN_ID],
+	[0.001, Overworld.GRASS_TERRAIN_ID],
+	[0.2, Overworld.GRASS_TERRAIN_ID],
+	[0.201, Overworld.HILLS_TERRAIN_ID],
+	[0.4, Overworld.HILLS_TERRAIN_ID],
+	[0.401, Overworld.MOUNTAINS_TERRAIN_ID],
+])):
+	# arrange
+	var noise_value: float = parameters[0]
+	var world: Overworld = autofree(PROCEDURAL_OVERWORLD_SCENE.instantiate())
+
+	# act
+	var terrain := world._terrain_for_noise(noise_value)
+
+	# assert
+	assert_eq(terrain, parameters[1])
+
+
+func test_overworld_terrain_arrays_partition_configured_bounds():
+	# arrange
+	var world: Overworld = autofree(PROCEDURAL_OVERWORLD_SCENE.instantiate())
+	world.width = 32
+	world.height = 24
+	var noise := FastNoiseLite.new()
+	noise.seed = 4711
+	noise.frequency = 0.1
+
+	# act
+	var terrain_cells := world._classify_terrain_cells(noise)
+
+	# assert
+	var seen := {}
+	var incorrect: Array[Vector2i] = []
+	for terrain_id in terrain_cells:
+		for position: Vector2i in terrain_cells[terrain_id]:
+			if seen.has(position) or position.x < 0 or position.x >= world.width or position.y < 0 or position.y >= world.height:
+				incorrect.append(position)
+			seen[position] = terrain_id
+			var value := noise.get_noise_2d(position.x, position.y)
+			if terrain_id != world._terrain_for_noise(value):
+				incorrect.append(position)
+	assert_true(incorrect.is_empty(), "Each position must occur once in its noise biome: %s" % [incorrect])
+	assert_eq(seen.size(), world.width * world.height)
+
+
+func test_overworld_terrain_tiles_match_noise_biomes(parameters = use_parameters([
+	[4711],
+	[1234],
+])):
+	# arrange
+	GameSession.world_seed = parameters[0]
+	var world: Overworld = PROCEDURAL_OVERWORLD_SCENE.instantiate()
+	add_child_autofree(world)
+
+	# act
+	var layout := _terrain_layout(world.tile_map_layer, world.width, world.height)
+
+	# assert
+	var mismatches: Array[Vector2i] = []
+	var index := 0
+	for x in range(world.width):
+		for y in range(world.height):
+			var expected := world._terrain_for_noise(world.noise_texture.noise.get_noise_2d(x, y))
+			if layout[index] != expected:
+				mismatches.append(Vector2i(x, y))
+			index += 1
+	assert_true(mismatches.is_empty(), "Rendered terrain must match its biome: %s" % [mismatches])
+
+
+func test_overworld_borders_and_camera_follow_generated_bounds():
+	# arrange
+	var world: Overworld = PROCEDURAL_OVERWORLD_SCENE.instantiate()
+	world.width = 40
+	world.height = 32
+
+	# act
+	add_child_autofree(world)
+
+	# assert
+	var camera: Camera2D = world.player.camera_2d
+	assert_eq(camera.limit_left, 0)
+	assert_eq(camera.limit_top, 0)
+	assert_eq(camera.limit_right, 40 * Overworld.TILE_SIZE)
+	assert_eq(camera.limit_bottom, 32 * Overworld.TILE_SIZE)
+	assert_eq(world.map_borders.north_border.position, Vector2.ZERO)
+	assert_eq(world.map_borders.west_border.position, Vector2.ZERO)
+	assert_eq(world.map_borders.east_border.position, Vector2(40 * Overworld.TILE_SIZE, 0))
+	assert_eq(world.map_borders.south_border.position, Vector2(0, 32 * Overworld.TILE_SIZE))
+
+
+func test_player_can_move_on_generated_overworld():
+	# arrange
+	var world: Overworld = add_child_autofree(PROCEDURAL_OVERWORLD_SCENE.instantiate())
+	var initial_position := world.player.global_position
+	Input.action_press("move_right")
+
+	# act
+	await wait_physics_frames(4)
+
+	# assert
+	Input.action_release("move_right")
+	assert_gt(world.player.global_position.x, initial_position.x)
+
+
+func _terrain_layout(layer: TileMapLayer, width: int, height: int) -> Array[int]:
+	var result: Array[int] = []
+	for x in range(width):
+		for y in range(height):
+			var data := layer.get_cell_tile_data(Vector2i(x, y))
+			result.append(data.terrain if data != null else -1)
+	return result
 
 
 func test_dungeon_entrance_emits_its_identity_for_the_player():
