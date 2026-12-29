@@ -22,7 +22,7 @@ const WATER_TILE := Vector2i(10, 1)
 
 @export var noise_texture: NoiseTexture2D
 @export var width: int = 64
-@export var height: int = 64
+@export var height: int = 48
 
 @onready var locations_root: Node2D = $Locations
 
