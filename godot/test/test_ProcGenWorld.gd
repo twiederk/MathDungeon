@@ -785,11 +785,11 @@ func _set_floor_config(index: int, config: FloorConfig) -> void:
 
 
 func _start_single_boss_dungeon() -> void:
-	var original_generator := GameSession.dungeon_generator
+	var previous_generator := GameSession.dungeon_generator
 	GameSession.dungeon_generator = SingleBossDungeonGenerator.new()
 	GameSession.start_procedural_run()
 	GameSession.select_procedural_dungeon(GameSession.GOBLIN_DUNGEON_ID)
-	GameSession.dungeon_generator = original_generator
+	GameSession.dungeon_generator = previous_generator
 
 
 func _activate_stairs_and_wait(world: ProcGenWorld, goes_down: bool) -> void:
@@ -919,6 +919,7 @@ func test_spawn_stair_activates_after_player_leaves_and_reenters():
 
 func test_first_level_up_stairs_return_to_overworld_without_ending_dungeon_progression():
 	# arrange
+	GameSession.world_seed = 3
 	var selected_dungeon := GameSession.dungeon
 	var world := _create_world_for_generation()
 
@@ -929,8 +930,8 @@ func test_first_level_up_stairs_return_to_overworld_without_ending_dungeon_progr
 	assert_eq(get_tree().current_scene.scene_file_path, "res://world/overworld.tscn")
 	assert_same(GameSession.dungeon, selected_dungeon)
 	assert_eq(GameSession.procedural_level, GameSession.FIRST_PROCEDURAL_LEVEL)
-	var overworld: Node2D = get_tree().current_scene as Node2D
-	var arrival: Node2D = overworld.get_node("Locations/GoblinEntrance") as Node2D
+	var overworld := get_tree().current_scene as Overworld
+	var arrival := overworld.get_dungeon_entrance(GameSession.GOBLIN_DUNGEON_ID)
 	assert_true(arrival.get("_ignore_player_until_exit"))
 	overworld.queue_free()
 	await wait_process_frames(1)

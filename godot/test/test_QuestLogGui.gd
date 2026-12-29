@@ -101,6 +101,7 @@ func _start_goblin_run() -> void:
 
 func _open_overworld(select_dungeon: bool) -> QuestLogGui:
 	GameSession.start_procedural_run()
+	GameSession.world_seed = 3
 	if select_dungeon:
 		GameSession.select_procedural_dungeon(GameSession.GOBLIN_DUNGEON_ID)
 	get_tree().change_scene_to_packed(PROCEDURAL_OVERWORLD_SCENE)
