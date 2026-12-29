@@ -19,6 +19,25 @@ The overworld SHALL display seeded water, grass, hills and mountains across the 
 - **WHEN** overworlds are generated using distinct seeds
 - **THEN** their biome layouts can differ
 
+#### Scenario: Terrain generates on procedural run start
+- **WHEN** the player starts a procedural run
+- **THEN** the overworld terrain is procedurally generated across the configured world dimensions
+- **AND** available dungeon entrances are placed on their required terrain
+- **AND** the terrain does not interfere with player movement or entrance interaction
+
+#### Scenario: World dimensions are configurable via exports
+- **WHEN** the developer opens the Overworld scene in the editor
+- **THEN** `width` and `height` are visible and editable @export properties
+- **AND** changing these values affects terrain generation bounds on the next run
+
+#### Scenario: Same seed produces consistent terrain
+- **WHEN** starting two procedural runs with the same seed value
+- **THEN** both runs generate identical overworld terrain layouts across the full world dimensions
+
+#### Scenario: Different seed produces different terrain
+- **WHEN** starting procedural runs with different seed values
+- **THEN** each run's terrain layout is different
+
 ### Requirement: Fixed overworld and entrances
 The procedural run SHALL start on a traversable overworld with a seed-selected grass start and, when suitable terrain is available, one entrance for each of the goblin and slime dungeons. The two entrances SHALL be distinguishable to the player, with any player-visible text in German.
 
@@ -45,10 +64,10 @@ The procedural run SHALL start on a traversable overworld with a seed-selected g
 
 #### Scenario: A dungeon's required terrain is absent
 - **WHEN** no mountain cells or no hills cells are available
-- **THEN** the corresponding goblin or slime dungeon entrance is not placed or interactable
+- **THEN** the corresponding goblin or slime dungeon entrance is not created
 - **AND** any dungeon with suitable terrain is placed normally
 
 #### Scenario: Grass is absent
 - **WHEN** no grass cells are available
 - **THEN** the system reports an error
-- **AND** neither the player nor dungeon entrances are placed or interactable at default scene positions
+- **AND** no dungeon entrances are created and the player is not placed or interactable at the default scene position
