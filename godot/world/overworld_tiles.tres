@@ -253,6 +253,7 @@ texture = ExtResource("1_7ipn1")
 10:1/0 = 0
 10:1/0/terrain_set = 0
 10:1/0/terrain = 1
+10:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 10:1/0/terrains_peering_bit/right_side = 1
 10:1/0/terrains_peering_bit/bottom_right_corner = 1
 10:1/0/terrains_peering_bit/bottom_side = 1
@@ -2624,6 +2625,7 @@ texture = ExtResource("5_ys66v")
 11:3/0/terrains_peering_bit/top_right_corner = 0
 
 [resource]
+physics_layer_0/collision_layer = 2
 terrain_set_0/mode = 0
 terrain_set_0/terrain_0/name = "Grass"
 terrain_set_0/terrain_0/color = Color(0.56290126, 0.17237142, 0.6573312, 1)
