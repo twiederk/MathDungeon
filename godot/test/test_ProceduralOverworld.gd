@@ -129,6 +129,23 @@ func test_overworld_terrain_threshold_boundaries(parameters = use_parameters([
 	assert_eq(terrain, parameters[1])
 
 
+func test_overworld_terrain_arrays_contain_one_cell_per_overworld_cell():
+	# arrange
+	var world: Overworld = autofree(PROCEDURAL_OVERWORLD_SCENE.instantiate())
+	var noise := FastNoiseLite.new()
+	noise.seed = 4711
+
+	# act
+	var terrain_cells := world._classify_terrain_cells(noise)
+
+	# assert
+	var cell_count := 0
+	for cells in terrain_cells.values():
+		cell_count += cells.size()
+
+	assert_eq(cell_count, world.width * world.height)
+
+
 func test_overworld_terrain_arrays_partition_configured_bounds():
 	# arrange
 	var world: Overworld = autofree(PROCEDURAL_OVERWORLD_SCENE.instantiate())
