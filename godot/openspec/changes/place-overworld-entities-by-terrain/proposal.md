@@ -10,7 +10,7 @@ The overworld's player start and dungeon entrances currently use fixed positions
 - Place the goblin entrance on the closest mountain cell and the slime entrance on the closest hills cell, using Manhattan distance from the initial player start.
 - Remove the two prepared entrance nodes from the overworld scene and dynamically create available entrances under its `Locations` node.
 - Keep positions stable when the overworld is recreated; returning players still arrive at their dungeon's entrance.
-- Skip an entrance whose required terrain is absent. Report an error and do not place the player or dungeons when grass is absent.
+- Skip an entrance whose required terrain is absent. Report an error and return to the start menu when grass is absent.
 - Extract the no-active-dungeon decision into a meaningfully named method.
 
 Out of scope: terrain generation rules, pathfinding or reachability guarantees, new dungeons, and new player-visible text.

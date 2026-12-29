@@ -3,8 +3,9 @@ extends WorldLevel
 
 
 const PROCEDURAL_WORLD_SCENE := "res://world/proc_gen_world.tscn"
+const START_MENU_SCENE := "res://gui/start_gui.tscn"
+const DUNGEON_ENTRANCE_SCENE := preload("res://locations/dungeon_entrance.tscn")
 const TILE_SIZE: int = 16
-const PLAYER_START_CELL := Vector2i(20, 19)
 
 const OVERWORLD_TILESET_ID: int = 0
 
@@ -24,15 +25,20 @@ const WATER_TILE := Vector2i(10, 1)
 @export var width: int = 64
 @export var height: int = 48
 
+var water_arr: Array[Vector2i] = []
+var grass_arr: Array[Vector2i] = []
+var hills_arr: Array[Vector2i] = []
+var mountains_arr: Array[Vector2i] = []
+var starting_position: Vector2i
+var _generated_entrances: Array[DungeonEntrance] = []
+
 @onready var locations_root: Node2D = $Locations
 
 
 func _ready() -> void:
 	var seed_value = GameSession.get_or_create_world_seed()
 	_generate_overworld_terrain(seed_value)
-	_connect_entrances()
 	super._ready()
-	_place_player()
 
 
 func get_dungeon_entrance(dungeon_id: String) -> Area2D:
@@ -42,24 +48,21 @@ func get_dungeon_entrance(dungeon_id: String) -> Area2D:
 	return null
 
 
-func _connect_entrances() -> void:
-	for child in locations_root.get_children():
-		if child is DungeonEntrance:
-			child.connect("dungeon_entered", _on_dungeon_entered)
-
-
 func _generate_overworld_terrain(seed_value: int) -> void:
 	var noise: Noise = noise_texture.noise
 	noise.seed = seed_value
-	var terrain_cells := _classify_terrain_cells(noise)
-	_place_terrain(terrain_cells)
+	_classify_terrain_cells(noise)
+	_place_terrain()
+	if is_node_ready():
+		_setup_limits_and_borders()
+	_place_overworld_entities(seed_value)
 
 
-func _classify_terrain_cells(noise: Noise) -> Dictionary:
-	var water_arr: Array[Vector2i] = []
-	var grass_arr: Array[Vector2i] = []
-	var hills_arr: Array[Vector2i] = []
-	var mountains_arr: Array[Vector2i] = []
+func _classify_terrain_cells(noise: Noise) -> void:
+	water_arr.clear()
+	grass_arr.clear()
+	hills_arr.clear()
+	mountains_arr.clear()
 
 	for x in range(width):
 		for y in range(height):
@@ -75,13 +78,6 @@ func _classify_terrain_cells(noise: Noise) -> Dictionary:
 				WATER_TERRAIN_ID:
 					water_arr.append(tile_pos)
 
-	return {
-		WATER_TERRAIN_ID: water_arr,
-		GRASS_TERRAIN_ID: grass_arr,
-		HILLS_TERRAIN_ID: hills_arr,
-		MOUNTAINS_TERRAIN_ID: mountains_arr,
-	}
-
 
 func _terrain_for_noise(noise_val: float) -> int:
 	if noise_val > HILLS_LEVEL:
@@ -93,23 +89,97 @@ func _terrain_for_noise(noise_val: float) -> int:
 	return WATER_TERRAIN_ID
 
 
-func _place_terrain(terrain_cells: Dictionary) -> void:
+func _place_terrain() -> void:
+	tile_map_layer.clear()
 	for x in range(width):
 		for y in range(height):
 			tile_map_layer.set_cell(Vector2i(x, y), OVERWORLD_TILESET_ID, WATER_TILE)
-	tile_map_layer.set_cells_terrain_connect(terrain_cells[GRASS_TERRAIN_ID], OVERWORLD_TILESET_ID, GRASS_TERRAIN_ID)
-	tile_map_layer.set_cells_terrain_connect(terrain_cells[HILLS_TERRAIN_ID], OVERWORLD_TILESET_ID, HILLS_TERRAIN_ID)
-	tile_map_layer.set_cells_terrain_connect(terrain_cells[MOUNTAINS_TERRAIN_ID], OVERWORLD_TILESET_ID, MOUNTAINS_TERRAIN_ID)
+	tile_map_layer.set_cells_terrain_connect(grass_arr, OVERWORLD_TILESET_ID, GRASS_TERRAIN_ID)
+	tile_map_layer.set_cells_terrain_connect(hills_arr, OVERWORLD_TILESET_ID, HILLS_TERRAIN_ID)
+	tile_map_layer.set_cells_terrain_connect(mountains_arr, OVERWORLD_TILESET_ID, MOUNTAINS_TERRAIN_ID)
+
+
+func _place_overworld_entities(seed_value: int) -> void:
+	_clear_generated_entrances()
+
+	if _is_player_unplaceable():
+		_handle_unplaceable_player()
+		return
+
+	starting_position = _select_starting_position(seed_value)
+	_create_dungeon_entrance(GameSession.GOBLIN_DUNGEON_ID, "Goblin-Höhle", mountains_arr)
+	_create_dungeon_entrance(GameSession.SLIME_DUNGEON_ID, "Schleim-Höhle", hills_arr)
+	_place_player()
+
+
+func _select_starting_position(seed_value: int) -> Vector2i:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	return grass_arr[rng.randi_range(0, grass_arr.size() - 1)]
+
+
+func _is_player_unplaceable() -> bool:
+	return grass_arr.is_empty()
+
+
+func _handle_unplaceable_player() -> void:
+	push_error("Cannot place the player: overworld has no grass cells.")
+	get_tree().call_deferred("change_scene_to_file", START_MENU_SCENE)
+
+
+func _clear_generated_entrances() -> void:
+	for entrance in _generated_entrances:
+		locations_root.remove_child(entrance)
+		entrance.queue_free()
+	_generated_entrances.clear()
+
+
+func _create_dungeon_entrance(dungeon_id: String, entrance_label: String, cells: Array[Vector2i]) -> void:
+	if cells.is_empty():
+		return
+	var closest := _find_closest_cell(cells)
+	var entrance := _instantiate_dungeon_entrance(dungeon_id, entrance_label, closest)
+	locations_root.add_child(entrance)
+	_generated_entrances.append(entrance)
+
+
+func _instantiate_dungeon_entrance(dungeon_id: String, entrance_label: String, cell: Vector2i) -> DungeonEntrance:
+	var entrance: DungeonEntrance = DUNGEON_ENTRANCE_SCENE.instantiate()
+	entrance.dungeon_id = dungeon_id
+	entrance.entrance_label = entrance_label
+	entrance.dungeon_entered.connect(_on_dungeon_entered)
+	entrance.global_position = tile_map_layer.to_global(tile_map_layer.map_to_local(cell))
+	return entrance
+
+
+func _find_closest_cell(cells: Array[Vector2i]) -> Vector2i:
+	var closest := cells[0]
+	var min_distance := _manhattan_distance(closest, starting_position)
+	for cell in cells:
+		var distance := _manhattan_distance(cell, starting_position)
+		if distance < min_distance:
+			closest = cell
+			min_distance = distance
+	return closest
+
+
+func _manhattan_distance(cell_a: Vector2i, cell_b: Vector2i) -> int:
+	return absi(cell_a.x - cell_b.x) + absi(cell_a.y - cell_b.y)
+
+
+func _is_starting_overworld() -> bool:
+	return GameSession.dungeon == null
 
 
 func _place_player() -> void:
-	var active_dungeon: Dungeon = GameSession.dungeon
-	if active_dungeon == null:
-		player.position = Vector2(PLAYER_START_CELL.x * TILE_SIZE, PLAYER_START_CELL.y * TILE_SIZE)
+	if _is_starting_overworld():
+		player.global_position = tile_map_layer.to_global(tile_map_layer.map_to_local(starting_position))
 		return
+	var active_dungeon: Dungeon = GameSession.dungeon
 	var entrance := get_dungeon_entrance(active_dungeon.dungeon_id)
 	if entrance == null:
 		push_error("No overworld entrance exists for dungeon '%s'." % active_dungeon.dungeon_id)
+		get_tree().call_deferred("change_scene_to_file", START_MENU_SCENE)
 		return
 	entrance.call("place_player", player)
 

@@ -70,4 +70,4 @@ The procedural run SHALL start on a traversable overworld with a seed-selected g
 #### Scenario: Grass is absent
 - **WHEN** no grass cells are available
 - **THEN** the system reports an error
-- **AND** no dungeon entrances are created and the player is not placed or interactable at the default scene position
+- **AND** no dungeon entrances are created and the game returns to the start menu
