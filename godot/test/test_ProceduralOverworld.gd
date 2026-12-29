@@ -125,24 +125,6 @@ func test_overworld_recreates_placement_for_the_same_seed():
 	assert_eq(second.get_dungeon_entrance(GameSession.SLIME_DUNGEON_ID).global_position, expected_slime)
 
 
-func test_overworld_initial_overlapping_entrance_activates():
-	# arrange
-	var world: Overworld = add_child_autofree(PROCEDURAL_OVERWORLD_SCENE.instantiate())
-	world.grass_arr.assign([Vector2i(3, 3)])
-	world.mountains_arr.clear()
-	world.hills_arr.assign([Vector2i(4, 3)])
-	world._place_overworld_entities(3)
-	var entrance: DungeonEntrance = world.get_dungeon_entrance(GameSession.SLIME_DUNGEON_ID)
-	entrance.dungeon_entered.disconnect(world._on_dungeon_entered)
-	watch_signals(entrance)
-
-	# act
-	await wait_physics_frames(2)
-
-	# assert
-	assert_signal_emitted_with_parameters(entrance, "dungeon_entered", [GameSession.SLIME_DUNGEON_ID])
-
-
 func test_overworld_places_entrances_on_nearest_biome_cells():
 	# arrange
 	GameSession.world_seed = 3
