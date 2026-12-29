@@ -7,12 +7,12 @@ Provide a shared overworld where players choose and revisit procedural dungeons 
 ## Requirements
 
 ### Requirement: Procedurally generated terrain decorates the overworld
-The overworld's static layout and dungeon entrances are now decorated with procedurally generated terrain (water, grass, hills, mountains) that varies per run based on a seed. The terrain is painted using Perlin noise and auto-blends at biome boundaries. World dimensions are fixed at 256×192 tiles and explicitly declared as editable exports.
+The overworld SHALL display seeded water, grass, hills and mountains across the configured world dimensions, with blended biome boundaries. The terrain SHALL retain the existing noise-based biome layout and SHALL NOT prevent player movement or entrance interaction.
 
 #### Scenario: Terrain fills the configured bounds
 - **WHEN** a procedural overworld is generated
 - **THEN** terrain covers the configured world dimensions
-- **AND** the fixed dungeon entrances remain usable
+- **AND** each placed dungeon entrance remains usable
 
 #### Scenario: Returning to the overworld during a run
 - **WHEN** the player returns to the overworld from a dungeon
@@ -25,13 +25,13 @@ The overworld's static layout and dungeon entrances are now decorated with proce
 
 #### Scenario: Terrain generates on procedural run start
 - **WHEN** the player starts a procedural run
-- **THEN** the overworld terrain is procedurally generated across all 256×192 tiles
-- **AND** dungeon entrances remain at their fixed locations
+- **THEN** the overworld terrain is procedurally generated across the configured world dimensions
+- **AND** available dungeon entrances are placed on their required terrain
 - **AND** the terrain does not interfere with player movement or entrance interaction
 
 #### Scenario: World dimensions are configurable via exports
 - **WHEN** the developer opens the Overworld scene in the editor
-- **THEN** `width` (256) and `height` (192) are visible and editable @export properties
+- **THEN** `width` and `height` are visible and editable @export properties
 - **AND** changing these values affects terrain generation bounds on the next run
 
 #### Scenario: Same seed produces consistent terrain
@@ -43,12 +43,38 @@ The overworld's static layout and dungeon entrances are now decorated with proce
 - **THEN** each run's terrain layout is different
 
 ### Requirement: Fixed overworld and entrances
-The procedural run SHALL start on a hand-built, traversable overworld containing exactly one fixed goblin dungeon entrance and one fixed slime dungeon entrance. The two entrances SHALL be distinguishable to the player, with any player-visible text in German.
+The procedural run SHALL start on a traversable overworld with a seed-selected grass start and, when suitable terrain is available, one entrance for each of the goblin and slime dungeons. The two entrances SHALL be distinguishable to the player, with any player-visible text in German.
 
 #### Scenario: Procedural run starts
-- **WHEN** the player starts a procedural run
-- **THEN** the player appears on the overworld and can reach both entrances
-- **AND** each entrance identifies its dungeon
+- **WHEN** the player starts a procedural run with grass, mountain and hills cells available
+- **THEN** the player appears on a randomly selected grass cell
+- **AND** the goblin entrance is on a mountain cell and the slime entrance is on a hills cell
+- **AND** each entrance identifies its dungeon and can be reached
+
+#### Scenario: Entrances are nearest to the start
+- **WHEN** a dungeon entrance is placed
+- **THEN** its cell has the minimum Manhattan distance from the initial player start among all cells of its required terrain
+- **AND** tied candidates are resolved consistently for the same terrain layout
+
+#### Scenario: Recreating the overworld
+- **WHEN** the overworld is recreated with the same world seed and dimensions
+- **THEN** the initial grass start and each available entrance occupy the same cells as before
+- **AND** a player returning from a dungeon appears at that dungeon's entrance instead of the initial grass start
+
+#### Scenario: An entrance overlaps the player on initial placement
+- **WHEN** the player's initial position overlaps a placed entrance
+- **THEN** the entrance retains its existing immediate activation behavior
+- **AND** overlapping entrances use existing signal handling without a new priority rule
+
+#### Scenario: A dungeon's required terrain is absent
+- **WHEN** no mountain cells or no hills cells are available
+- **THEN** the corresponding goblin or slime dungeon entrance is not created
+- **AND** any dungeon with suitable terrain is placed normally
+
+#### Scenario: Grass is absent
+- **WHEN** no grass cells are available
+- **THEN** the system reports an error
+- **AND** no dungeon entrances are created and the game returns to the start menu
 
 ### Requirement: Entering a dungeon
 Walking into an entrance SHALL select its corresponding dungeon and enter its first floor. Entering SHALL preserve the current run's character, score, timer, and previously recorded dungeon progress.
