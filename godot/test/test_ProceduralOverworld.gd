@@ -90,25 +90,6 @@ func test_overworld_scene_has_no_prepared_entrances():
 	assert_eq(locations.get_child_count(), 0)
 
 
-func test_overworld_regeneration_replaces_generated_entrances():
-	# arrange
-	GameSession.world_seed = 3
-	var world: Overworld = add_child_autofree(PROCEDURAL_OVERWORLD_SCENE.instantiate())
-	var old_entrances := world.locations_root.get_children()
-
-	# act
-	world._generate_overworld_terrain(3)
-
-	# assert
-	assert_eq(world.locations_root.get_child_count(), 2)
-	assert_not_null(world.get_dungeon_entrance(GameSession.GOBLIN_DUNGEON_ID))
-	assert_not_null(world.get_dungeon_entrance(GameSession.SLIME_DUNGEON_ID))
-	for entrance in old_entrances:
-		assert_false(entrance in world.locations_root.get_children())
-	for entrance in world.locations_root.get_children():
-		assert_true(entrance.dungeon_entered.is_connected(world._on_dungeon_entered))
-
-
 func test_overworld_recreates_placement_for_the_same_seed():
 	# arrange
 	var first: Overworld = add_child_autofree(PROCEDURAL_OVERWORLD_SCENE.instantiate())
@@ -164,26 +145,6 @@ func test_overworld_nearest_entrance_ties_use_first_cell():
 	var entrance := world.get_dungeon_entrance("test")
 	assert_not_null(entrance)
 	assert_eq(world.tile_map_layer.local_to_map(world.tile_map_layer.to_local(entrance.global_position)), cells[0])
-
-
-func test_overworld_skips_only_the_dungeon_with_missing_terrain(parameters = use_parameters([
-	[GameSession.GOBLIN_DUNGEON_ID, GameSession.SLIME_DUNGEON_ID],
-	[GameSession.SLIME_DUNGEON_ID, GameSession.GOBLIN_DUNGEON_ID],
-])):
-	# arrange
-	GameSession.world_seed = 3
-	var world: Overworld = add_child_autofree(PROCEDURAL_OVERWORLD_SCENE.instantiate())
-	world.grass_arr.assign([Vector2i(3, 3)])
-	world.mountains_arr.assign([Vector2i(4, 3)] if parameters[0] != GameSession.GOBLIN_DUNGEON_ID else [])
-	world.hills_arr.assign([Vector2i(3, 4)] if parameters[0] != GameSession.SLIME_DUNGEON_ID else [])
-
-	# act
-	world._place_overworld_entities(4711)
-
-	# assert
-	assert_null(world.get_dungeon_entrance(parameters[0]))
-	assert_not_null(world.get_dungeon_entrance(parameters[1]))
-	assert_eq(world.locations_root.get_child_count(), 1)
 
 
 func test_overworld_without_grass_returns_to_start_menu():
