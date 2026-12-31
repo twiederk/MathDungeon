@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" uid="uid://c31qii77p2dbe" path="res://gui/world_level_title.tscn" id="16_title"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_overworld"]
+fractal_type = 2
 
 [sub_resource type="NoiseTexture2D" id="NoiseTexture2D_overworld"]
 noise = SubResource("FastNoiseLite_overworld")
