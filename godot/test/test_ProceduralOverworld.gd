@@ -116,6 +116,7 @@ func test_overworld_places_entrances_on_nearest_biome_cells():
 
 	# assert
 	assert_true(start in world.grass_arr)
+	var previous_entrances: Array[Vector2i] = []
 	for pair in [
 		[GameSession.GOBLIN_DUNGEON_ID, world.mountains_arr],
 		[GameSession.SLIME_DUNGEON_ID, world.hills_arr],
@@ -127,16 +128,27 @@ func test_overworld_places_entrances_on_nearest_biome_cells():
 		var actual := world.tile_map_layer.local_to_map(world.tile_map_layer.to_local(entrance.global_position))
 		assert_true(actual in pair[1])
 		var actual_distance := absi(actual.x - start.x) + absi(actual.y - start.y)
+		assert_gte(actual_distance, 5)
+		for previous in previous_entrances:
+			assert_gte(absi(actual.x - previous.x) + absi(actual.y - previous.y), 5)
 		for cell: Vector2i in pair[1]:
-			assert_gte(absi(cell.x - start.x) + absi(cell.y - start.y), actual_distance)
+			var distance := absi(cell.x - start.x) + absi(cell.y - start.y)
+			var eligible := distance >= 5
+			for previous in previous_entrances:
+				if absi(cell.x - previous.x) + absi(cell.y - previous.y) < 5:
+					eligible = false
+			if eligible:
+				assert_gte(distance, actual_distance)
+		previous_entrances.append(actual)
 
 
-func test_overworld_nearest_entrance_ties_use_first_cell():
+func test_overworld_entrance_uses_inclusive_manhattan_distance():
 	# arrange
-	GameSession.world_seed = 3
 	var world: Overworld = add_child_autofree(PROCEDURAL_OVERWORLD_SCENE.instantiate())
+	world._clear_generated_entrances()
+	await wait_process_frames(1)
 	world.starting_position = Vector2i(6, 6)
-	var cells: Array[Vector2i] = [Vector2i(7, 6), Vector2i(5, 6), Vector2i(6, 9)]
+	var cells: Array[Vector2i] = [Vector2i(10, 6), Vector2i(9, 8), Vector2i(12, 6)]
 
 	# act
 	world._create_dungeon_entrance("test", "Test", cells)
@@ -144,7 +156,100 @@ func test_overworld_nearest_entrance_ties_use_first_cell():
 	# assert
 	var entrance := world.get_dungeon_entrance("test")
 	assert_not_null(entrance)
-	assert_eq(world.tile_map_layer.local_to_map(world.tile_map_layer.to_local(entrance.global_position)), cells[0])
+	if entrance != null:
+		assert_eq(world.tile_map_layer.local_to_map(world.tile_map_layer.to_local(entrance.global_position)), cells[1])
+
+
+func test_overworld_nearest_entrance_ties_use_first_cell():
+	# arrange
+	GameSession.world_seed = 3
+	var world: Overworld = add_child_autofree(PROCEDURAL_OVERWORLD_SCENE.instantiate())
+	world._clear_generated_entrances()
+	await wait_process_frames(1)
+	world.starting_position = Vector2i(6, 6)
+	var cells: Array[Vector2i] = [Vector2i(11, 6), Vector2i(1, 6), Vector2i(6, 12)]
+
+	# act
+	world._create_dungeon_entrance("test", "Test", cells)
+
+	# assert
+	var entrance := world.get_dungeon_entrance("test")
+	assert_not_null(entrance)
+	if entrance != null:
+		assert_eq(world.tile_map_layer.local_to_map(world.tile_map_layer.to_local(entrance.global_position)), cells[0])
+
+
+func test_overworld_entrances_use_inclusive_distance_from_previous_entrance():
+	# arrange
+	var world: Overworld = add_child_autofree(PROCEDURAL_OVERWORLD_SCENE.instantiate())
+	world._clear_generated_entrances()
+	await wait_process_frames(1)
+	world.grass_arr.assign([Vector2i(10, 10)])
+	world.mountains_arr.assign([Vector2i(15, 10)])
+	world.hills_arr.assign([Vector2i(19, 10), Vector2i(15, 15), Vector2i(16, 15)])
+
+	# act
+	world._place_overworld_entities(3)
+
+	# assert
+	var goblin := world.get_dungeon_entrance(GameSession.GOBLIN_DUNGEON_ID)
+	var slime := world.get_dungeon_entrance(GameSession.SLIME_DUNGEON_ID)
+	assert_not_null(goblin)
+	assert_not_null(slime)
+	if goblin != null and slime != null:
+		assert_eq(world.tile_map_layer.local_to_map(world.tile_map_layer.to_local(goblin.global_position)), Vector2i(15, 10))
+		assert_eq(world.tile_map_layer.local_to_map(world.tile_map_layer.to_local(slime.global_position)), Vector2i(15, 15))
+
+
+func test_overworld_omits_entrance_too_close_to_previous_entrance():
+	# arrange
+	var world: Overworld = add_child_autofree(PROCEDURAL_OVERWORLD_SCENE.instantiate())
+	world._clear_generated_entrances()
+	await wait_process_frames(1)
+	world.grass_arr.assign([Vector2i(10, 10)])
+	world.mountains_arr.assign([Vector2i(15, 10)])
+	world.hills_arr.assign([Vector2i(19, 10)])
+
+	# act
+	world._place_overworld_entities(3)
+
+	# assert
+	assert_push_warning("Cannot place dungeon entrance 'slime'")
+	assert_not_null(world.get_dungeon_entrance(GameSession.GOBLIN_DUNGEON_ID))
+	assert_null(world.get_dungeon_entrance(GameSession.SLIME_DUNGEON_ID))
+
+
+func test_overworld_omits_only_dungeon_without_eligible_cells(parameters = use_parameters([
+	[GameSession.GOBLIN_DUNGEON_ID, false],
+	[GameSession.GOBLIN_DUNGEON_ID, true],
+	[GameSession.SLIME_DUNGEON_ID, false],
+	[GameSession.SLIME_DUNGEON_ID, true],
+])):
+	# arrange
+	var unavailable_id: String = parameters[0]
+	var empty_terrain: bool = parameters[1]
+	var available_id := GameSession.SLIME_DUNGEON_ID if unavailable_id == GameSession.GOBLIN_DUNGEON_ID else GameSession.GOBLIN_DUNGEON_ID
+	var world: Overworld = add_child_autofree(PROCEDURAL_OVERWORLD_SCENE.instantiate())
+	world._clear_generated_entrances()
+	await wait_process_frames(1)
+	world.grass_arr.assign([Vector2i(10, 10)])
+	var unavailable_cells: Array[Vector2i] = []
+	if not empty_terrain:
+		unavailable_cells.assign([Vector2i(14, 10), Vector2i(12, 12)])
+	var available_cells: Array[Vector2i] = [Vector2i(13, 12)]
+	world.mountains_arr.assign(unavailable_cells if unavailable_id == GameSession.GOBLIN_DUNGEON_ID else available_cells)
+	world.hills_arr.assign(unavailable_cells if unavailable_id == GameSession.SLIME_DUNGEON_ID else available_cells)
+
+	# act
+	world._place_overworld_entities(3)
+
+	# assert
+	assert_push_warning("Cannot place dungeon entrance '%s'" % unavailable_id)
+	assert_null(world.get_dungeon_entrance(unavailable_id))
+	var entrance := world.get_dungeon_entrance(available_id)
+	assert_not_null(entrance)
+	if entrance != null:
+		assert_eq(world.tile_map_layer.local_to_map(world.tile_map_layer.to_local(entrance.global_position)), available_cells[0])
 
 
 func test_overworld_without_grass_returns_to_start_menu():
@@ -189,6 +294,7 @@ func test_overworld_without_active_dungeon_entrance_returns_to_start_menu():
 	world._place_overworld_entities(3)
 
 	# assert
+	assert_push_warning("Cannot place dungeon entrance 'goblin'")
 	assert_push_error("No overworld entrance exists for dungeon 'goblin'.")
 	await wait_process_frames(2)
 	assert_eq(get_tree().current_scene.scene_file_path, "res://gui/start_gui.tscn")
@@ -205,6 +311,7 @@ func test_overworld_terrain_fills_configured_bounds():
 	var used_rect := world.tile_map_layer.get_used_rect()
 
 	# assert
+	assert_push_error("Cannot place the player: overworld has no grass cells.")
 	assert_eq(used_rect, Rect2i(0, 0, 20, 14))
 	assert_eq(world.tile_map_layer.get_used_cells().size(), 20 * 14)
 
@@ -251,6 +358,7 @@ func test_overworld_terrain_arrays_are_cleared_on_regeneration():
 	world._generate_overworld_terrain(4711)
 
 	# assert
+	assert_push_error_count(2)
 	assert_eq(world.water_arr, expected[Overworld.WATER_TERRAIN_ID])
 	assert_eq(world.grass_arr, expected[Overworld.GRASS_TERRAIN_ID])
 	assert_eq(world.hills_arr, expected[Overworld.HILLS_TERRAIN_ID])
@@ -457,16 +565,20 @@ func test_active_dungeon_arrival_spawns_at_its_entrance(parameters = use_paramet
 	# arrange
 	var dungeon_id: String = parameters[0]
 	GameSession.start_procedural_run()
+	var initial: Overworld = add_child_autofree(PROCEDURAL_OVERWORLD_SCENE.instantiate())
+	var initial_start := initial.starting_position
+	var expected_position := initial.get_dungeon_entrance(dungeon_id).global_position
 	GameSession.select_procedural_dungeon(dungeon_id)
-	var world = add_child_autofree(PROCEDURAL_OVERWORLD_SCENE.instantiate())
-	var arrival: Area2D = world.call("get_dungeon_entrance", dungeon_id) as Area2D
-	var player: Node2D = world.get_node("Player") as Node2D
 
 	# act
-	var spawn_position := player.global_position
+	var world: Overworld = add_child_autofree(PROCEDURAL_OVERWORLD_SCENE.instantiate())
 
 	# assert
-	assert_eq(spawn_position, arrival.global_position)
+	var arrival: Area2D = world.call("get_dungeon_entrance", dungeon_id) as Area2D
+	var player: Node2D = world.get_node("Player") as Node2D
+	assert_eq(world.starting_position, initial_start)
+	assert_eq(arrival.global_position, expected_position)
+	assert_eq(player.global_position, arrival.global_position)
 	assert_true(arrival.get("_ignore_player_until_exit"))
 
 

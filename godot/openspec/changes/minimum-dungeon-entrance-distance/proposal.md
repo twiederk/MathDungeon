@@ -2,12 +2,12 @@
 
 ## Why
 
-Dungeon entrances can currently be placed immediately beside the player's starting tile. A minimum separation gives the player some space to explore before reaching a dungeon.
+Dungeon entrances can currently be placed immediately beside the player's starting tile or close enough together to trigger another dungeon on return. Minimum separation gives the player room to explore and keeps entrances apart.
 
 ## What Changes
 
-- Place each dungeon entrance on the nearest eligible tile of its required terrain at least five Manhattan tiles from the seed-selected starting tile.
-- Omit a dungeon entrance when its required terrain has no eligible tile, while still placing any other eligible entrance.
+- In existing placement order, place each dungeon entrance on the nearest tile of its required terrain at least five Manhattan tiles from the seed-selected starting tile and every already placed entrance.
+- Omit a dungeon entrance when its required terrain has no eligible tile, while continuing to consider subsequent entrances.
 - Preserve deterministic placement and dungeon-return behavior.
 - Out of scope: changing terrain generation, guaranteeing paths or dungeon availability, changing entrance interaction, and adding or changing player-visible text.
 
@@ -19,7 +19,7 @@ None.
 
 ### Modified Capabilities
 
-- `procedural-overworld`: Require a minimum entrance distance and select the nearest eligible terrain tile instead of the nearest terrain tile overall.
+- `procedural-overworld`: Require minimum distances from the initial start and other entrances, and select the nearest eligible terrain tile in placement order.
 
 ## Impact
 
