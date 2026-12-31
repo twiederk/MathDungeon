@@ -6,6 +6,7 @@ const PROCEDURAL_WORLD_SCENE := "res://world/proc_gen_world.tscn"
 const START_MENU_SCENE := "res://gui/start_gui.tscn"
 const DUNGEON_ENTRANCE_SCENE := preload("res://locations/dungeon_entrance.tscn")
 const TILE_SIZE: int = 16
+const MIN_DUNGEON_ENTRANCE_DISTANCE: int = 5
 
 const OVERWORLD_TILESET_ID: int = 0
 
@@ -135,12 +136,36 @@ func _clear_generated_entrances() -> void:
 
 
 func _create_dungeon_entrance(dungeon_id: String, entrance_label: String, cells: Array[Vector2i]) -> void:
-	if cells.is_empty():
+	var reference_cells := _get_entrance_reference_cells()
+	var eligible_cells := _find_eligible_entrance_cells(cells, reference_cells)
+	if eligible_cells.is_empty():
+		push_warning("Cannot place dungeon entrance '%s': no eligible terrain cells at least %d tiles from the start and existing entrances." % [dungeon_id, MIN_DUNGEON_ENTRANCE_DISTANCE])
 		return
-	var closest := _find_closest_cell(cells)
+	var closest := _find_closest_cell(eligible_cells)
 	var entrance := _instantiate_dungeon_entrance(dungeon_id, entrance_label, closest)
 	locations_root.add_child(entrance)
 	_generated_entrances.append(entrance)
+
+
+func _find_eligible_entrance_cells(cells: Array[Vector2i], reference_cells: Array[Vector2i]) -> Array[Vector2i]:
+	var eligible_cells: Array[Vector2i] = []
+	for cell in cells:
+		var eligible := true
+		for reference in reference_cells:
+			if _manhattan_distance(cell, reference) < MIN_DUNGEON_ENTRANCE_DISTANCE:
+				eligible = false
+				break
+		if eligible:
+			eligible_cells.append(cell)
+	return eligible_cells
+
+
+func _get_entrance_reference_cells() -> Array[Vector2i]:
+	var reference_cells: Array[Vector2i] = [starting_position]
+	for entrance in _generated_entrances:
+		var local_position := tile_map_layer.to_local(entrance.global_position)
+		reference_cells.append(tile_map_layer.local_to_map(local_position))
+	return reference_cells
 
 
 func _instantiate_dungeon_entrance(dungeon_id: String, entrance_label: String, cell: Vector2i) -> DungeonEntrance:
